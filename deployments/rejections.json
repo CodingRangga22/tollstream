@@ -1,0 +1,606 @@
+{
+  "note": "Decoded from RPC getTransaction diagnostic events. thrownIn is the contract whose frame raised the first contract error; footprint was copied from a valid open simulation.",
+  "network": "testnet",
+  "capturedAt": "2026-12-21T01:45:55.225Z",
+  "cases": [
+    {
+      "name": "provider outside the allowlist",
+      "attempt": "open(to=GDWT7O3DHTTSVJV454TCXP7IUG4TDB6QBDWFGQCVJEQ7BZRH5HEA3PYD, 5000000)",
+      "txHash": "dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6",
+      "status": "FAILED",
+      "ledger": 6358538,
+      "errors": [
+        {
+          "eventIndex": 5,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4304
+        },
+        {
+          "eventIndex": 6,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4304
+        },
+        {
+          "eventIndex": 8,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 4304
+        },
+        {
+          "eventIndex": 9,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 4304
+        },
+        {
+          "eventIndex": 11,
+          "thrownIn": "channel factory",
+          "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+          "errorType": "system",
+          "errorCode": 6
+        },
+        {
+          "eventIndex": 12,
+          "thrownIn": "channel factory",
+          "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+          "errorType": "system",
+          "errorCode": 6
+        }
+      ],
+      "firstError": {
+        "eventIndex": 5,
+        "thrownIn": "provider-policy",
+        "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+        "errorType": "contract",
+        "errorCode": 4304
+      },
+      "callSequence": [
+        "fn_call open",
+        "fn_call __check_auth",
+        "fn_call verify",
+        "fn_return",
+        "fn_call enforce"
+      ],
+      "systemLevelErrors": [
+        "system:6"
+      ],
+      "footprint": {
+        "readOnlyCount": 22,
+        "readWriteCount": 6,
+        "keyTypes": {
+          "account": 1,
+          "contractData": 21,
+          "contractCode": 6
+        },
+        "containsTrustlineKey": false,
+        "contractsTouched": [
+          "ed25519 verifier",
+          "smart account",
+          "TUSD token (SAC)",
+          "spending-limit policy",
+          "provider-policy",
+          "channel factory",
+          "unknown contract"
+        ],
+        "unknownContractsInFootprint": [
+          "CBXHLVA5BLN7STNQ7D3K3OE6P4YC2FFJFRXNJG7GTWL4MM3HZNIWSHV7"
+        ]
+      },
+      "allEventsCount": 34,
+      "simulation": {
+        "accepted": false,
+        "simulateTransactionError": "HostError: Error(Auth, InvalidAction)",
+        "errors": [
+          {
+            "eventIndex": 5,
+            "thrownIn": "provider-policy",
+            "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+            "errorType": "contract",
+            "errorCode": 4304
+          },
+          {
+            "eventIndex": 6,
+            "thrownIn": "provider-policy",
+            "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+            "errorType": "contract",
+            "errorCode": 4304
+          },
+          {
+            "eventIndex": 8,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 4304
+          },
+          {
+            "eventIndex": 9,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 4304
+          },
+          {
+            "eventIndex": 11,
+            "thrownIn": "channel factory",
+            "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+            "errorType": "system",
+            "errorCode": 6
+          },
+          {
+            "eventIndex": 12,
+            "thrownIn": "channel factory",
+            "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+            "errorType": "system",
+            "errorCode": 6
+          }
+        ],
+        "firstError": {
+          "eventIndex": 5,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4304
+        },
+        "callSequence": [
+          "fn_call open",
+          "fn_call __check_auth",
+          "fn_call verify",
+          "fn_return",
+          "fn_call enforce"
+        ]
+      },
+      "simulationNote": "re-simulated at capture time with equivalent arguments (a fresh random stranger for the allowlist case)"
+    },
+    {
+      "name": "deposit above the per-channel cap",
+      "attempt": "open(to=provider, 20000000)",
+      "txHash": "8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c",
+      "status": "FAILED",
+      "ledger": 6358539,
+      "errors": [
+        {
+          "eventIndex": 5,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4305
+        },
+        {
+          "eventIndex": 6,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4305
+        },
+        {
+          "eventIndex": 8,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 4305
+        },
+        {
+          "eventIndex": 9,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 4305
+        },
+        {
+          "eventIndex": 11,
+          "thrownIn": "channel factory",
+          "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+          "errorType": "system",
+          "errorCode": 6
+        },
+        {
+          "eventIndex": 12,
+          "thrownIn": "channel factory",
+          "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+          "errorType": "system",
+          "errorCode": 6
+        }
+      ],
+      "firstError": {
+        "eventIndex": 5,
+        "thrownIn": "provider-policy",
+        "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+        "errorType": "contract",
+        "errorCode": 4305
+      },
+      "callSequence": [
+        "fn_call open",
+        "fn_call __check_auth",
+        "fn_call verify",
+        "fn_return",
+        "fn_call enforce"
+      ],
+      "systemLevelErrors": [
+        "system:6"
+      ],
+      "footprint": {
+        "readOnlyCount": 22,
+        "readWriteCount": 6,
+        "keyTypes": {
+          "account": 1,
+          "contractData": 21,
+          "contractCode": 6
+        },
+        "containsTrustlineKey": false,
+        "contractsTouched": [
+          "ed25519 verifier",
+          "smart account",
+          "TUSD token (SAC)",
+          "spending-limit policy",
+          "provider-policy",
+          "channel factory",
+          "unknown contract"
+        ],
+        "unknownContractsInFootprint": [
+          "CBXHLVA5BLN7STNQ7D3K3OE6P4YC2FFJFRXNJG7GTWL4MM3HZNIWSHV7"
+        ]
+      },
+      "allEventsCount": 34,
+      "simulation": {
+        "accepted": false,
+        "simulateTransactionError": "HostError: Error(Auth, InvalidAction)",
+        "errors": [
+          {
+            "eventIndex": 5,
+            "thrownIn": "provider-policy",
+            "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+            "errorType": "contract",
+            "errorCode": 4305
+          },
+          {
+            "eventIndex": 6,
+            "thrownIn": "provider-policy",
+            "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+            "errorType": "contract",
+            "errorCode": 4305
+          },
+          {
+            "eventIndex": 8,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 4305
+          },
+          {
+            "eventIndex": 9,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 4305
+          },
+          {
+            "eventIndex": 11,
+            "thrownIn": "channel factory",
+            "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+            "errorType": "system",
+            "errorCode": 6
+          },
+          {
+            "eventIndex": 12,
+            "thrownIn": "channel factory",
+            "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+            "errorType": "system",
+            "errorCode": 6
+          }
+        ],
+        "firstError": {
+          "eventIndex": 5,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4305
+        },
+        "callSequence": [
+          "fn_call open",
+          "fn_call __check_auth",
+          "fn_call verify",
+          "fn_return",
+          "fn_call enforce"
+        ]
+      },
+      "simulationNote": "re-simulated at capture time with equivalent arguments (a fresh random stranger for the allowlist case)"
+    },
+    {
+      "name": "arbitrary transfer by the agent key",
+      "attempt": "token.transfer(account -> provider, 1)",
+      "txHash": "1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950",
+      "status": "FAILED",
+      "ledger": 6358540,
+      "errors": [
+        {
+          "eventIndex": 8,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        {
+          "eventIndex": 9,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        {
+          "eventIndex": 11,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        {
+          "eventIndex": 12,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        {
+          "eventIndex": 14,
+          "thrownIn": "TUSD token (SAC)",
+          "contract": "CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK",
+          "errorType": "system",
+          "errorCode": 6
+        }
+      ],
+      "firstError": {
+        "eventIndex": 8,
+        "thrownIn": "provider-policy",
+        "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+        "errorType": "contract",
+        "errorCode": 4308
+      },
+      "callSequence": [
+        "fn_call transfer",
+        "fn_call __check_auth",
+        "fn_call verify",
+        "fn_return",
+        "fn_call enforce",
+        "fn_return",
+        "fn_call enforce"
+      ],
+      "systemLevelErrors": [
+        "system:6"
+      ],
+      "footprint": {
+        "readOnlyCount": 22,
+        "readWriteCount": 6,
+        "keyTypes": {
+          "account": 1,
+          "contractData": 21,
+          "contractCode": 6
+        },
+        "containsTrustlineKey": false,
+        "contractsTouched": [
+          "ed25519 verifier",
+          "smart account",
+          "TUSD token (SAC)",
+          "spending-limit policy",
+          "provider-policy",
+          "channel factory",
+          "unknown contract"
+        ],
+        "unknownContractsInFootprint": [
+          "CBXHLVA5BLN7STNQ7D3K3OE6P4YC2FFJFRXNJG7GTWL4MM3HZNIWSHV7"
+        ]
+      },
+      "allEventsCount": 35,
+      "simulation": {
+        "accepted": false,
+        "simulateTransactionError": "HostError: Error(Auth, InvalidAction)",
+        "errors": [
+          {
+            "eventIndex": 8,
+            "thrownIn": "provider-policy",
+            "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+            "errorType": "contract",
+            "errorCode": 4308
+          },
+          {
+            "eventIndex": 9,
+            "thrownIn": "provider-policy",
+            "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+            "errorType": "contract",
+            "errorCode": 4308
+          },
+          {
+            "eventIndex": 11,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 4308
+          },
+          {
+            "eventIndex": 12,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 4308
+          },
+          {
+            "eventIndex": 14,
+            "thrownIn": "TUSD token (SAC)",
+            "contract": "CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK",
+            "errorType": "system",
+            "errorCode": 6
+          }
+        ],
+        "firstError": {
+          "eventIndex": 8,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        "callSequence": [
+          "fn_call transfer",
+          "fn_call __check_auth",
+          "fn_call verify",
+          "fn_return",
+          "fn_call enforce",
+          "fn_return",
+          "fn_call enforce"
+        ]
+      },
+      "simulationNote": "re-simulated at capture time with equivalent arguments (a fresh random stranger for the allowlist case)"
+    },
+    {
+      "name": "arbitrary transfer by the agent key (to a random contract address)",
+      "attempt": "token.transfer(account -> CC524DEQSOLOU4QWR6BZ6X2PKSC6HUMU5K767PI5BWR4VIBVFQZQT3DI, 1)",
+      "txHash": "65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a",
+      "status": "FAILED",
+      "ledger": 6358756,
+      "errors": [
+        {
+          "eventIndex": 8,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        {
+          "eventIndex": 9,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        {
+          "eventIndex": 11,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        {
+          "eventIndex": 12,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        {
+          "eventIndex": 14,
+          "thrownIn": "TUSD token (SAC)",
+          "contract": "CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK",
+          "errorType": "system",
+          "errorCode": 6
+        }
+      ],
+      "firstError": {
+        "eventIndex": 8,
+        "thrownIn": "provider-policy",
+        "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+        "errorType": "contract",
+        "errorCode": 4308
+      },
+      "callSequence": [
+        "fn_call transfer",
+        "fn_call __check_auth",
+        "fn_call verify",
+        "fn_return",
+        "fn_call enforce",
+        "fn_return",
+        "fn_call enforce"
+      ],
+      "systemLevelErrors": [
+        "system:6"
+      ],
+      "footprint": {
+        "readOnlyCount": 22,
+        "readWriteCount": 6,
+        "keyTypes": {
+          "account": 1,
+          "contractData": 21,
+          "contractCode": 6
+        },
+        "containsTrustlineKey": false,
+        "contractsTouched": [
+          "ed25519 verifier",
+          "smart account",
+          "TUSD token (SAC)",
+          "spending-limit policy",
+          "provider-policy",
+          "channel factory",
+          "unknown contract"
+        ],
+        "unknownContractsInFootprint": [
+          "CDSR45JUFKP5XNZSWNQUFEFW7OHG2MD5SXTSZIIUEMSY3R6FP4RITYUE"
+        ]
+      },
+      "allEventsCount": 35,
+      "simulation": {
+        "accepted": false,
+        "simulateTransactionError": "HostError: Error(Auth, InvalidAction)",
+        "errors": [
+          {
+            "eventIndex": 8,
+            "thrownIn": "provider-policy",
+            "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+            "errorType": "contract",
+            "errorCode": 4308
+          },
+          {
+            "eventIndex": 9,
+            "thrownIn": "provider-policy",
+            "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+            "errorType": "contract",
+            "errorCode": 4308
+          },
+          {
+            "eventIndex": 11,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 4308
+          },
+          {
+            "eventIndex": 12,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 4308
+          },
+          {
+            "eventIndex": 14,
+            "thrownIn": "TUSD token (SAC)",
+            "contract": "CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK",
+            "errorType": "system",
+            "errorCode": 6
+          }
+        ],
+        "firstError": {
+          "eventIndex": 8,
+          "thrownIn": "provider-policy",
+          "contract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+          "errorType": "contract",
+          "errorCode": 4308
+        },
+        "callSequence": [
+          "fn_call transfer",
+          "fn_call __check_auth",
+          "fn_call verify",
+          "fn_return",
+          "fn_call enforce",
+          "fn_return",
+          "fn_call enforce"
+        ]
+      }
+    }
+  ]
+}

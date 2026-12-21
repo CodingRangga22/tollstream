@@ -1,0 +1,32 @@
+# AGENTS.md
+
+Tollstream: pay-per-token AI inference over Stellar one-way payment channels, spent from a policy-limited OpenZeppelin smart account. **Testnet only, unaudited.** Read `README.md` for the design and the honest list of limitations.
+
+## Run it
+
+Requirements: Node >= 22.23, pnpm, Rust + `wasm32v1-none` target, Stellar CLI 30.x. Network access to Stellar testnet. No API key, no real funds.
+
+```bash
+pnpm install
+pnpm demo:all     # bootstrap + setup:account + demo + demo:guardrails (about 5 minutes)
+```
+
+Step by step: `pnpm bootstrap`, `pnpm setup:account`, `pnpm demo`, `pnpm demo:guardrails`. Each prints stellar.expert links and writes IDs and hashes to `deployments/testnet.json`. Secrets are generated into the git-ignored `.env`; never print or commit them.
+
+## Check it
+
+```bash
+pnpm lint && pnpm test          # tsc, eslint, 26 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
+cargo test                      # channel and factory
+(cd contracts/provider-policy && cargo test)   # policy reject paths
+```
+
+Evidence for the on-chain rejections: `deployments/rejections.json` (decoded diagnostic events) and the README section "Rejections, on-chain".
+
+## Layout
+
+`contracts/` (channel, channel-factory vendored; provider-policy ours), `gateway/` (Fastify + ws + SQLite), `sdk/` (commitments, channel and smart-account calls), `cli/`, `scripts/`, `site/` (landing page), `deployments/`.
+
+## Rules for changes
+
+Testnet only. No secrets in git. Anything not run live is marked as such in the README. Conventional commits.

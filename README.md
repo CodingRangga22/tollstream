@@ -1,0 +1,149 @@
+# Tollstream
+
+Pay-per-token AI inference over Stellar one-way payment channels, spent from an OpenZeppelin smart account whose agent key is limited by on-chain policies.
+
+> **Unaudited. Testnet only. Test tokens only.** Built for *Stellar Hacks: Full Orbit*. Nothing here touches mainnet.
+
+## What it is
+
+An AI agent pays for LLM output **per token** while it streams.
+
+1. The agent opens one Stellar payment channel with a small deposit (1 on-chain tx).
+2. The gateway streams tokens over WebSocket. Every 16 tokens the agent signs an off-chain **cumulative commitment** (an IOU for the running total).
+3. The gateway never serves more than **48 tokens ahead** of the last valid IOU. If payments stop, the stream pauses.
+4. On close, the gateway settles the highest IOU on-chain: the provider gets exactly what was served and the rest is refunded to the agent's wallet (1 on-chain tx).
+
+The agent spends from an **OpenZeppelin smart account**. The agent's key is not the owner: it can only act inside rules a human set in the account: an approved-provider list, a per-channel deposit cap, a daily spending limit and an expiry. A leaked agent key cannot send funds anywhere else.
+
+## Who it is for
+
+- **Agent builders** who need a hard spending ceiling that is not a prompt. *A research agent gets 3 TUSD a day across approved model providers and never holds an API key.*
+- **Inference providers** (small model hosts, GPU resellers) who want to sell to agents with no accounts, invoices or chargebacks, and be paid for exactly the tokens served.
+- **Wallets and apps** that want pay-as-you-go AI behind a passkey wallet. *(the passkey wallet UI is not built yet, see below)*
+
+Not a plain x402 paywall: the price is metered per token during the stream, and the limits live in the wallet contract.
+
+## How it works
+
+```
+ agent (CLI/SDK)                         gateway (Fastify + ws + SQLite)            Stellar testnet
+ ---------------                         -------------------------------            ---------------
+ smart account (OZ v0.8.0)
+   agent key -> rules:
+   1 CallContract(factory)  provider-policy ----------------------------------->  factory.open  --deploys-->  channel
+   2 CallContract(token)    spending-limit + provider-policy  (deposit transfer)
+   3 Default                provider-policy                   (channel constructor)
+
+ stream ------ start(channel, prompt) ----->  checks channel on-chain (provider, deposit, commitment key)
+        <----- tokens ---------------------
+        <----- iou_request(cumulative) ----   every 16 tokens
+        ------ iou(amount, ed25519 sig) --->  verify locally (no RPC per IOU), persist highest in SQLite
+        <----- paused / resumed -----------   when 48 tokens are unpaid
+        ------ end ------------------------>  channel.close(highest amount, sig)  -------------------->  provider paid, rest refunded
+```
+
+Key facts:
+
+- **Commitment format** is the channel contract's: an XDR `ScMap` with keys `amount` (cumulative i128), `channel`, `domain` (`chancmmt`), `network`. A test compares our bytes with the deployed contract's `prepare_commitment` result for several amounts (`test/parity.test.ts`).
+- **Gateway rejects**: wrong channel, non-increasing or replayed amount, amount above the deposit, bad signature, a channel that does not pay this provider, unknown channel, closed channel. State is persisted in SQLite, so a restart does not forget the highest IOU.
+- **`provider-policy`** (`contracts/provider-policy`, our own contract implementing OpenZeppelin's `Policy` trait):
+  - `factory.open` and the channel constructor: the token must be the approved one, the funder must be the smart account itself, `to` must be on the allowlist and the deposit must not exceed the per-channel cap.
+  - `token.transfer` is allowed **only** as the deposit of an `open` approved a moment earlier in the same authorization: same amount and the exact channel address that the factory will deploy (derived inside the policy from factory, funder and salt). Any other transfer is rejected.
+  - Anything else is rejected.
+- **Why three rules?** OZ v0.8.0 asks the signer to pick one context rule per authorization context, and one `factory.open` produces three contexts: `open`, the channel's `__constructor` (a contract that does not exist yet, so only a `Default` rule can match it) and the token `transfer`. The `Default` rule holds only `provider-policy`, which rejects everything except a valid constructor call.
+
+## How to run
+
+Requirements: Node >= 22.23, pnpm, Rust with the `wasm32v1-none` target, and the [Stellar CLI](https://developers.stellar.org/docs/tools/cli) 30.x (`stellar contract build`). Network access to Stellar testnet. No API key and no real funds are needed.
+
+```bash
+pnpm install
+pnpm demo:all          # = bootstrap + setup:account + demo + demo:guardrails
+```
+
+Or step by step:
+
+| Command | What it does |
+|---|---|
+| `pnpm bootstrap` | Generates demo keys into the git-ignored `.env`, funds them with friendbot, issues the **TUSD** test token and its contract, deploys the channel factory. |
+| `pnpm setup:account` | Builds and deploys `provider-policy`, deploys an OZ smart account and a spending-limit policy, adds the three agent rules, funds the account with 5 TUSD. |
+| `pnpm demo` | Core loop with a plain funded account: open, stream ~300 tokens (with a visible pause when the client stops signing), settle, refund. Prints explorer links. |
+| `pnpm demo:guardrails` | Submits the rejected attempts as real transactions, then opens, streams and settles through the smart account. |
+| `pnpm demo:rejected-open` | Shows the readable refusal a wallet would get from simulation for an open to an unapproved provider. |
+| `pnpm evidence:rejections` | Decodes the failed transactions' diagnostic events into `deployments/rejections.json`. |
+
+### Environment variables
+
+`.env` is written by `pnpm bootstrap` and `pnpm setup:account`. See `.env.example`. Secrets (`*_SECRET`) are generated locally, never printed and never committed.
+
+| Variable | Meaning |
+|---|---|
+| `STELLAR_RPC_URL`, `STELLAR_NETWORK_PASSPHRASE` | Testnet RPC and passphrase (defaults are testnet). |
+| `ISSUER_SECRET`, `PROVIDER_SECRET`, `AGENT_SECRET`, `COMMITMENT_SECRET` | Demo accounts: TUSD issuer / fee payer, gateway's provider account, funded plain account, channel commitment key. |
+| `ADMIN_SIGNER_SECRET`, `AGENT_SIGNER_SECRET` | Ed25519 signers of the smart account (admin and the limited agent key). |
+| `TOKEN_CONTRACT_ID`, `FACTORY_CONTRACT_ID`, `ACCOUNT_ID`, `PROVIDER_POLICY_ID`, `SPENDING_LIMIT_POLICY_ID`, `RULE_*` | Deployed contract IDs and rule ids. |
+| `GATEWAY_PORT`, `GATEWAY_DB`, `LLM_PROVIDER` | Gateway port, SQLite path, model backend (`mock` is the only one). |
+
+## Contract IDs and transaction hashes (testnet)
+
+All IDs and hashes are in [`deployments/testnet.json`](deployments/testnet.json). Highlights from the author's run (a fresh `pnpm demo:all` creates its own set):
+
+| Item | Link |
+|---|---|
+| Channel factory | [CDWHVAOP…KHQBN](https://stellar.expert/explorer/testnet/contract/CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN) |
+| TUSD token (SAC) | [CBFMQEV2…TBLK](https://stellar.expert/explorer/testnet/contract/CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK) |
+| Smart account | [CA5E3OBA…QH5C](https://stellar.expert/explorer/testnet/contract/CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C) |
+| provider-policy | [CDJWSU5M…SAK4E](https://stellar.expert/explorer/testnet/contract/CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E) |
+| Approved open via the smart account | [6e4aab45…a586](https://stellar.expert/explorer/testnet/tx/6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586), settled by [02ccac17…b4fa](https://stellar.expert/explorer/testnet/tx/02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa) (300 tokens, 0.006 TUSD) |
+
+### Rejections, on-chain
+
+Four attempts by the agent key were submitted and **failed on-chain**. Decoded diagnostic events are in [`deployments/rejections.json`](deployments/rejections.json).
+
+| Attempt | Transaction | First error thrown in | Code |
+|---|---|---|---|
+| `open` to a provider outside the allowlist | [dabd326d…e0f6](https://stellar.expert/explorer/testnet/tx/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6) | provider-policy | 4304 `ProviderNotAllowed` |
+| `open` of 2 TUSD, above the 1 TUSD cap | [8abc7004…3c0c](https://stellar.expert/explorer/testnet/tx/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c) | provider-policy | 4305 `OverCap` |
+| `token.transfer` of 1 base unit to the provider | [1a83a28b…8950](https://stellar.expert/explorer/testnet/tx/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950) | provider-policy | 4308 `NoMatchingOpen` |
+| `token.transfer` of 1 base unit to a random address not on the allowlist | [65c3c71e…f17a](https://stellar.expert/explorer/testnet/tx/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a) | provider-policy | 4308 `NoMatchingOpen` |
+
+#### How we know the failures come from `provider-policy`, not from the footprint
+
+RPC simulation refuses a call the policy rejects and returns no resources, so these transactions could not be built the normal way. Their resource footprint (and fee) is **copied from the simulation of a valid `open`**. That is a deliberate shortcut, and it needs an argument that the failure is the policy's:
+
+1. **Where the error is raised.** In each transaction the first error event in the diagnostic events is a *contract* error raised in the `provider-policy` contract's frame, with the codes above (`firstError` in `rejections.json`). The call sequence is `open|transfer` -> `__check_auth` (smart account) -> ed25519 `verify` (passes) -> `enforce` (provider-policy) -> error. The rejection happens before the factory or token run any logic.
+2. **No storage or footprint errors.** A footprint problem would surface as a host storage error (for example `Error(Storage, ...)`). The only non-contract error in these transactions is `system:6` (`InvalidAction`) in the *caller's* frame, which is how a failed `__check_auth` propagates; code 6 is what RPC simulation prints as `Error(Auth, InvalidAction)`.
+3. **What the copied footprint contains.** It holds 28 keys (account, 21 contract data keys, 6 contract code keys) and **no trustline key**, so the "trustline of the provider" is not involved in the transfer cases. The only contract in it outside our known set is the channel instance created by the *donor* valid open (one per run); the failing `open`s would have created a *different* channel address, which is not in the footprint. Had execution got that far, it would have failed with a footprint error. It did not: it stopped earlier, in `enforce`.
+4. **Simulation agrees.** Simulating the same four attempts (no footprint reuse, the RPC computes its own) is also refused. `simulateTransaction` returns the generic text `HostError: Error(Auth, InvalidAction)`; the code is only in the diagnostic events, which show the same `provider-policy` codes 4304 / 4305 / 4308 / 4308 (stored per case under `simulation` in `rejections.json`).
+5. **Control.** The same code path with valid arguments (`pnpm demo:guardrails`, step 2) is accepted and settles.
+
+What this does **not** prove: it does not demonstrate the **daily spending limit** rejecting a transfer (the limit is installed on rule 2 and counts the approved deposit, but no failed transaction is shown for it), and it does not test expiry. The rejection record for the 4th case has the same footprint as the others, so it is covered by the same argument.
+
+## What is mocked / known limitations
+
+- **Mock model.** The "LLM" is a deterministic word generator. There is no API key and no real model. `LLM_PROVIDER` only accepts `mock`.
+- **TUSD, not USDC.** The bootstrap script issues its own test dollar "TUSD" and its contract, because testnet USDC cannot be obtained by a script. The site text says USDC for the price; on testnet the token is TUSD.
+- **No `@stellar/mpp` dependency.** `@stellar/mpp@0.7.1` on npm peers `@stellar/stellar-sdk@^15` and `mppx@^0.6`, while Smart Account Kit needs `@stellar/stellar-sdk@^17.4`; two SDK majors in one tree break types and XDR classes. The upstream `main` (unreleased) is on SDK 17. We therefore implement the commitment format ourselves and speak our own WebSocket protocol (MPP is request/response). We **do** use the one-way channel contract and MPP's commitment format.
+- **Vendored contracts.** `contracts/channel` and `contracts/channel-factory` come from [stellar-experimental/one-way-channel](https://github.com/stellar-experimental/one-way-channel) (Apache-2.0, unaudited, commit 25dea1b, only the soroban-sdk version changed). See `contracts/NOTICE`. `provider-policy` builds against OpenZeppelin `stellar-accounts` 0.8.0 and `soroban-sdk` 28, so it has its own Cargo workspace.
+- **Smart account wasm.** We reuse the OZ v0.8.0 account and spending-limit wasm that the Smart Account Kit authors uploaded to testnet, and their Ed25519 verifier. The signers are Ed25519 keys held by the CLI.
+- **Admin signing uses kit internals.** The kit's public headless signer refuses smart-account mutations by design, so the setup script loads the kit's auth-payload writer by file path (`sdk/src/smart-account.ts`). This is fragile across kit versions.
+- **No passkey wallet, policy editor, live-meter web app or receipts dashboard yet.** Only the CLI path exists. The landing page in `site/` still shows the live meter as a browser simulation, and says so.
+- **Settle on `close_start`** is implemented (`gateway/src/watcher.ts`) and unit-tested with a fake chain, and we confirmed the channel's `close` event topic live, but we have not yet run a live `close_start` -> automatic settle.
+- **Daily limit and expiry** are configured but not demonstrated by a rejected transaction.
+- **Fresh-clone run** (`pnpm demo:all` on a clean machine) has not been done yet; the author ran each step on their machine.
+- **Gateway.** Single provider account, no auth on the WebSocket, price fixed at 200 base units (0.00002) per token. Not production software.
+
+## Tests
+
+```bash
+pnpm lint                      # tsc + eslint
+pnpm test                      # vitest, 26 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
+cargo test                     # channel (26) + factory (2)
+cd contracts/provider-policy && cargo test   # 22 tests, every reject path
+```
+
+CI (`.github/workflows/ci.yml`) runs all of these on every push.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The vendored channel contracts are Apache-2.0, see [contracts/LICENSE-APACHE-2.0](contracts/LICENSE-APACHE-2.0).
