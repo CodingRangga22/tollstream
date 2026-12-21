@@ -23,7 +23,7 @@ export const clampInput = (s: string): string => (s.length > MAX_CHARS ? s.slice
 /* ---------- history ---------- */
 
 export interface HistoryItem {
-  id: string; title: string; createdAt: number; units: number; paidBase: number;
+  id: string; title: string; createdAt: number; units: number; paidBase: number; deposit: number;
   status: "open" | "settled"; active: boolean; openTx: string | null; closeTx: string | null;
 }
 
@@ -34,7 +34,7 @@ export function parseConversations(raw: unknown): HistoryItem[] {
   for (const r of raw as Partial<ConversationSummary>[]) {
     if (!r || typeof r.id !== "string" || typeof r.title !== "string" || typeof r.createdAt !== "number") continue;
     out.push({
-      id: r.id, title: r.title, createdAt: r.createdAt, units: Number(r.units ?? 0) || 0, paidBase: Number(r.paidBase ?? 0) || 0,
+      id: r.id, title: r.title, createdAt: r.createdAt, units: Number(r.units ?? 0) || 0, paidBase: Number(r.paidBase ?? 0) || 0, deposit: Number(r.deposit ?? 0) || 0,
       status: r.status === "settled" ? "settled" : "open", active: r.active === true,
       openTx: typeof r.openTx === "string" ? r.openTx : null, closeTx: typeof r.closeTx === "string" ? r.closeTx : null,
     });
@@ -123,6 +123,27 @@ export function statusText(s: ChatView): string {
 export const unpaid = (m: MeterView): number => (m.price ? Math.max(0, m.units - Math.floor(m.signed / m.price)) : 0);
 export const windowLeft = (m: MeterView): number => Math.max(0, m.creditWindow - unpaid(m));
 export const inChannel = (m: MeterView): number => (m.closedAmount !== undefined ? 0 : m.deposit - m.signed);
+/** Fourth meter tile: what is still locked in the channel, or, once settled, what went back to the payer. */
+export function balanceTile(m: MeterView): { label: string; base: number } {
+  return m.closedAmount !== undefined
+    ? { label: "TUSD refunded", base: Math.max(0, m.deposit - m.closedAmount) }
+    : { label: "TUSD in channel", base: m.deposit ? inChannel(m) : 0 };
+}
+
+export type BannerSource =
+  | { kind: "recording"; provider: "mock" | "groq"; model?: string }
+  | { kind: "local"; provider: "mock" | "groq"; model: string | null; chain: "testnet" | "fake" };
+
+/** The permanent line under the input: the testnet warning plus which model is behind the answers. */
+export function bannerLine(src: BannerSource): string {
+  const warn = "Testnet · unaudited · test dollar · no real funds";
+  let model: string;
+  if (src.kind === "recording") model = src.provider === "groq" ? "Real model (Groq), recorded session, not live" : "Mock model, no real LLM";
+  else model = src.provider === "groq" ? `Real model (Groq${src.model ? `: ${src.model}` : ""}), live` : "Mock model, no real LLM";
+  if (src.kind === "local" && src.chain === "fake") model += " · simulated chain";
+  return `${warn} · ${model}`;
+}
+
 /** Badge under an answer: "N tokens · X TUSD". */
 export const badge = (m: Message): string => `${m.units} tokens · ${tusd(m.paidBase)} TUSD`;
 

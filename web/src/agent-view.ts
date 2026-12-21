@@ -1,6 +1,6 @@
 import type { AgentStatus, ChatClientMessage, ChatServerMessage } from "../../sdk/src/chat-protocol.js";
 import {
-  GATEWAY_HTTP, GATEWAY_WS, MAX_CHARS, PUBLIC_NOTICE, badge, chatMode, clampInput, emptyChat, groupHistory, inChannel, parseConversations,
+  GATEWAY_HTTP, GATEWAY_WS, MAX_CHARS, PUBLIC_NOTICE, badge, balanceTile, bannerLine, chatMode, clampInput, emptyChat, groupHistory, parseConversations,
   recordingLength, recordingToActions, reduceChat, statusText, tusd, viewAt, windowLeft, type ChatView, type HistoryItem, type Timed,
 } from "./chat-model.js";
 import type { Session } from "./replay.js";
@@ -21,6 +21,13 @@ const TEMPLATE = `
 <div class="agent" id="agent" data-sb="closed" data-mt="open">
   <div class="scrim" id="scrim" hidden></div>
   <aside class="sb" id="sb" aria-label="Chat history">
+    <div class="sb-head">
+      <a class="brand" href="#/agent" aria-label="Tollstream, agent"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" fill="#0a0a0a"/><rect x="14" y="14" width="36" height="10" fill="#fff"/><rect x="27" y="29" width="10" height="10" fill="#fff"/><rect x="27" y="43" width="10" height="7" fill="#fff"/><rect x="27" y="54" width="10" height="4" fill="#fff"/></svg>Tollstream</a>
+      <nav class="sb-nav" aria-label="Views">
+        <a href="#/agent" aria-current="page">Agent</a><a href="#/meter">Meter</a><a href="#/guardrails">Guardrails</a><a href="#/receipts">Receipts</a><a href="../">About</a>
+        <a href="https://github.com/CodingRangga22/tollstream" target="_blank" rel="noopener noreferrer">Code</a>
+      </nav>
+    </div>
     <div class="sb-top"><button type="button" class="primary" id="new">New chat</button></div>
     <nav class="sb-scroll" id="hist" aria-label="Your chats"></nav>
     <nav class="sb-rec" aria-label="Recorded sessions"><h2>Recorded sessions</h2><div id="recs"></div></nav>
@@ -42,6 +49,7 @@ const TEMPLATE = `
         <button type="button" id="stop" hidden>Stop</button>
       </div>
       <div class="foot"><span id="count" aria-hidden="true">0 / ${MAX_CHARS}</span><button type="button" class="ghost" id="end" hidden>End chat</button><span class="hint" id="hint"></span></div>
+      <p class="legal" id="legal"></p>
     </form>
   </section>
   <aside class="mt" id="mt" aria-label="Payment meter">
@@ -51,7 +59,7 @@ const TEMPLATE = `
       <div><b id="r-tok">0</b><span>tokens</span></div>
       <div><b id="r-iou">0</b><span>IOUs signed</span></div>
       <div><b id="r-paid">0</b><span>TUSD signed</span></div>
-      <div><b id="r-bal">0</b><span>TUSD in channel</span></div>
+      <div><b id="r-bal">0</b><span id="r-bal-l">TUSD in channel</span></div>
     </div>
     <div class="win"><span id="win-l"></span><div class="bar" aria-hidden="true"><i id="win-bar"></i></div></div>
     <div class="mlog"><h3>Last IOUs</h3><ol id="ious"></ol></div>
@@ -70,10 +78,8 @@ export async function renderAgent(main: HTMLElement): Promise<() => void> {
   const ac = new AbortController();
   const on = <K extends keyof HTMLElementEventMap>(el: EventTarget, ev: K | string, fn: (e: never) => void): void => el.addEventListener(ev, fn as EventListener, { signal: ac.signal });
 
-  /* ---- layout: exact height of the app area, also with an on-screen keyboard ---- */
+  /* ---- layout: the app fills the whole window (the site header is hidden on this route), also with an on-screen keyboard ---- */
   const layout = (): void => {
-    const chrome = (document.querySelector("header.top")?.getBoundingClientRect().height ?? 64) + (document.querySelector<HTMLElement>(".notice")?.offsetHeight ?? 0);
-    document.documentElement.style.setProperty("--chrome", `${Math.round(chrome)}px`);
     document.documentElement.style.setProperty("--app-h", `${Math.round(window.visualViewport?.height ?? window.innerHeight)}px`);
   };
   layout();
@@ -187,7 +193,9 @@ export async function renderAgent(main: HTMLElement): Promise<() => void> {
     $("r-tok").textContent = String(m.units);
     $("r-iou").textContent = String(m.ious);
     $("r-paid").textContent = tusd(m.signed);
-    $("r-bal").textContent = m.deposit ? tusd(inChannel(m)) : tusd(0);
+    const tile = balanceTile(m);
+    $("r-bal").textContent = tusd(tile.base);
+    $("r-bal-l").textContent = tile.label;
     const left = windowLeft(m);
     $("win-l").textContent = m.price ? `credit window: ${left} of ${m.creditWindow} tokens left` : "credit window: opens with the first message";
     ($("win-bar") as HTMLElement).style.width = `${m.price ? (left / m.creditWindow) * 100 : 100}%`;
@@ -231,9 +239,13 @@ export async function renderAgent(main: HTMLElement): Promise<() => void> {
     note.hidden = !note.textContent;
     input.placeholder = canType ? "Message the agent" : mode === "public" ? "Chat is off on the public site" : "";
     $("hint").textContent = mode === "local" && agent
-      ? `Enter sends, Shift+Enter adds a line. One channel per chat (deposit ${nice(Number(agent.deposit))} TUSD); it settles on End chat, after ${Math.round(agent.idleMs / 60000)} min idle, or when the tab closes. ${agent.provider === "groq" ? "Real model: Groq." : "Mock model."}`
+      ? `Enter sends, Shift+Enter adds a line. One channel per chat (deposit ${nice(Number(agent.deposit))} TUSD); it settles on End chat, after ${Math.round(agent.idleMs / 60000)} min idle, or when the tab closes.`
       : "";
     $("count").textContent = `${input.value.length} / ${MAX_CHARS}`;
+    $("legal").textContent = bannerLine(
+      shown.kind === "recording" ? { kind: "recording", provider: shown.rec.session.provider === "groq" ? "groq" : "mock", ...(shown.rec.session.model ? { model: shown.rec.session.model } : {}) }
+      : mode === "local" && agent ? { kind: "local", provider: agent.provider, model: agent.model, chain: agent.chain }
+      : { kind: "recording", provider: "mock" });
     const err = $("err");
     err.hidden = !v.error;
     err.textContent = v.error ?? "";
@@ -368,7 +380,7 @@ export async function renderAgent(main: HTMLElement): Promise<() => void> {
       if (!item) return;
       if (item.active && live.id === id) { shown = { kind: "live" }; syncReset(); renderSide(); render(); closeDrawers(); return; }
       let v = emptyChat();
-      v = { ...v, id, title: item.title, status: item.status === "settled" ? "settled" : "ready", meter: { ...v.meter, units: item.units, signed: item.paidBase, deposit: item.paidBase, openTx: item.openTx, closeTx: item.closeTx, closedAmount: item.status === "settled" ? item.paidBase : undefined } };
+      v = { ...v, id, title: item.title, status: item.status === "settled" ? "settled" : "ready", meter: { ...v.meter, units: item.units, signed: item.paidBase, deposit: item.deposit, openTx: item.openTx, closeTx: item.closeTx, closedAmount: item.status === "settled" ? item.paidBase : undefined } };
       v = { ...v, messages: r.messages.map((x) => ({ role: x.role, text: x.text, units: x.units, paidBase: x.units * 200, streaming: false, stopped: false })) };
       storedView = v;
       shown = { kind: "stored", view: v, item };
@@ -392,6 +404,9 @@ export async function renderAgent(main: HTMLElement): Promise<() => void> {
   function setMt(open: boolean): void { root.dataset["mt"] = open ? "open" : "closed"; mbtn.setAttribute("aria-expanded", String(open)); scrim.hidden = !(open && !wide()) && root.dataset["sb"] !== "open"; }
   function closeDrawers(): void { if (!wide()) { setSb(false); setMt(false); } }
   if (!wide()) setMt(false);
+  // Crossing the desktop/phone breakpoint resets the panels to each layout's default, without a reload.
+  const mq = matchMedia("(min-width: 901px)");
+  on(mq, "change", () => { setSb(false); setMt(mq.matches); });
   on(sbtn, "click", () => { const o = root.dataset["sb"] !== "open"; setSb(o); if (o) { setMt(false); ($("new") as HTMLElement).focus(); } else sbtn.focus(); });
   on(mbtn, "click", () => { const o = root.dataset["mt"] !== "open"; setMt(o); if (o && !wide()) setSb(false); });
   on($("mclose"), "click", () => { setMt(false); mbtn.focus(); });
@@ -430,6 +445,6 @@ export async function renderAgent(main: HTMLElement): Promise<() => void> {
     stopPlayer();
     ws?.close();
     document.body.classList.remove("agent-mode");
-    for (const p of ["--chrome", "--app-h"]) document.documentElement.style.removeProperty(p);
+    for (const p of ["--app-h"]) document.documentElement.style.removeProperty(p);
   };
 }

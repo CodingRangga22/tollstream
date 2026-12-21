@@ -169,9 +169,9 @@ footer nav a:hover{text-decoration:underline}
 
 /* ===== Agent: three-pane chat. Same tokens as the landing; the dark panel is the meter only. ===== */
 body.agent-mode{overflow:hidden}
-body.agent-mode footer{display:none}
+body.agent-mode footer,body.agent-mode header.top,body.agent-mode .notice,body.agent-mode .skip{display:none}
 body.agent-mode main.wrap{max-width:none;padding:0;margin:0}
-.agent{--sbw:280px;--mtw:320px;position:relative;display:grid;grid-template-columns:var(--sbw) minmax(0,1fr) var(--mtw);height:calc(var(--app-h,100vh) - var(--chrome,108px));overflow:hidden;border-bottom:1px solid var(--line)}
+.agent{--sbw:280px;--mtw:320px;position:relative;display:grid;grid-template-columns:var(--sbw) minmax(0,1fr) var(--mtw);height:var(--app-h,100dvh);overflow:hidden;border-bottom:1px solid var(--line)}
 .agent[data-mt=closed]{grid-template-columns:var(--sbw) minmax(0,1fr) 0}
 .agent h1,.agent h2,.agent h3{letter-spacing:-.02em}
 button.ghost{height:40px;padding:0 14px;font:500 12.5px var(--mono);text-transform:uppercase;letter-spacing:.03em;background:transparent;border:1px solid var(--line);color:var(--ink)}
@@ -183,6 +183,12 @@ button.ghost.dark:hover{background:#1b1b19;border-color:#ecece6}
 
 /* history */
 .sb{display:flex;flex-direction:column;min-height:0;background:var(--concrete);border-right:1px solid var(--line)}
+.sb-head{padding:14px 14px 4px;border-bottom:1px solid var(--line)}
+.sb-head .brand{font-size:18px;min-height:44px}
+.sb-nav{display:flex;flex-wrap:wrap;gap:0 14px;margin:2px 0 8px}
+.sb-nav a{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.03em;color:var(--mute);text-decoration:none;min-height:32px;display:flex;align-items:center;border-bottom:2px solid transparent}
+.sb-nav a:hover{color:var(--ink)}
+.sb-nav a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
 .sb-top{padding:14px}
 .sb-top button{width:100%}
 .sb-scroll{flex:1;overflow:auto;padding:0 8px 8px}
@@ -228,6 +234,7 @@ button.hdel:disabled{opacity:.4}
 .box button{height:46px}
 .foot{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px;font:400 12px/1.5 var(--mono);color:var(--mute)}
 .foot .hint{flex:1 1 260px}
+.legal{margin:8px auto 0;padding-top:8px;border-top:1px solid var(--line);font:400 12px/1.5 var(--mono);color:var(--mute)}
 .foot button.ghost{margin-left:auto}
 
 /* meter panel: the only dark surface */
@@ -267,12 +274,8 @@ button.hdel:disabled{opacity:.4}
   .cv-bar{padding:6px 10px;gap:8px}
   .msgs{padding:16px 14px}
   .composer{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
-  body.agent-mode .bar-top{min-height:48px;padding-top:4px;padding-bottom:4px;gap:6px 12px}
-  body.agent-mode .bar-top .btn{display:none}
-  body.agent-mode nav.main{order:0;flex-basis:auto;margin-left:auto;gap:12px}
-  body.agent-mode .brand{font-size:0;gap:0}
-  body.agent-mode nav.main a.about{display:none}
-  .chip,.status,.foot,.cv-note,.err,.mdaily,.mfine,.mlog li,.mlinks,button.hi .s,.m.bot .bdg,.m.bot .who,.sb-empty,.empty p.small,.mt-head h2,.mlog h3,.sb h2,button.hdel,button.ghost{font-size:14px}
+  .chip,.status,.foot,.cv-note,.err,.mdaily,.mfine,.mlog li,.mlinks,button.hi .s,.m.bot .bdg,.m.bot .who,.sb-empty,.empty p.small,.legal,.sb-nav a,.mt-head h2,.mlog h3,.sb h2,button.hdel,button.ghost{font-size:14px}
   .mt .readout span{font-size:14px}
 }
+@media(max-width:640px){.legal{font:400 14px/1.4 var(--sans);letter-spacing:0}}
 @media(max-width:900px) and (prefers-reduced-motion:reduce){.sb,.mt{transition:none!important}}

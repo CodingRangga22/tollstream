@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_CHARS, badge, chatMode, clampInput, emptyChat, groupHistory, inChannel, isLocalHostname, parseConversations,
+  MAX_CHARS, badge, balanceTile, bannerLine, chatMode, clampInput, emptyChat, groupHistory, inChannel, isLocalHostname, parseConversations,
   recordingLength, recordingToActions, reduceChat, statusText, viewAt, windowLeft, type ChatView,
 } from "../web/src/chat-model.js";
 import type { AgentStatus, ChatServerMessage } from "../sdk/src/chat-protocol.js";
@@ -104,5 +104,20 @@ describe("recording as chat", () => {
     expect(viewAt(timed, 31).status).toBe("paused");
     expect(viewAt(timed, 15).meter.units).toBe(1);
     expect(viewAt(timed, 15)).toEqual(viewAt(timed, 15));
+  });
+});
+
+describe("meter tile after settlement and the banner line", () => {
+  const m = { ...emptyChat().meter, deposit: 5_000_000, price: 100, units: 300, signed: 300 };
+  it("shows what is in the channel while open and what was refunded once settled", () => {
+    expect(balanceTile({ ...m, signed: 200 })).toEqual({ label: "TUSD in channel", base: 4_999_800 });
+    expect(balanceTile({ ...m, closedAmount: 60_000 })).toEqual({ label: "TUSD refunded", base: 4_940_000 });
+    expect(balanceTile(emptyChat().meter)).toEqual({ label: "TUSD in channel", base: 0 });
+  });
+  it("names the model behind the selected source", () => {
+    expect(bannerLine({ kind: "recording", provider: "mock" })).toBe("Testnet · unaudited · test dollar · no real funds · Mock model, no real LLM");
+    expect(bannerLine({ kind: "recording", provider: "groq", model: "openai/gpt-oss-20b" })).toContain("Real model (Groq), recorded session, not live");
+    expect(bannerLine({ kind: "local", provider: "groq", model: "openai/gpt-oss-20b", chain: "testnet" })).toContain("Real model (Groq: openai/gpt-oss-20b), live");
+    expect(bannerLine({ kind: "local", provider: "mock", model: null, chain: "fake" })).toContain("Mock model, no real LLM · simulated chain");
   });
 });
