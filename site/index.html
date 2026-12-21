@@ -2,432 +2,610 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tollstream</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tollstream: pay for AI by the token (Stellar testnet)</title>
+<meta name="description" content="Tollstream is an inference gateway on Stellar testnet. An agent pays per token over a one-way payment channel and spends from a smart account with on-chain limits. Entry for Stellar Hacks: Full Orbit.">
+<meta property="og:title" content="Tollstream: pay for AI by the token">
+<meta property="og:description" content="An agent pays per token over a Stellar payment channel. Two on-chain transactions per session. Testnet, unaudited.">
+<meta property="og:image" content="https://tollstream.ranswebthree.workers.dev/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 fill=%22%230a0a0a%22/%3E%3Crect x=%2214%22 y=%2214%22 width=%2236%22 height=%2210%22 fill=%22%23fff%22/%3E%3Crect x=%2227%22 y=%2229%22 width=%2210%22 height=%2210%22 fill=%22%23fff%22/%3E%3Crect x=%2227%22 y=%2243%22 width=%2210%22 height=%227%22 fill=%22%23fff%22/%3E%3Crect x=%2227%22 y=%2254%22 width=%2210%22 height=%224%22 fill=%22%23fff%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M1 1l14 7-14 7z%27 fill=%27%23ffe600%27 stroke=%27%230a0a0a%27 stroke-width=%271.2%27/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#0a0a0a,#ecebe6);--soft:light-dark(#55554f,#a8a7a0);--plane:light-dark(#d8d8d4,#2b2b29);--line:light-dark(#0a0a0a,#ecebe6);--hair:light-dark(#c4c4bf,#3a3a37);--y:#ffe600}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-weight:500;line-height:1.05;margin:0;letter-spacing:-.01em}
-h2{font-size:clamp(30px,4.4vw,46px);max-width:18ch}
-h3{font-size:20px;line-height:1.2}
-p{margin:0 0 1em;max-width:66ch}
+:root{
+  --ink:#0a0a0a;--paper:#fff;--concrete:#f1f1ee;--line:#d8d8d2;--mute:#5c5c55;
+  --yellow:#fff;--dark:#0f0f0e;--dline:#2e2e2b;--dmute:#a8a8a0;
+  --red:#ff7a6b;--green:#46d37a;--link:#1740b8;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --w:1180px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:light;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-section{padding:clamp(56px,9vw,110px) 0;border-top:1px solid var(--hair)}
-.lede{font-size:19px;color:var(--soft);max-width:58ch;margin-top:18px}
-pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
-button{font:inherit;cursor:pointer;min-height:44px;padding:0 18px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:2px}
-button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+img,svg{max-width:100%}
+.wrap{max-width:var(--w);margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;z-index:100;border:1px solid var(--ink)}
+.skip:focus{left:12px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 5px rgba(10,10,10,.18)}
+
+/* header */
+header.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:26px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.02em;text-decoration:none}
+.brand svg{width:28px;height:28px;display:block;flex:none}
+nav.main{display:flex;gap:22px;margin-left:10px}
+nav.main a{font:500 12.5px var(--mono);text-transform:uppercase;letter-spacing:.03em;color:var(--mute);text-decoration:none;padding:6px 0}
+nav.main a:hover{color:var(--ink)}
+.top .btn{margin-left:auto;height:40px;padding:0 16px;font-size:13px}
+#progress{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
+
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;font:600 14.5px var(--sans);border:1px solid var(--ink);background:var(--ink);color:#fff;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.btn.ghost{background:var(--paper);color:var(--ink)}
+.btn:hover{background:#333;color:#fff}
+.btn .arr{display:inline-block;transition:transform .2s}
+.btn:hover .arr{transform:translateX(4px)}
+
+/* hero */
+.hero{padding:76px 0 52px;text-align:center}
+.hero .wrap{position:relative}
+.plus{position:absolute;font:400 18px/1 var(--mono);color:#9a9a92;user-select:none}
+.plus.a{left:12px;top:-34px}.plus.b{right:12px;top:-34px}
+.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px}
+.chip{display:inline-flex;align-items:center;gap:8px;font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);background:#fff;padding:6px 11px}
+.chip.y{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+h1{font:600 clamp(38px,6.6vw,78px)/1.02 var(--sans);letter-spacing:-.037em;margin:0 auto;max-width:15em}
+h1 span{display:block;font-weight:400;color:var(--mute);font-size:.66em;letter-spacing:-.03em;margin-top:.12em}
+.lede{max-width:44rem;margin:26px auto 0;font-size:clamp(16px,1.6vw,18.5px);color:#2b2b27}
+.cta{display:flex;gap:0;justify-content:center;margin-top:32px;flex-wrap:wrap}
+.cta .btn+.btn{border-left:0}
+.fine{margin:22px auto 0;font:400 11.5px/1.7 var(--mono);text-transform:uppercase;letter-spacing:.04em;color:var(--mute);max-width:52rem}
+
+/* bento */
+.bento{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+.tile{border:1px solid var(--line);background:#fff;display:flex;flex-direction:column;min-width:0;position:relative}
+.tile.dark{background:var(--dark);color:#ecece6;border-color:var(--dark)}
+.tile.grey{background:var(--concrete)}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid var(--line);font:600 16px var(--sans)}
+.dark .foot{border-color:var(--dline)}
+.foot a{font:400 12.5px var(--mono);color:var(--mute);text-decoration:none;white-space:nowrap}
+.foot a:hover{color:var(--ink);text-decoration:underline}
+.dark .foot a{color:var(--dmute)}.dark .foot a:hover{color:var(--yellow)}
+.bar{display:flex;align-items:center;gap:7px;padding:13px 16px;font:400 11px var(--mono);color:var(--dmute);text-transform:uppercase;letter-spacing:.06em}
+.bar i{width:11px;height:11px;border-radius:50%;background:#8a8a84}
+.bar i:nth-child(2){background:#6b6b66}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:auto;text-align:right}
+
+/* receipts tile */
+.tile h3,.sect h2,.band h2{margin:0}
+.tx-head{padding:18px 18px 4px}
+.tx-head p{margin:6px 0 0;font:400 12.5px/1.5 var(--mono);color:var(--mute)}
+.tx-head p b{color:var(--ink);font-weight:500}
+.txr{display:grid;grid-template-columns:132px 70px minmax(0,1fr) 118px;gap:12px;padding:11px 18px;border-top:1px solid var(--line);align-items:center;font:400 12.5px var(--mono)}
+.txr.h{border-top:0;color:var(--mute);font-size:11.5px;padding-top:14px;padding-bottom:6px}
+.txr a.sig{color:var(--link);text-decoration:none;white-space:nowrap}
+.txr a.sig:hover{text-decoration:underline}
+.txr .tm{color:var(--mute);white-space:nowrap}
+code.ins{display:inline-block;border:1px solid var(--line);background:var(--concrete);padding:3px 8px;font:400 12px/1.4 var(--mono)}
+.res{font-weight:500;line-height:1.3}
+.res.ok:before{content:"✓ "}
+.res.bad{color:#a3231a}.res.bad:before{content:"✗ "}
+.ver{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.ver[data-s=ok]{color:#0d7a3a}
+.ver[data-s=bad]{color:#a3231a}
+.why{padding:14px 18px 18px;border-top:1px solid var(--line);font-size:14.5px;color:#33332f;line-height:1.55}
+
+/* meter */
+.stream{height:270px;margin:0 16px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;font:400 14.5px/1.65 var(--sans);color:#f4f4ee;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 40%);mask-image:linear-gradient(to bottom,transparent,#000 40%)}
+.out{margin:0}
+.out.live:after{content:"";display:inline-block;width:8px;height:1.05em;background:var(--yellow);margin-left:2px;vertical-align:-3px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.state{margin:14px 16px 0;font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;display:flex;gap:10px;align-items:center;color:var(--dmute);min-height:20px}
+.state:before{content:"";width:8px;height:8px;background:var(--dmute);flex:none}
+.state[data-s=run]{color:#fff}.state[data-s=run]:before{background:var(--green)}
+.state[data-s=pause]{color:var(--ink);background:var(--yellow);padding:3px 8px;width:max-content;max-width:100%}.state[data-s=pause]:before{background:var(--ink)}
+.state[data-s=done]{color:#fff}.state[data-s=done]:before{background:var(--yellow)}
+.readout{display:grid;grid-template-columns:repeat(4,1fr);margin:12px 16px 0;background:var(--yellow);color:var(--ink);border:1px solid var(--yellow)}
+.readout div{padding:10px 10px;border-right:1px solid var(--ink);min-width:0}
+.readout div:last-child{border-right:0}
+.readout b{display:block;font:600 clamp(15px,1.45vw,18px)/1.25 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.readout small{display:block;font:400 10.5px/1.3 var(--mono)}
+.win{margin:12px 16px 0}
+.win .lbl{display:flex;justify-content:space-between;font:400 11.5px var(--mono);color:var(--dmute)}
+.win .track{height:8px;background:#2a2a27;margin-top:6px}
+.win .fill{height:100%;background:var(--yellow);width:0}
+.ious{margin:12px 16px 14px;font:400 12px/1.7 var(--mono);color:var(--dmute);min-height:62px}
+.ious div b{color:#ecece6;font-weight:500}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin:0 16px 12px;font:400 11.5px var(--mono);color:var(--dmute)}
+.ctl button{font:500 12px var(--mono);color:var(--ink);background:var(--yellow);border:0;padding:6px 12px;cursor:pointer}
+.ctl button:hover{background:#fff}
+
+/* guardrail log */
+.log{padding:2px 16px 18px;font:400 12.5px/1.65 var(--mono);color:#d9d9d2}
+.log .ln{display:grid;grid-template-columns:1.4em 1fr;gap:6px;padding:4px 0}
+.js .log .ln{opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
+.js .log .ln.show{opacity:1;transform:none}
+.log .no{color:var(--red)}.log .yes{color:var(--green)}.log .dim{color:var(--dmute)}
+.log small{display:block;color:var(--dmute);font-size:11.5px}
+.log a{color:#fff}
+
+/* flow */
+.flow{padding:26px 22px 6px}
+.rail{display:flex;align-items:center;gap:12px}
+.node{flex:none;border:1px solid var(--ink);background:#fff;padding:9px 11px;font:500 11.5px/1.35 var(--mono)}
+.node b{display:block;font:600 14px var(--sans)}
+.ticks{flex:1;display:flex;justify-content:space-between;align-items:center;gap:3px;min-width:0}
+.ticks i{flex:1;max-width:9px;height:20px;background:#c6c6be;transition:background .12s,height .12s}
+.ticks i.on{background:var(--ink);height:36px}
+.rcap{display:flex;justify-content:space-between;font:400 11.5px var(--mono);color:var(--mute);margin-top:12px}
+.big{padding:20px 22px 20px;font:600 clamp(26px,3vw,36px)/1.12 var(--sans);letter-spacing:-.03em}
+.big{text-wrap:balance}.big small{text-wrap:pretty;display:block;margin-top:10px;font:400 15px/1.5 var(--sans);letter-spacing:0;color:#33332f;max-width:30rem}
+
+/* stats band */
+.band{background:var(--dark);color:#fff;margin-top:72px;position:relative;overflow:hidden}
+.band:before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--dline) 1px,transparent 1px),linear-gradient(90deg,var(--dline) 1px,transparent 1px);background-size:64px 64px;opacity:.45;-webkit-mask-image:linear-gradient(to bottom,#000,transparent 85%);mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.band .wrap{position:relative;padding-top:64px;padding-bottom:56px}
+.band .kick{font:400 11.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--dmute);display:flex;gap:8px;align-items:center}
+.band h2{font:600 clamp(30px,4.4vw,52px)/1.05 var(--sans);letter-spacing:-.035em;margin:14px 0 8px}
+.band p.sub{color:var(--dmute);max-width:34rem;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:40px;border-top:1px solid #3a3a36;border-left:1px solid #3a3a36;background:rgba(15,15,14,.9)}
+.stat{padding:22px 20px 20px;border-right:1px solid #3a3a36;border-bottom:1px solid #3a3a36}
+.stat b{display:block;font:600 clamp(38px,5vw,60px)/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--yellow)}
+.stat span{display:block;margin-top:10px;font:400 11.5px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--dmute)}
+.last{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:22px;font:400 12.5px var(--mono);color:#d9d9d2}
+.last a{color:var(--yellow);text-decoration:none}.last a:hover{text-decoration:underline}
+
+/* sections */
+.sect{padding:80px 0 0}
+.sect>.wrap>h2,.split h2{font:600 clamp(28px,4vw,46px)/1.08 var(--sans);letter-spacing:-.033em;max-width:18em}
+.split{display:grid;grid-template-columns:1fr 1.25fr;gap:56px;align-items:start}
+.split>div:first-child{position:sticky;top:96px}
+.split p.sub{color:var(--mute);max-width:26rem;margin:16px 0 0}
+.flow{margin:28px 0 0;max-width:420px}.flow svg{width:100%;height:auto;display:block}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:6px 14px;padding:22px 0;border-bottom:1px solid var(--line)}
+.steps .n{font:500 13px var(--mono);color:var(--mute);padding-top:3px}
+.steps h3{margin:0;font:600 21px/1.25 var(--sans);letter-spacing:-.02em}
+.steps p{margin:6px 0 0;color:#33332f;grid-column:2}
+.tag{display:inline-block;margin-left:10px;vertical-align:2px;font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border:1px solid var(--ink)}
+.tag.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gtab{margin-top:30px;border-top:1px solid var(--ink)}
+.grow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) 160px;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.grow h3{margin:0;font:600 17px/1.3 var(--sans)}
+.grow p{margin:0;color:#33332f;font-size:15px}
+.grow p a{color:var(--link)}
+.pill{display:inline-flex;align-items:center;gap:7px;font:500 11.5px var(--mono);padding:4px 10px;border:1px solid var(--ink);border-radius:99px;white-space:nowrap;justify-self:end}
+.pill.proven{background:var(--ink);color:#fff}
+.pill.not{background:#fff;border-style:dashed}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+.two section{border:1px solid var(--line);padding:22px}
+.two section.dk{background:var(--concrete)}
+.two h3{margin:0 0 12px;font:600 19px var(--sans);letter-spacing:-.02em}
+.two ul{margin:0;padding:0;list-style:none}
+.two li{padding:9px 0;border-top:1px solid var(--line);font-size:15px;color:#2b2b27}
+.two li b{font-weight:600;color:var(--ink)}
+.cons{margin-top:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 28px;font:400 12.5px var(--mono)}
+.cons div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+.cons span{color:var(--mute);white-space:nowrap}
+.cons a{color:var(--link);text-decoration:none;overflow-wrap:anywhere;font-size:11.5px}
+.cons a:hover{text-decoration:underline}
+.run{margin-top:30px;background:var(--dark);color:#ecece6;border:1px solid var(--dark)}
+.run pre{margin:0;padding:18px 20px;font:400 14px/1.8 var(--mono);overflow:auto}
+.run pre i{color:var(--dmute);font-style:normal}
+.run .row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--dline);padding:10px 20px;font:400 12.5px var(--mono);color:var(--dmute)}
+.run button{font:500 12px var(--mono);border:0;background:var(--yellow);color:var(--ink);padding:7px 14px;cursor:pointer}
+.run button:hover{background:#fff}
+footer{margin-top:96px;border-top:1px solid var(--line);padding:36px 0 56px;font-size:14px;color:var(--mute)}
+footer .wrap{display:flex;gap:28px 48px;flex-wrap:wrap;justify-content:space-between}
+footer .col{max-width:34rem}
+footer nav{display:flex;gap:20px;flex-wrap:wrap;font:500 12.5px var(--mono);text-transform:uppercase}
+footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decoration:underline}
+
+@media (max-width:960px){
+  .bento{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr;gap:28px}.split>div:first-child{position:static}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .two{grid-template-columns:1fr}
+  nav.main{display:none}
+  #meter{order:-1}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .hero{padding:48px 0 36px}
+  .txr.h{display:none}
+  .txr{grid-template-columns:1fr auto;row-gap:5px}
+  .txr .sig{grid-area:1/1}.txr .res{grid-area:1/2;text-align:right}
+  .txr .tm{grid-area:2/1/3/3}.txr code.ins{grid-area:3/1/4/3;justify-self:start}
+  .readout{grid-template-columns:repeat(2,1fr)}
+  .readout div:nth-child(2){border-right:0}
+  .readout div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
+  .grow{grid-template-columns:1fr;gap:8px}.pill{justify-self:start;order:-1}
+  .cons{grid-template-columns:1fr}
+  .stat{padding:18px 14px}
+  .top .btn{padding:0 12px}
+  .cta .btn{width:100%;justify-content:center}.cta .btn+.btn{border-left:1px solid var(--ink);border-top:0}
+  .rail{flex-wrap:wrap}.ticks{order:3;flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+  .js .log .ln{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<style>
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair)}
-nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
-.brand{font-weight:700;text-decoration:none;font-size:18px;display:flex;gap:10px;align-items:center}
-.brand i{width:14px;height:14px;background:var(--ink);display:inline-block;clip-path:polygon(0 0,100% 50%,0 100%)}
-.links{display:flex;gap:20px;margin-left:auto;overflow-x:auto;white-space:nowrap;font-size:15px}
-.links a{text-decoration:none;color:var(--soft);padding:10px 0;flex:none}
-.links a:hover{color:var(--ink)}
-@media(max-width:700px){.links{display:none}}
-</style>
-<nav><div class="wrap">
-  <a class="brand" href="#top"><i></i>Tollstream</a>
-  <div class="links scroll">
-    <a href="app/">Replay demo</a><a href="#how">How it works</a><a href="#guardrails">Guardrails</a><a href="#architecture">Architecture</a><a href="#who">Who it's for</a><a href="#build">Build</a><a href="#status">Status</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Tollstream home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" fill="#0a0a0a"/><rect x="14" y="14" width="36" height="10" fill="#fff"/><rect x="27" y="29" width="10" height="10" fill="#fff"/><rect x="27" y="43" width="10" height="7" fill="#fff"/><rect x="27" y="54" width="10" height="4" fill="#fff"/></svg>Tollstream</a>
+    <nav class="main" aria-label="Sections">
+      <a href="#meter">Meter</a>
+      <a href="#receipts">Receipts</a>
+      <a href="#guardrails">Guardrails</a>
+      <a href="#how">How it works</a>
+      <a href="#status">Status</a>
+    </nav>
+    <a class="btn" href="app/">Open live meter <span class="arr">→</span></a>
   </div>
-</div></nav>
+  <div id="progress" aria-hidden="true"></div>
+</header>
 
-<style>
-.hero{border:0;padding-top:clamp(36px,6vw,72px)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
-.hero h1{font-size:clamp(36px,5.2vw,58px);max-width:13ch}
-.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--y);color:#0a0a0a;font-weight:600;text-decoration:none;border:1.5px solid #0a0a0a;border-radius:2px}
-.cta:hover{background:#fff04d}
-.hero .tag{font-size:15px;color:var(--soft);margin-top:28px;border-left:2px solid var(--line);padding-left:12px}
-@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
-.meter{background:var(--plane);padding:clamp(16px,2.4vw,26px);border-radius:3px}
-.mhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:12px}
-.chat{background:var(--bg);padding:18px;min-height:208px;font-size:16px;line-height:1.6;border-radius:2px}
-.chat .q{color:var(--soft);margin-bottom:10px;font-size:15px}
-.chat .gate{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;padding:2px 8px;margin-left:4px;border-radius:2px}
-.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ink);margin-top:14px;border:1px solid var(--ink)}
-.readout div{background:var(--y);color:#0a0a0a;padding:10px 12px}
-.readout b{display:block;font-size:clamp(18px,2vw,25px);overflow-wrap:anywhere;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
-.readout span{font-size:13px}
-@media(max-width:560px){.readout{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.budget{margin-top:14px;font-size:14px}
-.bar{height:10px;background:var(--bg);margin-top:6px;position:relative;border-radius:1px}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
-.bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--soft)}
-.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
-.ctrls .go{background:var(--ink);color:var(--bg)}
-.ctrls button:disabled{opacity:.4;cursor:default}
-.log{margin-top:14px;font-size:14px;max-height:132px;overflow:auto;border-top:1px solid var(--hair);padding-top:8px}
-.log div{padding:3px 0;display:flex;gap:10px}
-.log s{text-decoration:none;color:var(--soft);flex:none;width:54px;font-variant-numeric:tabular-nums}
-.sim{font-size:13px;color:var(--soft);margin-top:10px}
-</style>
-<section class="hero" id="top"><div class="wrap hero-grid">
-  <div>
-    <h1>Pay for AI by the token, not by the month.</h1>
-    <p class="lede">Tollstream is an inference gateway on Stellar. Your agent opens one payment channel, the model streams its answer, and every few tokens the agent signs an off-chain IOU. Stop paying and the stream stops. Close the channel and the provider is paid exactly what was served.</p>
-    <p class="lede">The agent spends from an OpenZeppelin smart account. A provider allowlist and a per-channel deposit cap that you set are enforced by our policy contract, and direct transfers by the agent key are rejected: all three proven on testnet below. A daily budget and an expiry are installed too, but no rejected transaction shows them yet.</p>
-    <p><a class="cta" href="app/">Open the replay demo</a></p>
-    <p class="tag">An entry for Stellar Hacks: Full Orbit, combining two ideas from the brief: pay per token over MPP payment channels, and an agent wallet with real limits.</p>
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="plus a" aria-hidden="true">+</span><span class="plus b" aria-hidden="true">+</span>
+    <div class="chips">
+      <span class="chip"><i class="dot"></i>Live on Stellar testnet</span>
+      <span class="chip y">Stellar Hacks: Full Orbit</span>
+    </div>
+    <h1>Pay for AI by the token.<span>Stop paying, and the stream stops.</span></h1>
+    <p class="lede">Tollstream is an inference gateway on Stellar. An agent opens one payment channel, signs a small IOU every 16 tokens and settles once at the end: two on-chain transactions per session, however long the answer. The agent spends from a smart account whose limits are enforced by contracts, not by a prompt.</p>
+    <div class="cta">
+      <a class="btn" href="app/">Open the live meter <span class="arr">→</span></a>
+      <a class="btn ghost" href="https://github.com/CodingRangga22/tollstream" target="_blank" rel="noopener">Read the code <span class="arr">→</span></a>
+    </div>
+    <p class="fine">Testnet only · unaudited · TUSD is a test dollar, not USDC · the model is a mock</p>
   </div>
+</section>
 
-  <div class="meter" aria-label="Live metering demo">
-    <div class="mhead"><span>Simulated channel (example)</span><span id="state">Idle</span></div>
-    <div class="chat" aria-live="polite">
-      <div class="q">Agent asks: Why do payment channels make micropayments cheap?</div>
-      <span id="out"></span><span id="gate"></span>
-    </div>
-    <div class="readout">
-      <div><b id="rTok">0</b><span>tokens served</span></div>
-      <div><b id="rPaid">0</b><span>tokens paid for</span></div>
-      <div><b id="rAmt">0.00000</b><span>TUSD (test dollar) committed</span></div>
-      <div><b id="rSig">0</b><span>signed IOUs</span></div>
-    </div>
-    <div class="budget">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Daily limit (the installed policy, 3.00 TUSD per about 24 h): <b id="bUsed">0.0000</b> used of 3.00 TUSD (test dollar)</span><span>Channel deposit 0.50 TUSD</span></div>
-      <div class="bar"><i id="bFill"></i><em style="left:10%" title="Channel deposit"></em></div>
-    </div>
-    <div class="ctrls">
-      <button class="go" id="bRun">Run the stream</button>
-      <button id="bPay" disabled>Stop paying</button>
-      <button id="bClose" disabled>Close and settle</button>
-    </div>
-    <div class="log" id="log"></div>
-    <p class="sim">Simulated in your browser at 0.00002 TUSD (test dollar) per token ($20 per million). The real gateway uses the same price and signs and verifies the same commitments on Stellar testnet. TUSD is a test token issued by the bootstrap script, not USDC and not real money.</p>
+<div class="wrap">
+  <div class="bento">
+
+    <!-- Receipts -->
+    <article class="tile" id="receipts">
+      <div class="tx-head">
+        <h3 style="font:600 22px/1.2 var(--sans);letter-spacing:-.02em">Receipts</h3>
+        <p id="verifyNote">All on Stellar testnet, 2026-12-21 (UTC). <b>Checking against Horizon…</b></p>
+      </div>
+      <div class="txr h" aria-hidden="true"><span>Signature</span><span>UTC</span><span>Instruction</span><span>Result</span></div>
+      <div class="txr" data-tx="d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589" data-ok="1">
+        <a class="sig" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589">d095afde…ff72f589</a>
+        <span class="tm">03:41:26</span><code class="ins">open · 0.5 TUSD deposit</code>
+        <span class="res ok">SUCCESS<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <div class="txr" data-tx="a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76" data-ok="1">
+        <a class="sig" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76">a53181aa…7ae67c76</a>
+        <span class="tm">03:41:46</span><code class="ins">close · pay 0.006, refund 0.494</code>
+        <span class="res ok">SUCCESS<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <div class="txr" data-tx="dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6" data-ok="0">
+        <a class="sig" target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6">dabd326d…ff64e0f6</a>
+        <span class="tm">01:25:46</span><code class="ins">open · provider not on the list</code>
+        <span class="res bad">REJECTED 4304<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <div class="txr" data-tx="8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c" data-ok="0">
+        <a class="sig" target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c">8abc7004…1e933c0c</a>
+        <span class="tm">01:25:51</span><code class="ins">open · 2 TUSD deposit</code>
+        <span class="res bad">REJECTED 4305<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <div class="txr" data-tx="1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950" data-ok="0">
+        <a class="sig" target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950">1a83a28b…7e858950</a>
+        <span class="tm">01:25:56</span><code class="ins">transfer · agent key, direct</code>
+        <span class="res bad">REJECTED 4308<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <div class="txr" data-tx="65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a" data-ok="0">
+        <a class="sig" target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a">65c3c71e…48c9f17a</a>
+        <span class="tm">01:43:56</span><code class="ins">transfer · to a random address</code>
+        <span class="res bad">REJECTED 4308<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <p class="why">Four of these six failed on purpose. They are the agent key trying things its limits forbid, and the contract refusing. Each failed transaction links to Horizon.</p>
+      <div class="foot"><span>Receipts</span><a href="app/#/receipts">All receipts and contracts →</a></div>
+    </article>
+
+    <!-- Meter -->
+    <article class="tile dark" id="meter">
+      <div class="bar"><i></i><i></i><i></i><span>Replay of a recorded testnet session · 2× speed</span></div>
+      <div class="stream" aria-label="Answer streamed by the mock model"><p class="out live" id="out"></p></div>
+      <div class="state" data-k="state" data-s="idle" aria-live="polite">Ready</div>
+      <div class="readout">
+        <div><b data-k="tok">0</b><small>tokens served</small></div>
+        <div><b data-k="iou">0</b><small>IOUs signed</small></div>
+        <div><b data-k="tot">0.0000000</b><small>TUSD signed</small></div>
+        <div><b data-k="bal">0.5000000</b><small data-k="ballbl">TUSD in channel</small></div>
+      </div>
+      <div class="win">
+        <div class="lbl"><span>Credit window</span><span data-k="win">0 of 48 unpaid tokens</span></div>
+        <div class="track"><div class="fill" data-k="fill"></div></div>
+      </div>
+      <div class="ious" data-k="log" aria-hidden="true"></div>
+      <div class="ctl"><span data-k="clock">t = 0.0 s</span><button type="button" data-k="restart">Replay</button></div>
+      <div class="foot"><span>Meter</span><a href="app/">Open the live meter →</a></div>
+    </article>
+
+    <!-- Guardrails -->
+    <article class="tile dark" id="guardrails">
+      <div class="bar"><i></i><i></i><i></i><span>Smart account · agent key · testnet</span></div>
+      <div class="log" id="glog">
+        <div class="ln"><span class="no">✗</span><span>open a channel with a provider outside the allowlist<small>rejected 4304 · provider is not on the approved list</small></span></div>
+        <div class="ln"><span class="no">✗</span><span>open a channel with a 2 TUSD deposit<small>rejected 4305 · deposit is above the per-channel cap (1 TUSD)</small></span></div>
+        <div class="ln"><span class="no">✗</span><span>transfer from the agent key, straight to the approved provider<small>rejected 4308 · transfer is not the deposit of an approved open</small></span></div>
+        <div class="ln"><span class="no">✗</span><span>transfer from the agent key to a random contract address<small>rejected 4308 · same rule</small></span></div>
+        <div class="ln"><span class="yes">✓</span><span>open a channel with the approved provider, 0.5 TUSD<small>accepted · <a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589">d095afde…ff72f589</a></small></span></div>
+        <div class="ln"><span class="dim">·</span><span class="dim">daily limit, 3 TUSD per about 24 h: installed, not yet proven</span></div>
+        <div class="ln"><span class="dim">·</span><span class="dim">rule expiry, ledger 6479421: installed, not yet proven</span></div>
+      </div>
+      <div class="foot"><span>Guardrails</span><a href="app/#/guardrails">Rejected transactions, decoded →</a></div>
+    </article>
+
+    <!-- Two transactions -->
+    <article class="tile grey" id="flow">
+      <div class="flow">
+        <div class="rail">
+          <div class="node"><b>open</b>on-chain</div>
+          <div class="ticks" id="ticks" aria-hidden="true"></div>
+          <div class="node"><b>close</b>on-chain</div>
+        </div>
+        <div class="rcap"><span>19 IOUs, signed off-chain</span><span>one per 16 tokens</span></div>
+      </div>
+      <div class="big">300 tokens. 19 IOUs. 2 transactions.<small>More tokens means more IOUs, not more transactions. The provider is paid the highest IOU at close, and the rest of the deposit goes back to the payer.</small></div>
+      <div class="foot"><span>How it works</span><a href="#how">The four steps →</a></div>
+    </article>
+
   </div>
-</div></section>
+</div>
 
-<style>
-.cmp{width:100%;border-collapse:collapse;margin-top:36px;font-size:15.5px}
-.cmp th,.cmp td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--hair);vertical-align:top}
-.cmp th{font-weight:600;font-size:14px;color:var(--soft)}
-.cmp tr.us td{background:var(--plane);font-weight:600}
-.cmp td:first-child{font-weight:600}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:44px}
-.three p{color:var(--soft);font-size:16px}
-.three h3{margin-bottom:10px}
-@media(max-width:800px){.three{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--soft)}.stack td:empty{display:none}}
-</style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<section id="problem"><div class="wrap">
-  <h2>Agents can't pay for AI the way people do.</h2>
-  <p class="lede">An agent has no credit card, can't pass a sign-up form, and shouldn't hold a provider key with an unlimited bill behind it. Per-request payments like x402 fix the sign-up, but an LLM reply isn't one request. It's a stream of tokens whose length nobody knows in advance.</p>
-  <table class="cmp stack">
-    <thead><tr><th>How you pay</th><th>Unit of payment</th><th>Money locked up front</th><th>On-chain transactions for 1,000 replies</th><th>If the agent goes rogue</th></tr></thead>
-    <tbody>
-      <tr><td>Subscription or API key</td><td>Month</td><td>Card on file, no ceiling</td><td>None, but needs a human account</td><td>Bill grows until someone notices</td></tr>
-      <tr><td>Prepaid credits</td><td>Credit pack</td><td>Whole pack, held by provider</td><td>None, but needs a human account</td><td>Pack drains</td></tr>
-      <tr><td>x402 or MPP charge</td><td>Request, priced before the answer exists</td><td>Nothing</td><td>1,000</td><td>Each request is a fresh payment</td></tr>
-      <tr class="us"><td>Tollstream</td><td>Token, paid while it streams</td><td>One small channel deposit, refundable</td><td>2 (open and close)</td><td>Stopped by the on-chain allowlist and per-channel cap</td></tr>
-    </tbody>
-  </table>
-  <div class="three">
-    <div><h3>Exact, not estimated</h3><p>A 40-token answer costs 40 tokens. A 4,000-token answer costs 4,000. No max-token guessing, no overcharge, no refund requests.</p></div>
-    <div><h3>No credit risk for providers</h3><p>The gateway never serves more than a small credit window ahead of the last signed IOU. A client that stops paying loses the stream within a few tokens.</p></div>
-    <div><h3>No blank cheque for agents</h3><p>Spending rules live in the wallet contract, not in the agent's prompt. With the agent key alone you cannot pay a provider outside the allowlist, cannot exceed the per-channel deposit cap and cannot transfer funds directly: those attempts were rejected on-chain on testnet (see Status). The daily limit and expiry are installed but not yet shown rejecting.</p></div>
+<section class="band" aria-labelledby="bandh">
+  <div class="wrap">
+    <div class="kick"><i class="dot"></i>Stellar testnet · recorded 2026-12-21</div>
+    <h2 id="bandh">One session, end to end.</h2>
+    <p class="sub">The numbers below are the meter above: a real session from the smart account, replayed from its recording.</p>
+    <div class="stats">
+      <div class="stat"><b data-count="300">300</b><span>tokens served</span></div>
+      <div class="stat"><b data-count="19">19</b><span>IOUs signed off-chain</span></div>
+      <div class="stat"><b data-count="2">2</b><span>on-chain transactions</span></div>
+      <div class="stat"><b data-count="0.494" data-dec="3">0.494</b><span>TUSD refunded of 0.5 deposited</span></div>
+    </div>
+    <div class="last">
+      <span>Last receipt · close · +0.0060000 TUSD to the provider</span>
+      <a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76">a53181aa…7ae67c76 · verify →</a>
+    </div>
   </div>
-</div></section>
+</section>
 
-<style>
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--hair);margin-top:44px;border:1px solid var(--hair)}
-.steps li{list-style:none;background:var(--bg);padding:24px 20px}
-.steps b{display:block;font-size:40px;font-weight:500;line-height:1;margin-bottom:18px}
-.steps h3{margin-bottom:10px}
-.steps p{font-size:15.5px;color:var(--soft);margin:0}
-.steps .chain{display:inline-block;margin-top:14px;font-size:13px;background:var(--plane);padding:3px 8px;border-radius:2px}
-@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
-.wire{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
-.wire pre{background:var(--plane);padding:18px;font-size:13.5px;line-height:1.55;margin:0;border-radius:2px}
-@media(max-width:800px){.wire{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section id="how"><div class="wrap">
-  <h2>Four steps, two of them on-chain.</h2>
-  <p class="lede">Tollstream is built on the session intent of MPP on Stellar and the one-way-channel contract. Everything between open and close happens off-chain, signed with ed25519 and checked by the gateway.</p>
-  <ol class="steps" style="padding:0">
-    <li><b>1</b><h3>You set the rules</h3><p>Create an OpenZeppelin smart account (the testnet demo uses Ed25519 keys; a passkey admin is planned, not built). Add the agent as a signer, limited by a provider allowlist, a per-channel deposit cap, a daily spending policy and an expiry.</p><span class="chain">One-time setup</span></li>
-    <li><b>2</b><h3>The agent opens a channel</h3><p>It deposits a small amount, say 0.50 TUSD, into a channel with the provider. The wallet policy checks the provider against the allowlist and the deposit against the per-channel cap.</p><span class="chain">On-chain: open</span></li>
-    <li><b>3</b><h3>Tokens stream, IOUs follow</h3><p>Every 16 tokens the agent signs a cumulative commitment for the new total. The gateway verifies it and keeps streaming, never more than 48 tokens ahead.</p><span class="chain">Off-chain, unlimited</span></li>
-    <li><b>4</b><h3>Settle</h3><p>The gateway closes the channel with the highest commitment. The provider gets exactly what was served; the rest goes back to your wallet.</p><span class="chain">On-chain: close</span></li>
-  </ol>
-  <div class="wire">
+<section class="sect" id="how">
+  <div class="wrap split">
     <div>
-      <h3 style="margin-bottom:12px">What a commitment is</h3>
-      <p style="color:var(--soft)">An XDR map of four keys, signed with the channel's commitment key: the running total in base units, the channel contract address, the domain tag <code>chancmmt</code> and the network ID. Each new one replaces the last, so the gateway only has to store the highest.</p>
-      <p style="color:var(--soft)">Because the amount is cumulative, a lost or replayed message can't make the agent pay twice, and the gateway can settle at any moment with one signature.</p>
+      <h2>Four steps, two of them on-chain.</h2>
+      <p class="sub">Between open and close everything is off-chain: ed25519 signatures the gateway checks locally.</p>
+<figure class="flow"><svg viewBox="0 0 380 292" role="img" aria-labelledby="flowt flowd"><title id="flowt">How a Tollstream session moves</title><desc id="flowd">The agent opens a channel on-chain, then the gateway streams tokens and the agent sends signed IOUs off-chain. The gateway closes the channel on-chain: it is paid the highest IOU and the rest returns to the agent.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0a0a0a"/></marker></defs>
+<g font-family="IBM Plex Mono,ui-monospace,monospace" font-size="10.5" fill="#0a0a0a">
+<rect x="1" y="1" width="150" height="58" fill="#fff" stroke="#0a0a0a" stroke-width="1.5"/><text x="14" y="26" font-family="Hanken Grotesk,Inter,sans-serif" font-size="15" font-weight="700">Agent</text><text x="14" y="44" fill="#5c5c55">smart account</text>
+<rect x="229" y="1" width="150" height="58" fill="#fff" stroke="#0a0a0a" stroke-width="1.5"/><text x="242" y="26" font-family="Hanken Grotesk,Inter,sans-serif" font-size="15" font-weight="700">Gateway</text><text x="242" y="44" fill="#5c5c55">streams the answer</text>
+<line x1="226" y1="20" x2="156" y2="20" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/><text x="191" y="14" text-anchor="middle">tokens</text>
+<line x1="156" y1="42" x2="226" y2="42" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah)"/><text x="191" y="56" text-anchor="middle">IOU / 16</text>
+<line x1="60" y1="62" x2="60" y2="212" stroke="#0a0a0a" stroke-width="2" marker-end="url(#ah)"/><text x="70" y="110" font-weight="600">1  open</text><text x="70" y="126" fill="#5c5c55">deposit 0.5 TUSD</text><text x="70" y="142" fill="#5c5c55">policy checks it</text>
+<line x1="320" y1="214" x2="320" y2="64" stroke="#0a0a0a" stroke-width="2" marker-end="url(#ah)"/><text x="310" y="110" text-anchor="end" font-weight="600">4  close</text><text x="310" y="126" text-anchor="end" fill="#5c5c55">highest IOU paid,</text><text x="310" y="142" text-anchor="end" fill="#5c5c55">rest refunded</text>
+<text x="191" y="176" text-anchor="middle" fill="#5c5c55">2 and 3 happen off-chain</text>
+<rect x="1" y="216" width="378" height="56" fill="#0a0a0a"/><text x="16" y="241" fill="#fff" font-family="Hanken Grotesk,Inter,sans-serif" font-size="15" font-weight="700">One-way channel contract</text><text x="16" y="259" fill="#a8a8a0">Stellar testnet</text>
+<line x1="270" y1="283" x2="296" y2="283" stroke="#0a0a0a" stroke-width="2"/><text x="302" y="286.5" font-size="10">on-chain</text>
+<line x1="170" y1="283" x2="196" y2="283" stroke="#0a0a0a" stroke-width="1.5" stroke-dasharray="4 3"/><text x="202" y="286.5" font-size="10">off-chain</text></g></svg></figure>
     </div>
-<pre><code>// stream frame sent by the gateway
-{ "type": "token", "i": 129, "text": " channel" }
-
-// payment frame sent back by the agent
-{ "type": "commitment",
-  "channel": "CDTOLL…7QX2",
-  "amount": "2600",        // 0.0026 TUSD, 7 decimals
-  "tokens": 130,
-  "sig": "9f3c…e21a" }
-
-// gateway rule
-if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
+    <ol class="steps">
+      <li><span class="n">01</span><h3>You set the rules<span class="tag">one-time</span></h3><p>Create an OpenZeppelin smart account and add the agent as a limited signer: a provider allowlist, a per-channel deposit cap, a daily spending policy and an expiry. In this demo the admin and agent are plain Ed25519 keys. A passkey admin is the plan and is not built.</p></li>
+      <li><span class="n">02</span><h3>The agent opens a channel<span class="tag on">on-chain</span></h3><p>It deposits a small amount, 0.5 TUSD in the recording, into a one-way channel with the provider. The wallet policy checks the provider and the deposit before it signs.</p></li>
+      <li><span class="n">03</span><h3>Tokens stream, IOUs follow<span class="tag">off-chain</span></h3><p>Every 16 tokens the agent signs a cumulative IOU for the new total. The gateway verifies it and never serves more than 48 tokens ahead of the last one, so a client that stops paying loses the stream within a few tokens.</p></li>
+      <li><span class="n">04</span><h3>Settle<span class="tag on">on-chain</span></h3><p>The gateway closes the channel with the highest IOU. The provider gets exactly what was served and the rest goes back to the payer's smart account. Because each IOU is cumulative, a lost or replayed message cannot make the agent pay twice.</p></li>
+    </ol>
   </div>
-</div></section>
+</section>
 
-<style>
-.guard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:40px}
-.rules{border-top:2px solid var(--line)}
-.rules div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--hair)}
-.rules dt{font-weight:600}
-.rules dd{margin:0;color:var(--soft);font-size:15.5px}
-.whatif h3{margin-bottom:14px}
-.whatif div{padding:14px 0;border-bottom:1px solid var(--hair)}
-.whatif strong{display:block;font-weight:600}
-.whatif span{color:var(--soft);font-size:15.5px}
-@media(max-width:800px){.guard{grid-template-columns:minmax(0,1fr)}.rules div{grid-template-columns:minmax(0,1fr);gap:4px}}
-</style>
-<section id="guardrails"><div class="wrap">
-  <h2>The agent holds a key. You hold the limits.</h2>
-  <p class="lede">The wallet is an OpenZeppelin smart account managed with Smart Account Kit. In the testnet demo the admin and the agent are Ed25519 keys; a passkey admin is the intended design and is not built yet. The agent's key is a second signer whose context rules carry these policies, checked by the contract on every authorization.</p>
-  <div class="guard">
-    <dl class="rules" style="margin:0">
-      <div><dt>Daily budget</dt><dd>Spending-limit policy on the TUSD contract. Channel deposits count against it. Installed on testnet; a rejected transaction for the daily limit has not been demonstrated yet.</dd></div>
-      <div><dt>Approved providers</dt><dd>Our provider-policy rejects an <code>open</code> to a recipient that is not on your list. Proven on testnet: rejected on-chain with error 4304. The gateway also refuses channels that do not pay it.</dd></div>
-      <div><dt>Deposit cap</dt><dd>One channel can hold at most a set amount (1 TUSD in the demo). Proven on testnet: an open of 2 TUSD was rejected on-chain with error 4305.</dd></div>
-      <div><dt>Session expiry</dt><dd>The agent's rules have an expiry ledger (about 7 days in the demo). Installed; not yet shown by a rejected transaction.</dd></div>
-      <div><dt>No direct transfers</dt><dd>A plain token transfer by the agent key is rejected: the only transfer allowed is the deposit of an open the policy just approved. Proven on testnet: error 4308 (to the provider and to a random address). Removing the agent signer is possible in the account, but not demonstrated.</dd></div>
-    </dl>
-    <div class="whatif">
-      <h3>What happens if…</h3>
-      <div><strong>the agent loops and keeps asking?</strong><span>Every channel needs an open that passes the allowlist and the cap, enforced by the wallet contract rather than by a server you have to trust. The daily budget is installed too, but its rejection is not demonstrated yet.</span></div>
-      <div><strong>the agent's key is stolen?</strong><span>The thief is held to the same rules: no provider outside the allowlist, no deposit above the cap, no direct transfer (rejected on-chain on testnet). The daily limit and expiry also apply but are not yet shown rejecting. A revoke flow is not built.</span></div>
-      <div><strong>the gateway disappears mid-stream?</strong><span>The channel contract lets the funder call close_start and, after the waiting period, refund. We have not run that path live.</span></div>
-      <div><strong>the agent stops paying?</strong><span>The gateway pauses within 48 tokens (shown on testnet: paused at token 96) and settles what was signed. The provider's worst case is about a tenth of a cent at the demo price.</span></div>
+<section class="sect">
+  <div class="wrap">
+    <h2>The agent holds a key. The contract holds the limits.</h2>
+    <div class="gtab">
+      <div class="grow"><h3>Approved providers only</h3><p>Our <code class="ins">provider-policy</code> contract rejects an open to a recipient that is not on the list. Rejected on testnet with error 4304: <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6">failed transaction</a>.</p><span class="pill proven">✓ Proven on-chain</span></div>
+      <div class="grow"><h3>Per-channel deposit cap</h3><p>One channel can hold at most 1 TUSD in this setup. An open of 2 TUSD was rejected with error 4305: <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c">failed transaction</a>.</p><span class="pill proven">✓ Proven on-chain</span></div>
+      <div class="grow"><h3>No direct transfers</h3><p>The agent key cannot move TUSD except as the deposit of an approved open. Rejected with error 4308, to the provider and to a random address: <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950">one</a>, <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a">two</a>.</p><span class="pill proven">✓ Proven on-chain</span></div>
+      <div class="grow"><h3>Daily spending limit</h3><p>OpenZeppelin spending-limit policy, 3 TUSD per 17,280 ledgers (about 24 hours). Installed. No rejected transaction shows it yet, so it is not claimed as proven.</p><span class="pill not">◌ Installed, not proven</span></div>
+      <div class="grow"><h3>Rule expiry</h3><p>The agent's rule is valid until ledger 6479421. Installed. Not yet shown by a rejected transaction.</p><span class="pill not">◌ Installed, not proven</span></div>
     </div>
   </div>
-</div></section>
+</section>
 
-<style>
-#architecture .fig{margin-top:40px;background:var(--plane);padding:clamp(12px,2vw,24px);border-radius:3px}
-#architecture svg{width:100%;height:auto;display:block}
-#architecture svg text{font-family:"Hanken Grotesk",sans-serif;fill:var(--ink)}
-#architecture .box{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
-#architecture .ar{stroke:var(--ink);stroke-width:1.5;fill:none;marker-end:url(#ah)}
-#architecture .off{stroke-dasharray:5 5}
-#architecture .lab{font-size:13px;fill:var(--soft)}
-.legend2{display:flex;flex-wrap:wrap;gap:20px;margin-top:14px;font-size:14px;color:var(--soft)}
-</style>
-<section id="architecture"><div class="wrap">
-  <h2>Three contracts, one gateway, one SDK.</h2>
-  <p class="lede">Solid lines are Stellar transactions. Dashed lines are off-chain messages over a WebSocket. Every receipt in the web app links to a transaction anyone can open on testnet.</p>
-  <div class="fig">
-  <svg viewBox="0 0 1000 440" role="img" aria-label="Architecture: human admin key controls the smart account; agent SDK signs through it to open a channel via the factory; gateway streams tokens from the model and receives commitments; gateway closes the channel; dashboard indexes events">
-    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="fill:var(--ink)"/></marker></defs>
-    <rect class="box" x="20" y="30" width="190" height="70"/><text x="38" y="60" font-size="17" font-weight="600">You (admin key)</text><text x="38" y="84" class="lab">sets budget, list, expiry</text>
-    <rect class="box" x="20" y="180" width="190" height="90"/><text x="38" y="210" font-size="17" font-weight="600">Agent + SDK</text><text x="38" y="234" class="lab">signs IOUs with the</text><text x="38" y="252" class="lab">commitment key</text>
-    <rect class="box" x="300" y="30" width="230" height="110" style="stroke-width:2.5"/><text x="318" y="60" font-size="17" font-weight="600">Smart account</text><text x="318" y="84" class="lab">OpenZeppelin contract</text><text x="318" y="104" class="lab">spending-limit policy</text><text x="318" y="124" class="lab">agent rule with expiry</text>
-    <rect class="box" x="300" y="300" width="230" height="110"/><text x="318" y="330" font-size="17" font-weight="600">Channel factory</text><text x="318" y="354" class="lab">deploys one-way channels</text><text x="318" y="374" class="lab">TUSD deposit, refund timer</text>
-    <rect class="box" x="620" y="180" width="170" height="90"/><text x="638" y="210" font-size="17" font-weight="600">Gateway</text><text x="638" y="234" class="lab">verifies IOUs,</text><text x="638" y="252" class="lab">meters the stream</text>
-    <rect class="box" x="840" y="30" width="140" height="70"/><text x="858" y="60" font-size="17" font-weight="600">Model</text><text x="858" y="84" class="lab">any LLM, streamed</text>
-    <rect class="box" x="840" y="320" width="140" height="70"/><text x="858" y="350" font-size="17" font-weight="600">Dashboard</text><text x="858" y="374" class="lab">receipts, spend</text>
-    <path class="ar" d="M210 65 H296"/><text x="222" y="56" class="lab">admin</text>
-    <path class="ar" d="M150 180 L330 142"/><text x="196" y="150" class="lab">auth</text>
-    <path class="ar" d="M415 140 V296"/><text x="424" y="222" class="lab">open + deposit</text>
-    <path class="ar off" d="M210 210 H616"/><text x="300" y="200" class="lab">IOU every 16 tokens</text>
-    <path class="ar off" d="M620 246 H214"/><text x="300" y="266" class="lab">token stream</text>
-    <path class="ar" d="M700 270 L534 340"/><text x="610" y="320" class="lab">close</text>
-    <path class="ar off" d="M790 200 L860 104"/><path class="ar off" d="M876 100 L782 196"/>
-    <path class="ar" d="M534 380 H836"/><text x="640" y="400" class="lab">events</text>
-  </svg>
-  </div>
-  <div class="legend2"><span>Solid: on-chain</span><span>Dashed: off-chain</span><span>Heavy outline: where the limits live</span></div>
-</div></section>
-
-<style>
-.stack2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--hair);border:1px solid var(--hair);margin-top:40px}
-.stack2 div{background:var(--bg);padding:20px}
-.stack2 h3{font-size:17px;margin-bottom:6px}
-.stack2 p{font-size:15px;color:var(--soft);margin:0}
-.stack2 small{display:block;margin-top:10px;font-size:13px;color:var(--soft)}
-@media(max-width:900px){.stack2{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.stack2{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section id="stack"><div class="wrap">
-  <h2>Made from what Stellar shipped in 2026.</h2>
-  <p class="lede">Full Orbit asks for projects that use the year's new tracks. Tollstream uses some of them and plans others; each card below says which.</p>
-  <div class="stack2" id="stackList"></div>
-</div></section>
-
-<style>
-.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:40px}
-.who div{border-top:2px solid var(--line);padding-top:16px}
-.who h3{margin-bottom:10px}
-.who p{color:var(--soft);font-size:16px}
-.who em{font-style:normal;display:block;font-size:15px;border-left:2px solid var(--hair);padding-left:12px;margin-top:12px}
-@media(max-width:800px){.who{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section id="who"><div class="wrap">
-  <h2>Who would actually use it.</h2>
-  <div class="who">
-    <div><h3>Agent builders</h3><p>Teams running autonomous agents that call several models a day and need spending rules that don't live in a prompt.</p><em>A research agent may only open channels with approved model providers, up to a set deposit. Its owner never shares an API key with it.</em></div>
-    <div><h3>Inference providers</h3><p>GPU resellers and small model hosts who want to sell to agents without accounts, invoices or chargebacks.</p><em>A host running an open-weights model puts it behind the gateway and is paid per token in TUSD, settled on close.</em></div>
-    <div><h3>Wallets and apps</h3><p>Products that want to offer pay-as-you-go AI to users, no card and no subscription (a passkey wallet is the plan; it is not built yet).</p><em>A writing app lets a user top up 1 TUSD and pay only for the words the model actually writes.</em></div>
-  </div>
-</div></section>
-
-<style>
-.dev{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,48px);margin-top:36px;align-items:start}
-.codebox{position:relative}
-.codebox pre{background:#0d0d0c;color:#ecebe6;padding:20px;font-size:13.5px;line-height:1.6;margin:0;border-radius:3px}
-.codebox button{position:absolute;top:10px;right:10px;color:#ecebe6;border-color:#ecebe6;min-height:36px;font-size:14px;background:#0d0d0c}
-.dev ul{padding-left:18px;margin:0;color:var(--soft)}
-.dev li{margin-bottom:10px}
-@media(max-width:900px){.dev{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section id="build"><div class="wrap">
-  <h2>Ten lines for an agent to pay per token.</h2>
-  <div class="dev">
-    <div>
-      <p class="lede" style="margin-top:0">The SDK wraps channel open, commitment signing and close. The repo also ships a CLI so a judge can run the whole flow from a terminal.</p>
-      <ul>
-        <li><b>contracts/</b> Rust Soroban: channel factory and channel, built on the one-way-channel design, with tests.</li>
-        <li><b>gateway/</b> Node 22 server: WebSocket stream, commitment verification, credit window, settlement.</li>
-        <li><b>sdk/</b> TypeScript client used by the agent, the CLI and the web app.</li>
-        <li><b>web/</b> Live meter (replay of a testnet session), guardrails and receipts views. Passkey wallet and policy editor are not built.</li>
-      </ul>
+<section class="sect" id="status">
+  <div class="wrap">
+    <h2>What runs today, and what does not.</h2>
+    <div class="two">
+      <section>
+        <h3>Runs on testnet</h3>
+        <ul>
+          <li><b>Channel contracts.</b> A factory and the one-way channel, vendored from stellar-experimental/one-way-channel (Apache-2.0), with cargo tests.</li>
+          <li><b>Gateway.</b> WebSocket stream, IOU verification, a 48-token credit window, settlement on close.</li>
+          <li><b>SDK and CLI.</b> <code class="ins">pnpm demo</code>, <code class="ins">pnpm demo:guardrails</code>, <code class="ins">pnpm demo:all</code>. Not published to npm.</li>
+          <li><b>Smart account guardrails.</b> OpenZeppelin smart account plus our provider-policy. Three limits proven above.</li>
+          <li><b>Web app.</b> A replay of a real recorded session, the guardrails view and the receipts list.</li>
+        </ul>
+      </section>
+      <section class="dk">
+        <h3>Not built, mocked or not proven</h3>
+        <ul>
+          <li><b>The model is a mock.</b> A deterministic canned text, no API key and no real LLM.</li>
+          <li><b>No passkey wallet</b> and no policy editor. Admin and agent are Ed25519 keys.</li>
+          <li><b>Daily limit and expiry</b> are installed but have no rejected transaction yet.</li>
+          <li><b>Gateway disappears.</b> The close-start and refund path, and the gateway's event watcher, are unit-tested with a fake chain and not run live.</li>
+          <li><b>Planned, not built:</b> OpenZeppelin Relayer sponsorship and time-based pricing with millisecond timestamps. <code class="ins">@stellar/mpp</code> is not used; IOUs are signed directly with stellar-sdk.</li>
+          <li><b>Testnet resets</b> from time to time. The evidence is kept in <code class="ins">deployments/*.json</code> in the repo.</li>
+        </ul>
+      </section>
     </div>
-    <div class="codebox">
-      <button id="copy">Copy</button>
-<pre id="code"><code>import { Tollstream } from "@tollstream/sdk";
+    <div class="cons">
+      <div><span>Channel factory</span><a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN">CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN</a></div>
+      <div><span>TUSD token</span><a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK">CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK</a></div>
+      <div><span>Smart account</span><a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C">CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C</a></div>
+      <div><span>provider-policy</span><a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E">CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E</a></div>
+      <div><span>Spending-limit policy</span><a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV">CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV</a></div>
+      <div><span>Recorded channel</span><a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/contract/CC6WOMJHN7UVENV5WTMWM4BB7HDVCXIVZDIPWRHXOGBWH526M7ZUJEJN">CC6WOMJHN7UVENV5WTMWM4BB7HDVCXIVZDIPWRHXOGBWH526M7ZUJEJN</a></div>
+    </div>
 
-const ts = await Tollstream.connect({
-  wallet: process.env.SMART_ACCOUNT,   // C... address
-  agentKey: process.env.AGENT_SECRET,  // limited signer
-  gateway: "wss://gateway.example/v1",
-});
-
-const session = await ts.open({ deposit: "0.50" });   // on-chain
-for await (const t of session.stream("Summarise SEP-41")) {
-  process.stdout.write(t.text);         // IOUs signed for you
-}
-const receipt = await session.close();  // on-chain, exact amount
-console.log(receipt.paid, receipt.refunded, receipt.txHash);</code></pre>
-      <p class="sim" style="margin-top:8px">Planned SDK interface. Package name and gateway URL are placeholders until the repo is published.</p>
+    <div class="run">
+      <pre><i>$</i> pnpm install
+<i>$</i> pnpm demo:all</pre>
+      <div class="row"><span>Runs the whole flow on testnet. Versions and full steps are in the README.</span><button type="button" id="copy">Copy commands</button></div>
     </div>
   </div>
-</div></section>
+</section>
+</main>
 
-<style>
-.status{margin-top:36px;border-top:2px solid var(--line)}
-.status div{display:grid;grid-template-columns:minmax(0,14em) minmax(0,8em) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--hair);font-size:15.5px}
-.status b{font-weight:600}
-.status span{color:var(--soft)}
-.pill{display:inline-block;padding:2px 10px;border:1.5px solid var(--line);font-size:13px;border-radius:2px;width:max-content}
-@media(max-width:640px){.status div{grid-template-columns:minmax(0,1fr);gap:4px}}
-</style>
-<section id="status"><div class="wrap">
-  <h2>What runs today, and what's still coming.</h2>
-  <p class="lede">The judges score what they can verify. Each Live row links to a contract or transaction on Stellar testnet (unaudited, test tokens only); anything not marked Live is not done yet.</p>
-  <div class="status" id="statusList"></div>
-</div></section>
+<footer>
+  <div class="wrap">
+    <div class="col">
+      <strong style="color:var(--ink)">Tollstream</strong>, an entry for Stellar Hacks: Full Orbit. Open source under MIT. Runs on Stellar testnet, unaudited. Do not use with real funds.
+    </div>
+    <nav aria-label="Footer">
+      <a href="app/">Live meter</a>
+      <a href="app/#/guardrails">Guardrails</a>
+      <a href="app/#/receipts">Receipts</a>
+      <a href="https://github.com/CodingRangga22/tollstream" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/CodingRangga22/tollstream#readme" target="_blank" rel="noopener">README</a>
+    </nav>
+  </div>
+</footer>
 
-<style>
-footer{background:var(--plane);padding:40px 0}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;font-size:15px}
-footer p{margin:0;color:var(--soft)}
-</style>
-<footer><div class="wrap">
-  <p><b style="color:var(--ink)">Tollstream</b>, an entry for Stellar Hacks: Full Orbit 2026. Open source under MIT.</p>
-  <p>Runs on Stellar testnet. Unaudited, do not use with real funds.</p>
-</div></footer>
-
+<script>/*SESSION_INLINE*/</script>
 <script>
-{
-const $=id=>document.getElementById(id);
+(()=>{
+"use strict";
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasIO='IntersectionObserver' in window;
+const once=(el,fn,th=.25)=>{ if(!hasIO||reduce){fn();return} const io=new IntersectionObserver(es=>{ if(es.some(e=>e.isIntersecting)){io.disconnect();fn()} },{threshold:th}); io.observe(el) };
 
-const stack=[
- ["MPP sessions (pattern, not the SDK)","The MPP session pattern on the one-way-channel contract (vendored from stellar-experimental/one-way-channel, in contracts/channel). Commitments are signed directly with stellar-sdk 17 (sdk/src/commitment.ts). The @stellar/mpp package is not used.","Agent payments"],
- ["Smart Account Kit","OpenZeppelin smart account with a spending-limit policy, our provider-policy and context rules for the agent signer. Passkeys are not built.","Smart accounts and passkeys"],
- ["OpenZeppelin Relayer (planned, not built)","No relayer is integrated. In the smart-account demo the transaction source and fee payer is the demo issuer account (sdk/src/account-channel.ts), the smart account itself holds TUSD only. Relayer-sponsored fees are a plan.","Smoother building"],
- ["Millisecond timestamps (planned, not built)","Pricing is per token only, 200 base units per token (gateway/src/index.ts). Per-second pricing with Protocol 30 timestamps is not implemented.","Protocol 30 Bell"],
- ["RPC getEvents (watcher only)","The gateway's close watcher polls getEvents to settle channels the payer started closing (gateway/src/chain-port.ts; unit-tested with a fake chain, not run live). The web app does not call getEvents: it reads static JSON recorded from the demo.","Better data"],
- ["TUSD on testnet","Every price and deposit is in TUSD, a test dollar issued by the bootstrap script, through its Stellar Asset Contract.","New dollars"]
-];
-$('stackList').innerHTML=stack.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p><small>From the 2026 mixtape: ${s[2]}</small></div>`).join('');
+/* scroll progress */
+const prog=$('#progress');
+const onScroll=()=>{const h=document.documentElement;const max=h.scrollHeight-innerHeight;prog.style.transform='scaleX('+(max>0?Math.min(1,scrollY/max):0)+')'};
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
 
-const status=[
- ["Channel contracts","Live","Factory <a href=\"https://stellar.expert/explorer/testnet/contract/CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN\">CDWHVAOP…HQBN</a> (deploy tx <a href=\"https://stellar.expert/explorer/testnet/tx/a2c89d20408779cee96159a7ed88bbb470e46143bc25b113744621dfa571c830\">a2c89d20…c830</a>); channel contract vendored from stellar-experimental/one-way-channel, 28 cargo tests. Unaudited."],
- ["Gateway","Live","Streamed 300 tokens with a visible pause, settled on close: open <a href=\"https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589\">d095afde…f589</a>, close <a href=\"https://stellar.expert/explorer/testnet/tx/a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76\">a53181aa…7c76</a>. Settle-on-close_start is unit-tested only, not yet run live."],
- ["Agent SDK and CLI","Live","pnpm bootstrap, pnpm setup:account, pnpm demo and pnpm demo:guardrails run the full flow. Not published to npm yet."],
- ["Smart account guardrails","Live (CLI)","OZ smart account <a href=\"https://stellar.expert/explorer/testnet/contract/CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C\">CA5E3OBA…QH5C</a> with provider-policy <a href=\"https://stellar.expert/explorer/testnet/contract/CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E\">CDJWSU5M…AK4E</a>. Rejected on-chain: <a href=\"https://stellar.expert/explorer/testnet/tx/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6\">provider not allowed</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c\">over the cap</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950\">arbitrary transfer</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a\">transfer to a random address</a>. Passkey wallet and policy editor are not built yet."],
- ["Web app","Live (replay)","Static app in web/ with a live meter, a guardrails view and a receipts list. The meter replays a real testnet session recorded from pnpm demo:guardrails (spent through the smart account); Live mode works only against a gateway on your own machine. Open it at <a href=\"https://tollstream.ranswebthree.workers.dev/app/\">tollstream.ranswebthree.workers.dev/app/</a>. No passkey wallet."],
- ["Model backend","Live (mock only)","Deterministic mock model, no API key. A real LLM behind an environment variable is not built."]
-];
-$('statusList').innerHTML=status.map(s=>`<div><b>${s[0]}</b><span class="pill">${s[1]}</span><span>${s[2]}</span></div>`).join('');
-
-$('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('code').innerText);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1600)});
-
-/* metering demo */
-const text="A payment channel locks a small deposit once, on-chain. After that, every payment is just a signed message that says how much is owed in total so far. Nobody has to wait for a block or pay a fee for each message, so paying a fraction of a cent every few words costs nothing extra. Only two transactions ever touch the ledger: the one that opens the channel and the one that closes it and pays out the final total. That is what makes metering by the token practical.";
-const toks=text.match(/\S+\s*/g);
-const PRICE=200, EVERY=16, WINDOW=48, DEP=5000000, BUDGET=30000000; // base units, 7 decimals
-let s={i:0,paid:0,sigs:0,paying:true,timer:null,done:false,closed:false};
-const fmt=u=>(u/1e7).toFixed(6);
-const log=(m)=>{const d=document.createElement('div');d.innerHTML=`<s>${(performance.now()/1000).toFixed(1)}s</s><span></span>`;d.lastChild.textContent=m;$('log').prepend(d)};
-const draw=()=>{
-  $('rTok').textContent=s.i;$('rPaid').textContent=s.paid;
-  $('rAmt').textContent=(s.paid*PRICE/1e7).toFixed(5);$('rSig').textContent=s.sigs;
-  const used=s.closed?s.paid*PRICE:DEP*(s.started?1:0);
-  $('bUsed').textContent=(used/1e7).toFixed(4);
-  $('bFill').style.width=Math.min(100,used/BUDGET*100)+'%';
-};
-const sign=()=>{const n=Math.min(toks.length,s.i);if(n>s.paid){s.paid=n;s.sigs++;log(`Agent signed IOU #${s.sigs}: ${fmt(n*PRICE)} TUSD for ${n} tokens`)}};
-const tick=()=>{
-  if(s.i>=toks.length){if(s.paying)sign();finish();return}
-  if(s.i>=s.paid+WINDOW){$('state').textContent='Paused: waiting for payment';$('gate').innerHTML='<span class="gate">Stream paused until the next IOU</span>';return}
-  $('gate').textContent='';
-  $('out').textContent+=toks[s.i++];
-  if(s.paying&&s.i%EVERY===0)sign();
-  $('state').textContent=s.paying?'Streaming':'Streaming on credit';
-  draw();
-};
-const finish=()=>{clearInterval(s.timer);s.done=true;$('state').textContent='Answer complete';$('bPay').disabled=true;draw()};
-$('bRun').addEventListener('click',()=>{
-  clearInterval(s.timer);
-  s={i:0,paid:0,sigs:0,paying:true,timer:null,done:false,closed:false,started:true};
-  $('out').textContent='';$('gate').textContent='';$('log').innerHTML='';
-  log('Channel opened on-chain with a 0.50 TUSD deposit. Wallet policy approved it.');
-  $('bRun').textContent='Restart';$('bPay').disabled=false;$('bPay').textContent='Stop paying';$('bClose').disabled=false;
-  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  s.timer=setInterval(tick,fast?10:70);draw();
+/* count-up */
+$$('[data-count]').forEach(el=>{
+  const to=+el.dataset.count,dec=+(el.dataset.dec||0);
+  if(reduce||!hasIO)return;
+  el.textContent=(0).toFixed(dec);
+  once(el,()=>{const t0=performance.now(),D=1100;const step=n=>{const p=Math.min(1,(n-t0)/D);el.textContent=(to*(1-Math.pow(1-p,3))).toFixed(dec);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)},.6);
 });
-$('bPay').addEventListener('click',()=>{
-  s.paying=!s.paying;
-  $('bPay').textContent=s.paying?'Stop paying':'Resume paying';
-  log(s.paying?'Agent resumed signing.':'Agent stopped signing IOUs.');
-  if(s.paying)sign();
-});
-$('bClose').addEventListener('click',()=>{
-  clearInterval(s.timer);if(s.paying)sign();s.closed=true;
-  const paid=s.paid*PRICE;
-  const unpaid=s.i-s.paid;
-  log(`Channel closed on-chain. Provider paid ${fmt(paid)} TUSD, ${fmt(DEP-paid)} TUSD refunded to your wallet.`+(unpaid>0?` ${unpaid} tokens were served on credit and never paid.`:''));
-  $('state').textContent=`Settled: 2 on-chain transactions, ${s.sigs} off-chain IOUs`;
-  $('bPay').disabled=true;$('bClose').disabled=true;draw();
-});
-draw();
+
+/* guardrail log, revealed line by line */
+(()=>{const log=$('#glog');if(!log)return;const ls=$$('.ln',log);
+  once(log,()=>ls.forEach((l,n)=>setTimeout(()=>l.classList.add('show'),reduce?0:n*520)),.3);
+  setTimeout(()=>ls.forEach(l=>l.classList.add('show')),9000);
+})();
+
+/* IOU ticks */
+(()=>{const box=$('#ticks');if(!box)return;
+  for(let n=0;n<19;n++){box.appendChild(document.createElement('i'))}
+  const t=$$('i',box);
+  if(reduce){t.forEach(x=>x.classList.add('on'));return}
+  once(box,()=>{let n=0,hold=0;setInterval(()=>{ if(n<19){t[n++].classList.add('on')} else if(++hold>9){t.forEach(x=>x.classList.remove('on'));n=0;hold=0} },150)},.5);
+})();
+
+/* copy */
+const cp=$('#copy');
+if(cp)cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText('pnpm install\npnpm demo:all');cp.textContent='Copied'}catch(e){cp.textContent='Select and copy'}setTimeout(()=>cp.textContent='Copy commands',1800)});
+
+/* verify receipts against Horizon (snapshot stays if unreachable) */
+(async()=>{
+  const rows=$$('[data-tx]'),note=$('#verifyNote');let match=0,reached=0,gone=0;
+  await Promise.all(rows.map(async row=>{
+    const st=$('.ver',row),exp=row.dataset.ok==='1';
+    try{
+      const c=new AbortController(),to=setTimeout(()=>c.abort(),7000);
+      const r=await fetch('https://horizon-testnet.stellar.org/transactions/'+row.dataset.tx,{signal:c.signal});clearTimeout(to);
+      if(r.status===404){gone++;st.textContent='not found: testnet reset?';return}
+      const d=await r.json();reached++;
+      if(d.successful===exp){match++;st.textContent='verified live · ledger '+d.ledger;st.dataset.s='ok'}
+      else{st.textContent='differs from snapshot';st.dataset.s='bad'}
+    }catch(e){st.textContent='snapshot'}
+  }));
+  if(match===rows.length)note.innerHTML='All on Stellar testnet, 2026-12-21 (UTC). <b>'+match+' of '+rows.length+' just checked against Horizon.</b>';
+  else if(!reached&&!gone)note.innerHTML='All on Stellar testnet, 2026-12-21 (UTC). <b>Snapshot shown: Horizon was not reachable from this browser.</b>';
+  else if(gone===rows.length)note.innerHTML='All on Stellar testnet, 2026-12-21 (UTC). <b>Snapshot shown: Stellar testnet may have been reset since 2026-12-21.</b>';
+  else note.innerHTML='All on Stellar testnet, 2026-12-21 (UTC). <b>'+match+' of '+rows.length+' verified live; the others show the snapshot.</b>';
+})();
+
+/* meter: replays the recorded session that the web app also uses */
+async function loadSession(){
+  if(window.__SESSION__)return window.__SESSION__;
+  const r=await fetch('app/data/session.json',{cache:'no-cache'});if(!r.ok)throw new Error('http '+r.status);
+  const j=await r.json();
+  return {deposit:Number(j.depositBaseUnits),price:Number(j.pricePerToken),
+    tk:j.events.filter(e=>e.type==='token').map(e=>[e.t,e.text]),
+    ev:j.events.filter(e=>e.type!=='token').map(e=>[e.t,e.type,e.amount||'',e.served||0,e.forMs||0])};
 }
+const root=$('#meter');
+const g=k=>$('[data-k='+k+']',root);
+const el={out:$('#out'),state:g('state'),tok:g('tok'),iou:g('iou'),tot:g('tot'),bal:g('bal'),ballbl:g('ballbl'),win:g('win'),fill:g('fill'),log:g('log'),clock:g('clock'),btn:g('restart')};
+const fmt=b=>(Number(b)/1e7).toFixed(7);
+function setState(s,text){el.state.dataset.s=s;el.state.textContent=text}
+loadSession().then(D=>{
+  const items=[...D.tk.map(([t,x])=>({t,k:'tok',x})),...D.ev.map(([t,k,a,s,f])=>({t,k,a:+a||0,s,f}))]
+    .sort((a,b)=>(a.t-b.t)||((a.k==='tok'?0:1)-(b.k==='tok'?0:1)));
+  const SPEED=2,WINDOW=48;
+  let i=0,vt=0,last=0,raf=0,served=0,n=0,paid=0,signed=0,logs=[];
+  const reset=()=>{cancelAnimationFrame(raf);i=0;vt=0;last=0;served=0;n=0;paid=0;signed=0;logs=[];
+    el.out.textContent='';el.out.classList.add('live');el.log.innerHTML='';
+    el.tok.textContent='0';el.iou.textContent='0';el.tot.textContent=fmt(0);el.bal.textContent=fmt(D.deposit);el.ballbl.textContent='TUSD in channel';
+    el.win.textContent='0 of '+WINDOW+' unpaid tokens';el.fill.style.width='0%';el.clock.textContent='t = 0.0 s';setState('idle','Ready')};
+  const addLog=h=>{logs.push(h);if(logs.length>3)logs.shift();el.log.innerHTML=logs.map(x=>'<div>'+x+'</div>').join('')};
+  const draw=()=>{
+    el.tok.textContent=served;el.iou.textContent=n;el.tot.textContent=fmt(signed);el.bal.textContent=fmt(D.deposit-signed);
+    const used=Math.max(0,Math.min(WINDOW,served-paid));
+    el.win.textContent=used+' of '+WINDOW+' unpaid tokens';el.fill.style.width=(used/WINDOW*100)+'%';
+  };
+  const stamp=t=>(t/1000).toFixed(1)+'s';
+  const apply=it=>{
+    switch(it.k){
+      case 'tok':served++;el.out.append(it.x);if(el.state.dataset.s==='idle')setState('run','Streaming');break;
+      case 'iou_ok':n++;paid=it.a/D.price;signed=it.a;addLog(stamp(it.t)+' · <b>IOU #'+n+'</b> · token '+paid+' · total '+fmt(it.a));break;
+      case 'client_withhold':addLog(stamp(it.t)+' · agent stops signing for '+(it.f/1000).toFixed(1)+' s (test)');break;
+      case 'paused':setState('pause','Paused: credit window full, waiting for an IOU');break;
+      case 'resumed':setState('run','Streaming');break;
+      case 'done':el.out.classList.remove('live');break;
+      case 'closed':setState('done','Settled on-chain: provider paid, rest refunded');el.bal.textContent=fmt(D.deposit-it.a);el.ballbl.textContent='TUSD refunded';el.clock.textContent='t = '+(it.t/1000).toFixed(1)+' s';addLog(stamp(it.t)+' · <b>closed</b> · provider paid '+fmt(it.a));break;
+    }
+  };
+  const finish=()=>{while(i<items.length)apply(items[i++]);draw()};
+  const frame=ts=>{
+    if(!last)last=ts;const dt=Math.min(ts-last,100);last=ts;vt+=dt*SPEED;
+    while(i<items.length&&items[i].t<=vt)apply(items[i++]);
+    draw();if(items[i]===undefined||vt>=items[items.length-1].t){finish();return}
+    el.clock.textContent='t = '+(vt/1000).toFixed(1)+' s';raf=requestAnimationFrame(frame);
+  };
+  const start=()=>{reset();if(reduce){finish();return}raf=requestAnimationFrame(frame)};
+  el.btn.addEventListener('click',start);
+  reset();
+  if(reduce||!hasIO){finish()}else once(root,start,.4);
+}).catch(()=>{
+  setState('idle','Replay data not available here. Open the live meter.');el.clock.textContent='';el.btn.hidden=true;
+});
+})();
 </script>
 </body>
 </html>
