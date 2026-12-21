@@ -2,11 +2,13 @@ import { loadEnv } from "../../sdk/src/env.js";
 import { StellarChainPort } from "./chain-port.js";
 import { buildGateway } from "./server.js";
 import { CommitmentStore } from "./store.js";
+import { modelFromEnv } from "./select-model.js";
 import { settleClosing } from "./watcher.js";
+import type { ModelProvider } from "./model.js";
 
 export const PRICE_PER_TOKEN = 200n; // 0.00002 TUSD per token ($20 per million), same as site/index.html
 
-export async function startGateway(port = Number(process.env.GATEWAY_PORT ?? 8787)) {
+export async function startGateway(port = Number(process.env.GATEWAY_PORT ?? 8787), model: ModelProvider = modelFromEnv()) {
   const env = loadEnv();
   const store = new CommitmentStore(process.env.GATEWAY_DB ?? "./gateway.db");
   const chain = new StellarChainPort(env.chain, env.provider);
@@ -19,6 +21,7 @@ export async function startGateway(port = Number(process.env.GATEWAY_PORT ?? 878
       pricePerToken: PRICE_PER_TOKEN,
       creditWindow: 48,
     },
+    model,
     tokensPerIou: 16,
     tokenDelayMs: 20,
     pauseTimeoutMs: 15_000,

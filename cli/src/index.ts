@@ -6,6 +6,9 @@ import { loadAccountEnv, loadEnv, type Env } from "../../sdk/src/env.js";
 import { openChannelAsAccount, proveRejections } from "../../sdk/src/account-channel.js";
 import { PolicyRejection } from "../../sdk/src/smart-account.js";
 import { PRICE_PER_TOKEN, startGateway } from "../../gateway/src/index.js";
+import { GROQ_USER_PROMPT } from "../../gateway/src/groq-model.js";
+import { DEFAULT_GROQ_MODEL, modelFromEnv } from "../../gateway/src/select-model.js";
+import { loadDotEnv } from "../../sdk/src/env.js";
 
 const DEPOSIT = 5_000_000n; // 0.5 TUSD
 const PORT = 8787;
@@ -86,12 +89,12 @@ async function settled(env: Env, who: string, before: bigint, result: StreamResu
   log(`   channel ${contractLink(channelId)}`);
 }
 
-function saveSession(file: string, opened: { channelId: string; txHash: string }, result: StreamResult, rec: RecordedEvent[]): void {
+function saveSession(file: string, opened: { channelId: string; txHash: string }, result: StreamResult, rec: RecordedEvent[], extra: Record<string, unknown> = {}): void {
   writeFileSync(file, JSON.stringify({
     note: "Recording of a real testnet session, replayed by the web app. Mock model text.",
     network: "testnet", recordedAt: new Date().toISOString(), channelId: opened.channelId,
     openTx: opened.txHash, closeTx: result.closed?.txHash, depositBaseUnits: DEPOSIT.toString(),
-    pricePerToken: PRICE_PER_TOKEN.toString(), creditWindow: 48, tokensPerIou: 16, events: rec,
+    pricePerToken: PRICE_PER_TOKEN.toString(), creditWindow: 48, tokensPerIou: 16, ...extra, events: rec,
   }) + "\n");
   log(`   Saved the session recording to ${file}`);
 }
@@ -154,6 +157,70 @@ async function guardrails(): Promise<void> {
 }
 
 /** Shows the readable simulation-time rejection a wallet UI would get before anything is sent. */
+/** Looks a transaction up on Horizon until it is visible. Returns its ledger only if it succeeded. */
+async function horizonCheck(hash: string): Promise<{ ledger: number; createdAt: string }> {
+  for (let i = 0; i < 15; i++) {
+    const r = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`);
+    if (r.ok) {
+      const j = (await r.json()) as { successful: boolean; ledger: number; created_at: string };
+      if (!j.successful) throw new Error(`transaction ${hash} is on Horizon but did not succeed`);
+      return { ledger: j.ledger, createdAt: j.created_at };
+    }
+    await new Promise((res) => setTimeout(res, 3000));
+  }
+  throw new Error(`transaction ${hash} was not found on Horizon`);
+}
+
+/**
+ * One session with a real model (Groq) through the policy-limited smart account, recorded for the web app.
+ * Needs MODEL_PROVIDER=groq, GROQ_API_KEY and a set-up smart account. The key is read by the gateway only and is never printed or saved.
+ */
+async function groqSession(): Promise<void> {
+  const vars: Record<string, string | undefined> = { ...loadDotEnv(), ...process.env, MODEL_PROVIDER: "groq" };
+  const limits: Record<string, string> = {};
+  const model = modelFromEnv(vars, (h) => {
+    for (const k of ["x-ratelimit-limit-requests", "x-ratelimit-limit-tokens", "x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens"]) {
+      const v = h.get(k);
+      if (v) limits[k] = v;
+    }
+  });
+  const modelId = model.model ?? DEFAULT_GROQ_MODEL;
+  // Cheap pre-flight (does not use a chat request): the key works and the model is listed as available.
+  const list = await fetch("https://api.groq.com/openai/v1/models", { headers: { authorization: `Bearer ${vars.GROQ_API_KEY ?? ""}` } });
+  if (!list.ok) throw new Error(`Groq pre-flight failed (HTTP ${list.status}): check GROQ_API_KEY`);
+  const ids = ((await list.json()) as { data: { id: string; active?: boolean }[] }).data;
+  if (!ids.some((m) => m.id === modelId && m.active !== false)) throw new Error(`model ${modelId} is not in Groq's active model list`);
+
+  const env = loadAccountEnv();
+  log(`Real-model session (Groq, ${modelId}) through the smart account ${env.accountId}. Testnet, unaudited.`);
+  const gw = await startGateway(PORT, model);
+  const before = await balance(env.chain, env.tokenId, env.accountId, env.provider.publicKey());
+  // The smart account has a daily spending limit that deposits count against; a smaller deposit can be set when it is nearly used up.
+  const deposit = BigInt(vars.GROQ_DEMO_DEPOSIT ?? DEPOSIT);
+  const opened = await openChannelAsAccount(env, deposit);
+  log(`   channel ${opened.channelId}\n   open tx ${txLink(opened.txHash)}`);
+  const rec: RecordedEvent[] = [];
+  const { result } = await stream(env, opened.channelId, rec);
+  await settled(env, env.accountId, before, result, opened.channelId);
+  const closeTx = result.closed?.txHash;
+  if (!closeTx) throw new Error("the session did not settle");
+  log("\n   Checking both transactions on Horizon...");
+  const [open, close] = [await horizonCheck(opened.txHash), await horizonCheck(closeTx)];
+  const date = new Date().toISOString();
+  saveSession("deployments/session-groq.json", opened, result, rec, {
+    note: "Recording of a real testnet session with a real model (Groq), replayed by the web app. Not live.",
+    provider: "groq", model: modelId, date, prompt: GROQ_USER_PROMPT, depositBaseUnits: deposit.toString(), unit: "one text chunk (stream delta), not a tokenizer token",
+  });
+  writeFileSync("deployments/session-groq-chain.json", JSON.stringify({
+    provider: "groq", model: modelId, date, network: "testnet", accountId: env.accountId, channelId: opened.channelId,
+    openTx: { hash: opened.txHash, ledger: open.ledger, createdAt: open.createdAt, successful: true },
+    closeTx: { hash: closeTx, ledger: close.ledger, createdAt: close.createdAt, successful: true },
+    unitsServed: result.served, paidBaseUnits: result.closed?.amount.toString(), rateLimitHeaders: limits,
+  }, null, 2) + "\n");
+  log("   Saved deployments/session-groq.json and deployments/session-groq-chain.json");
+  await gw.app.close();
+}
+
 async function rejectedOpen(): Promise<void> {
   const env = loadAccountEnv();
   const stranger = (await import("@stellar/stellar-sdk")).Keypair.random().publicKey();
@@ -171,12 +238,13 @@ async function main(): Promise<void> {
   if (cmd === "demo") return demo();
   if (cmd === "guardrails") return guardrails();
   if (cmd === "rejected-open") return rejectedOpen();
+  if (cmd === "groq") return groqSession();
   if (cmd === "gateway") {
     const g = await startGateway();
     console.log(`gateway on :${g.port}, provider ${g.env.provider.publicKey()}`);
     return;
   }
-  console.log("usage: tollstream <demo|guardrails|rejected-open|gateway>");
+  console.log("usage: tollstream <demo|guardrails|groq|rejected-open|gateway>");
 }
 
 main().catch((e: unknown) => {

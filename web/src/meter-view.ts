@@ -11,7 +11,13 @@ const LIVE_URL = "ws://localhost:8787/observe";
 const reduceMotion = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 type Mode = "replay" | "live";
 
-interface SessionFile extends Session { openTxUrl: string; closeTxUrl: string; channelUrl: string }
+interface SessionFile extends Session {
+  openTxUrl: string; closeTxUrl: string; channelUrl: string;
+  provider?: string; model?: string; date?: string; prompt?: string;
+}
+interface Source { id: string; label: string; file: string; command: string; spender: string }
+
+let sourceId = "mock";
 
 function status(st: MeterState): { text: string; warn: boolean } {
   if (st.closed) return { text: "Settled on-chain: provider paid, rest refunded", warn: false };
@@ -22,11 +28,29 @@ function status(st: MeterState): { text: string; warn: boolean } {
   return { text: "Streaming", warn: false };
 }
 
+/** Replay source picker: Mock (default) and, when a recording exists, Groq (recorded). The public site only replays recordings. */
 export async function renderMeter(main: HTMLElement): Promise<() => void> {
-  const session = await getJson<SessionFile>("session.json");
+  const sources = await getJson<Source[]>("sources.json");
+  let inner: () => void = () => undefined;
+  const open = async (id: string): Promise<void> => {
+    inner();
+    sourceId = id;
+    savedPos = 0;
+    inner = await mount(main, sources, sources.find((x) => x.id === id) ?? sources[0]!, open);
+  };
+  const start = sources.find((x) => x.id === sourceId) ?? sources[0]!;
+  sourceId = start.id;
+  inner = await mount(main, sources, start, open);
+  return () => inner();
+}
+
+async function mount(main: HTMLElement, sources: Source[], src: Source, pick: (id: string) => Promise<void>): Promise<() => void> {
+  const session = await getJson<SessionFile>(src.file);
+  const real = session.provider === "groq";
   main.innerHTML = `
     <h1>Meter</h1>
     <p class="lede">The agent pays per token while the answer streams. Every ${session.tokensPerIou} tokens it signs an IOU for the running total. The gateway never runs more than ${session.creditWindow} tokens ahead of the last IOU, so if payment stops, the stream stops.</p>
+    ${sources.length > 1 ? `<div class="modes" role="group" aria-label="Replay source"><span class="modenote" style="flex:0 0 auto;margin:0 12px 0 0">Replay source</span>${sources.map((x) => `<button type="button" data-src="${esc(x.id)}" class="${x.id === src.id ? "primary" : ""}" aria-pressed="${x.id === src.id}">${esc(x.label)}</button>`).join("")}</div>` : ""}
     <div class="modes" role="group" aria-label="Meter mode">
       <button id="m-replay" class="primary" aria-pressed="true">Replay</button>
       <button id="m-live" aria-pressed="false">Live</button>
@@ -34,7 +58,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
     </div>
     <div class="meter">
       <div class="mhead"><span id="badge"></span><span id="chan"></span></div>
-      <p class="q">Prompt: "Explain pay-per-token payments." (mock model, canned text)</p>
+      <p class="q">${real ? `Prompt (fixed on the server): "${esc(session.prompt ?? "")}" (real model: ${esc(session.model ?? "")})` : `Prompt: "Explain pay-per-token payments." (mock model, canned text)`}</p>
       <div class="chat" id="chat" aria-live="off"><span id="text"></span></div>
       <div class="statusrow"><div class="status" id="status" role="status"></div><div class="settle" id="settle"></div></div>
       <div class="readout">
@@ -111,7 +135,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
 
   const setBadge = (): void => {
     $("badge").innerHTML = mode === "replay"
-      ? `${pill("replay", "Replay", false)} <span>Replay of a recorded testnet session, not live</span>`
+      ? `${pill("replay", "Replay", false)} <span>${real ? "Replay of a recorded testnet session with a real model (Groq), not live" : "Replay of a recorded testnet session, not live"}</span>`
       : `${pill("live", "Live", true)} <span>Live from a local gateway at ${esc(LIVE_URL)}</span>`;
     $("chan").innerHTML = mode === "replay"
       ? `channel ${link(session.channelUrl, short(session.channelId))}`
@@ -120,7 +144,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
       ? `<span>Open tx: ${link(session.openTxUrl, short(session.openTx, 10))}</span><span>Close tx: ${link(session.closeTxUrl, short(session.closeTx, 10))}</span><span>Recorded ${esc(session.recordedAt)}</span>`
       : `<span>Live sessions are on a local gateway: their transactions are printed in your terminal by the demo.</span>`;
     $("fine").textContent = mode === "replay"
-      ? "This replays a real session recorded from `pnpm demo:guardrails` on Stellar testnet, spent through the policy-limited smart account: the timing, tokens, IOUs, the pause at token 96 and the settlement are what happened. The model is a mock that returns canned text."
+      ? `This replays a real session recorded from \`${src.command}\` on Stellar testnet, spent through a ${src.spender}: the timing, units, IOUs, the pause and the settlement are what happened. ${real ? `The text came from ${session.model ?? "a real model"} on Groq${session.date ? ` (recorded ${session.date.slice(0, 10)})` : ""}. This page never calls Groq; it only plays the recording. One priced unit is one stream chunk, not a tokenizer token.` : "The model is a mock that returns canned text."}`
       : "Live mode only watches. It shows what a gateway on this machine is doing right now and cannot sign or spend: the page holds no keys.";
     $("ctrls").hidden = mode === "live";
   };
@@ -192,6 +216,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
     sock.onerror = () => sock.close();
   };
 
+  main.querySelectorAll<HTMLButtonElement>("button[data-src]").forEach((b) => b.addEventListener("click", () => { if (b.dataset["src"] !== src.id) void pick(b.dataset["src"] ?? src.id); }));
   $("m-replay").addEventListener("click", () => setMode("replay"));
   $("m-live").addEventListener("click", () => {
     if (liveAvailable) return setMode("live");

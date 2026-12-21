@@ -123,7 +123,9 @@ Or step by step:
 | `ISSUER_SECRET`, `PROVIDER_SECRET`, `AGENT_SECRET`, `COMMITMENT_SECRET` | Demo accounts: TUSD issuer / fee payer, gateway's provider account, funded plain account, channel commitment key. |
 | `ADMIN_SIGNER_SECRET`, `AGENT_SIGNER_SECRET` | Ed25519 signers of the smart account (admin and the limited agent key). |
 | `TOKEN_CONTRACT_ID`, `FACTORY_CONTRACT_ID`, `ACCOUNT_ID`, `PROVIDER_POLICY_ID`, `SPENDING_LIMIT_POLICY_ID`, `RULE_*` | Deployed contract IDs and rule ids. |
-| `GATEWAY_PORT`, `GATEWAY_DB`, `LLM_PROVIDER` | Gateway port, SQLite path, model backend (`mock` is the only one). |
+| `GATEWAY_PORT`, `GATEWAY_DB` | Gateway port and SQLite path. |
+| `MODEL_PROVIDER` | `mock` (default, no key, used by CI, tests and the public site) or `groq` (optional real model, see below). |
+| `GROQ_API_KEY`, `GROQ_MODEL` | Only for `MODEL_PROVIDER=groq`. The key is read by the gateway process only, from `.env` or the environment. `GROQ_MODEL` defaults to `openai/gpt-oss-20b`. |
 
 ## Web app (replay and evidence viewer)
 
@@ -148,6 +150,18 @@ pnpm web:build    # static build: dist/ = landing page (/), dist/app/ = web app 
 **Deployment (Cloudflare Workers static assets, live at the URL above).** `pnpm web:build` assembles `dist/` (landing at `/`, web app at `/app/`). Build command: `pnpm web:build`. Deploy command: `npx wrangler deploy --assets=dist --name=tollstream --compatibility-date=2026-12-01`. Build variable: `NODE_VERSION=24`. It auto-deploys from `main`. The site has no secrets and needs no other variables.
 
 **Testnet resets.** Stellar's testnet is reset from time to time. After a reset the contracts and transactions linked here stop resolving on stellar.expert and Horizon. The evidence is kept in the repository: `deployments/testnet.json` (IDs and hashes), `deployments/rejections.json` (decoded events of the failed transactions) and the session recordings `deployments/session.json` and `deployments/session-guardrails.json`. Re-running `pnpm demo:all` recreates everything on the new testnet.
+
+## Jalankan dengan model asli (opsional)
+
+*Run with a real model (optional).* The default is the mock. You can point the gateway at Groq instead; this costs nothing on the free tier but needs your own key.
+
+1. Create a key at <https://console.groq.com> and put it in the git-ignored `.env`: `GROQ_API_KEY=...` (the key is only ever read by the gateway process; it is never logged, sent to a browser, written to `deployments/*.json` or committed).
+2. Pick a model that Groq lists as active (`GET https://api.groq.com/openai/v1/models` with your key). The default is `openai/gpt-oss-20b`, which was listed as active on 2026-12-21; override with `GROQ_MODEL`.
+3. One line: `pnpm demo:groq` (it selects Groq itself; needs `pnpm setup:account` first). It opens a channel from the smart account, streams the answer from Groq, settles, checks both transactions on Horizon and writes `deployments/session-groq.json` and `deployments/session-groq-chain.json`. `pnpm web:data` then adds a "Groq (recorded)" replay source to the web app.
+
+Details. The prompt is fixed on the server (a client cannot send free text to Groq). Requests carry only parameters Groq accepts (`stream`, `n=1`, `temperature>0`, `max_completion_tokens<=300`; never `logprobs`, `top_logprobs`, `logit_bias` or `messages[].name`). For `openai/gpt-oss-*` models reasoning is set low and excluded (`reasoning_effort=low`, `include_reasoning=false`), and any separate reasoning text is neither streamed nor charged. A 429 is reported as a clear error and is not retried. If Groq drops the connection or goes silent mid-stream, the gateway tells the client and settles what was already served instead of hanging.
+
+Free-tier limits, which can change: Groq's rate-limit page lists `openai/gpt-oss-20b` at 10 requests per minute, 100 requests per day, 8,000 tokens per minute and 200,000 tokens per day (the page calls these the base limits and does not say which plan, so check your own account). A real response on 2026-12-21 carried `x-ratelimit-limit-requests: 100` and `x-ratelimit-limit-tokens: 8000`.
 
 ## Verified on a clean clone
 
@@ -199,7 +213,9 @@ What this does **not** prove: it does not demonstrate the **daily spending limit
 
 ## What is mocked / known limitations
 
-- **Mock model.** The "LLM" is a deterministic word generator. There is no API key and no real model. `LLM_PROVIDER` only accepts `mock`.
+- **Mock model by default.** Unless you opt in to Groq (next section), the "LLM" is a deterministic canned text: no API key and no real model. CI, the tests and the public site use only the mock. The public site only replays recordings and never calls any model API.
+- **Groq mode: provider verified, full on-chain session not recorded yet.** On 2026-12-21 the Groq provider was run once against the real API (281 chunks streamed, no reasoning text leaked, rate-limit headers read). The one-line on-chain session `pnpm demo:groq` could not be recorded the same day because the smart account's own daily spending limit (3 TUSD per 17,280 ledgers) was already used up by earlier demo runs (the policy refused the open in simulation with code 3221). No recording is claimed or shown for it.
+- **A priced unit is a stream chunk.** What the payer is charged for is one text chunk (one stream delta) from the model, not a tokenizer token. The price stays 200 base units (0.00002 TUSD) per unit, an IOU is asked every 16 units and the credit window is 48 units. With the mock one word is one unit.
 - **TUSD, not USDC.** The bootstrap script issues its own test dollar "TUSD" and its contract, because testnet USDC cannot be obtained by a script. The site and the README label it "TUSD (test dollar)".
 - **No `@stellar/mpp` dependency.** `@stellar/mpp@0.7.1` on npm peers `@stellar/stellar-sdk@^15` and `mppx@^0.6`, while Smart Account Kit needs `@stellar/stellar-sdk@^17.4`; two SDK majors in one tree break types and XDR classes. The upstream `main` (unreleased) is on SDK 17. We therefore implement the commitment format ourselves and speak our own WebSocket protocol (MPP is request/response). We **do** use the one-way channel contract and MPP's commitment format.
 - **Vendored contracts.** `contracts/channel` and `contracts/channel-factory` come from [stellar-experimental/one-way-channel](https://github.com/stellar-experimental/one-way-channel) (Apache-2.0, unaudited, commit 25dea1b, only the soroban-sdk version changed). See `contracts/NOTICE`. `provider-policy` builds against OpenZeppelin `stellar-accounts` 0.8.0 and `soroban-sdk` 28, so it has its own Cargo workspace.
@@ -216,7 +232,7 @@ What this does **not** prove: it does not demonstrate the **daily spending limit
 
 ```bash
 pnpm lint                      # tsc + eslint
-pnpm test                      # vitest, 32 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
+pnpm test                      # vitest, 47 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
 pnpm web:build                 # type-check the web app and assemble dist/ (landing + app)
 cargo test                     # channel (26) + factory (2)
 cd contracts/provider-policy && cargo test   # 22 tests, every reject path

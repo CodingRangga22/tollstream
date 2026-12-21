@@ -2,7 +2,7 @@ import websocket from "@fastify/websocket";
 import Fastify, { type FastifyInstance } from "fastify";
 import type { WebSocket } from "ws";
 import type { ClientMessage, ServerMessage } from "../../sdk/src/protocol.js";
-import { mockModel } from "./mock-model.js";
+import { ModelError, mockProvider, type ModelProvider } from "./model.js";
 import { Meter, Rejection, checkChannel, type MeterConfig } from "./meter.js";
 import type { ChainPort } from "./ports.js";
 import type { CommitmentStore } from "./store.js";
@@ -17,6 +17,8 @@ export interface GatewayDeps {
   tokenDelayMs: number;
   /** How long to wait for a commitment while paused before dropping the session. */
   pauseTimeoutMs: number;
+  /** Where the answer text comes from. Defaults to the mock. */
+  model?: ModelProvider;
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -36,6 +38,7 @@ export type ObserverMessage = ServerMessage | { type: "session"; channel: string
 export async function buildGateway(deps: GatewayDeps): Promise<FastifyInstance> {
   const app = Fastify();
   await app.register(websocket);
+  const model = deps.model ?? mockProvider();
   const observers = new Set<WebSocket>();
   const broadcast = (m: ObserverMessage): void => {
     const raw = JSON.stringify(m);
@@ -104,7 +107,10 @@ export async function buildGateway(deps: GatewayDeps): Promise<FastifyInstance> 
         baseline: (deps.store.get(channelId)?.amount ?? 0n).toString(),
       });
 
-      for (const text of mockModel(Math.min(msg.maxTokens ?? 300, 5000))) {
+      const upstream = new AbortController();
+      socket.once("close", () => upstream.abort());
+      try {
+      for await (const text of model.stream({ prompt: msg.prompt, maxUnits: Math.min(msg.maxTokens ?? 300, 5000), signal: upstream.signal })) {
         if (socket.readyState !== socket.OPEN) return;
         let wasPaused = false;
         while (!m.canServe()) {
@@ -124,6 +130,13 @@ export async function buildGateway(deps: GatewayDeps): Promise<FastifyInstance> 
           send({ type: "iou_request", amount: m.owed.toString(), served: m.servedTokens });
         }
         await sleep(deps.tokenDelayMs);
+      }
+      } catch (e) {
+        if (!(e instanceof ModelError)) throw e;
+        // The model failed mid-stream: tell the client, then settle for what was already served. Nothing hangs.
+        fail(e.code, e.message);
+      } finally {
+        upstream.abort();
       }
       send({ type: "iou_request", amount: m.owed.toString(), served: m.servedTokens });
       send({ type: "done", served: m.servedTokens, owed: m.owed.toString() });

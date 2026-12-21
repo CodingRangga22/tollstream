@@ -1,0 +1,9 @@
+[
+ {
+  "id": "mock",
+  "label": "Mock",
+  "file": "session.json",
+  "command": "pnpm demo:guardrails",
+  "spender": "policy-limited smart account"
+ }
+]

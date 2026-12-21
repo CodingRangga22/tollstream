@@ -22,7 +22,8 @@
     "test:contracts": "cargo test",
     "web:data": "tsx scripts/build-web-data.ts",
     "web:build": "pnpm --filter web build && tsx scripts/assemble-pages.ts",
-    "web:dev": "pnpm --filter web dev"
+    "web:dev": "pnpm --filter web dev",
+    "demo:groq": "tsx cli/src/index.ts groq"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

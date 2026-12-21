@@ -42,3 +42,15 @@ describe("replay engine on the recorded testnet session", () => {
     expect(refund(end)).toBe(Number(session.depositBaseUnits) - 60_000);
   });
 });
+
+describe("every replay source offered by the web app", () => {
+  const sources = JSON.parse(readFileSync("web/public/data/sources.json", "utf8")) as { id: string; file: string }[];
+  it("lists the mock source first and every file replays to a settled end within the credit window", () => {
+    expect(sources[0]?.id).toBe("mock");
+    for (const src of sources) {
+      const sess = JSON.parse(readFileSync(`web/public/data/${src.file}`, "utf8")) as Session;
+      for (let t = 0; t <= sessionLength(sess); t += 100) expect(unpaidTokens(stateAt(sess, t))).toBeLessThanOrEqual(sess.creditWindow);
+      expect(stateAt(sess, sessionLength(sess)).closed?.txHash).toBe(sess.closeTx);
+    }
+  });
+});

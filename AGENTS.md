@@ -11,12 +11,12 @@ pnpm install
 pnpm demo:all     # bootstrap + setup:account + demo + demo:guardrails (about 5 minutes)
 ```
 
-Step by step: `pnpm bootstrap`, `pnpm setup:account`, `pnpm demo`, `pnpm demo:guardrails`. Each prints stellar.expert links and writes IDs and hashes to `deployments/testnet.json`. Secrets are generated into the git-ignored `.env`; never print or commit them.
+Step by step: `pnpm bootstrap`, `pnpm setup:account`, `pnpm demo`, `pnpm demo:guardrails`. Each prints stellar.expert links and writes IDs and hashes to `deployments/testnet.json`. Secrets are generated into the git-ignored `.env`; never print or commit them. The model is a mock by default (`MODEL_PROVIDER=mock`); an optional real model is Groq (`pnpm demo:groq`, see the README section on running with a real model). CI and the tests never call Groq.
 
 ## Check it
 
 ```bash
-pnpm lint && pnpm test          # tsc, eslint, 32 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
+pnpm lint && pnpm test          # tsc, eslint, 47 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
 cargo test                      # channel and factory
 (cd contracts/provider-policy && cargo test)   # policy reject paths
 ```
@@ -29,4 +29,4 @@ Evidence for the on-chain rejections: `deployments/rejections.json` (decoded dia
 
 ## Rules for changes
 
-Testnet only. No secrets in git. Anything not run live is marked as such in the README. Conventional commits.
+Testnet only. No secrets in git (`GROQ_API_KEY` stays in `.env`). Anything not run live is marked as such in the README. Conventional commits.

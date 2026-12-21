@@ -96,7 +96,8 @@ async function main(): Promise<void> {
       `FACTORY_CONTRACT_ID=${factoryId}`,
       `GATEWAY_PORT=8787`,
       `GATEWAY_DB=./gateway.db`,
-      `LLM_PROVIDER=mock`,
+      `MODEL_PROVIDER=mock`,
+      `GROQ_API_KEY=`,
       "",
     ].join("\n"),
   );

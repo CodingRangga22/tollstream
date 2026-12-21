@@ -2,7 +2,7 @@
  * Builds web/public/data/*.json from the public evidence in deployments/.
  * Nothing here reads .env; every value comes from files that are committed.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const read = <T>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;
 const OUT = "web/public/data";
@@ -89,6 +89,23 @@ write("guardrails.json", {
   })),
   capturedAt: rej.capturedAt,
 });
+
+// Replay sources for the meter. The Groq recording is optional and only offered if it exists and its transactions are recorded.
+const sources: { id: string; label: string; file: string; command: string; spender: string }[] = [
+  { id: "mock", label: "Mock", file: "session.json", command: "pnpm demo:guardrails", spender: "policy-limited smart account" },
+];
+if (existsSync("deployments/session-groq.json") && existsSync("deployments/session-groq-chain.json")) {
+  const g = read<Record<string, unknown>>("deployments/session-groq.json");
+  const chain = read<{ openTx: { hash: string }; closeTx: { hash: string }; channelId: string }>("deployments/session-groq-chain.json");
+  write("session-groq.json", {
+    ...g,
+    openTxUrl: `${EXPERT}/tx/${chain.openTx.hash}`,
+    closeTxUrl: `${EXPERT}/tx/${chain.closeTx.hash}`,
+    channelUrl: `${EXPERT}/contract/${chain.channelId}`,
+  });
+  sources.push({ id: "groq", label: "Groq (recorded)", file: "session-groq.json", command: "pnpm demo:groq", spender: String(g["spender"] ?? "policy-limited smart account") });
+}
+write("sources.json", sources);
 
 const sessions = [
   { label: "Session spent from the policy-limited smart account (the one replayed in the meter)", ...t.demo.guardrails, spender: "smart account" as const },
