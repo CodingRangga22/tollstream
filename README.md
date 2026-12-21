@@ -84,6 +84,19 @@ Or step by step:
 | `TOKEN_CONTRACT_ID`, `FACTORY_CONTRACT_ID`, `ACCOUNT_ID`, `PROVIDER_POLICY_ID`, `SPENDING_LIMIT_POLICY_ID`, `RULE_*` | Deployed contract IDs and rule ids. |
 | `GATEWAY_PORT`, `GATEWAY_DB`, `LLM_PROVIDER` | Gateway port, SQLite path, model backend (`mock` is the only one). |
 
+## Verified on a clean clone
+
+On 2026-12-21 the repository was cloned from GitHub into an empty folder (no `.env`, no `node_modules`) and `pnpm install && pnpm demo:all` was run exactly as above. It finished with exit code 0 on the first attempt: bootstrap, `setup:account` (including the admin-signed rules), the core demo and the guardrails demo (four failed transactions with codes 4304, 4305, 4308, 4308, then an approved open that streamed 300 tokens and settled 0.006 TUSD). `pnpm lint`, `pnpm test` (26), `cargo test` (26 + 2) and the policy's `cargo test` (22) also passed in that clone.
+
+| Tool | Version used |
+|---|---|
+| OS | Windows 10 Pro (Git Bash) |
+| Node.js | 26.15.1 (CI uses 24) |
+| pnpm | 10.30.3 |
+| Rust / Cargo | 1.100.1 |
+| Stellar CLI | 30.1.0 |
+| smart-account-kit | 0.11.1 (pinned: setup loads one internal kit module by file path) |
+
 ## Contract IDs and transaction hashes (testnet)
 
 All IDs and hashes are in [`deployments/testnet.json`](deployments/testnet.json). Highlights from the author's run (a fresh `pnpm demo:all` creates its own set):
@@ -130,7 +143,8 @@ What this does **not** prove: it does not demonstrate the **daily spending limit
 - **No passkey wallet, policy editor, live-meter web app or receipts dashboard yet.** Only the CLI path exists. The landing page in `site/` still shows the live meter as a browser simulation, and says so.
 - **Settle on `close_start`** is implemented (`gateway/src/watcher.ts`) and unit-tested with a fake chain, and we confirmed the channel's `close` event topic live, but we have not yet run a live `close_start` -> automatic settle.
 - **Daily limit and expiry** are configured but not demonstrated by a rejected transaction.
-- **Fresh-clone run** (`pnpm demo:all` on a clean machine) has not been done yet; the author ran each step on their machine.
+- **Platform coverage.** The clean-clone run below was done on Windows 10 only. CI (Ubuntu) builds the contracts and runs lint and tests but does not run the testnet demo.
+- **Demo rewrites `deployments/testnet.json`.** A fresh `pnpm demo:all` replaces the committed IDs and hashes with your own run. `deployments/rejections.json` keeps the author's captured evidence until you run `pnpm evidence:rejections` yourself (note that this submits one more failing transaction only with `--submit-new`).
 - **Gateway.** Single provider account, no auth on the WebSocket, price fixed at 200 base units (0.00002) per token. Not production software.
 
 ## Tests
