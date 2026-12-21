@@ -4,7 +4,7 @@
  * factory.open when the funder is a contract address, to see which contexts a smart account must authorize.
  * Usage: pnpm exec tsx scripts/spike-auth-tree.ts   (needs `pnpm bootstrap` and `pnpm demo` first)
  */
-import { Address, Keypair, Operation, TransactionBuilder, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import { Address, Keypair, Operation, TransactionBuilder, rpc, scValToNative } from "@stellar/stellar-sdk";
 import { addr, invoke, i128, submit, defaultChain } from "../sdk/src/chain.js";
 import { openOperation } from "../sdk/src/channel.js";
 import { loadEnv } from "../sdk/src/env.js";
