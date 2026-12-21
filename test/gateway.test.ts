@@ -82,3 +82,19 @@ describe("gateway end to end (fake chain)", () => {
     expect(codes).toEqual(["not_increasing", "not_increasing"]);
   });
 });
+
+describe("observer feed", () => {
+  it("mirrors a session to a read-only observer, starting with a session header", async () => {
+    const { url } = await boot();
+    const seen: string[] = [];
+    const obs = new WebSocket(url.replace("/stream", "/observe"));
+    obs.on("message", (d: Buffer) => seen.push((JSON.parse(d.toString()) as { type: string }).type));
+    await new Promise((r) => obs.once("open", r));
+    await streamCompletion({ ...opts(url), maxTokens: 20 });
+    await new Promise((r) => setTimeout(r, 100));
+    obs.close();
+    expect(seen[0]).toBe("session");
+    expect(seen).toContain("token");
+    expect(seen).toContain("closed");
+  });
+});

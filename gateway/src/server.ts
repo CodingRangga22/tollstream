@@ -30,15 +30,30 @@ function parse(raw: string): ClientMessage | undefined {
   }
 }
 
+/** Read-only feed for the web app: every server message of every session, plus a `session` header. */
+export type ObserverMessage = ServerMessage | { type: "session"; channel: string; deposit: string };
+
 export async function buildGateway(deps: GatewayDeps): Promise<FastifyInstance> {
   const app = Fastify();
   await app.register(websocket);
+  const observers = new Set<WebSocket>();
+  const broadcast = (m: ObserverMessage): void => {
+    const raw = JSON.stringify(m);
+    for (const o of observers) if (o.readyState === o.OPEN) o.send(raw);
+  };
+
+  // Observers can only listen: they carry no keys and anything they send is ignored.
+  app.get("/observe", { websocket: true }, (socket: WebSocket) => {
+    observers.add(socket);
+    socket.on("close", () => observers.delete(socket));
+  });
 
   app.get("/health", async () => ({ ok: true, provider: deps.meter.providerPublicKey, pricePerToken: deps.meter.pricePerToken.toString() }));
 
   app.get("/stream", { websocket: true }, (socket: WebSocket) => {
     const send = (m: ServerMessage): void => {
       if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(m));
+      broadcast(m);
     };
     let meter: Meter | undefined;
     let channelId = "";
@@ -69,8 +84,10 @@ export async function buildGateway(deps: GatewayDeps): Promise<FastifyInstance> 
     }
 
     async function run(msg: Extract<ClientMessage, { type: "start" }>): Promise<void> {
+      let deposit = 0n;
       try {
         const info = checkChannel(await deps.chain.getChannel(msg.channel), deps.meter);
+        deposit = info.deposited;
         channelId = msg.channel;
         meter = new Meter(channelId, info, deps.store, deps.meter);
       } catch (e) {
@@ -78,6 +95,7 @@ export async function buildGateway(deps: GatewayDeps): Promise<FastifyInstance> 
         throw e;
       }
       const m = meter;
+      broadcast({ type: "session", channel: channelId, deposit: deposit.toString() });
       send({
         type: "ready",
         pricePerToken: deps.meter.pricePerToken.toString(),
