@@ -33,8 +33,8 @@ const ANSWER =
 const WORDS = ANSWER.split(" ");
 
 /** Deterministic token stream: the same words every time, wrapping around only past the end of the script. */
-export function* mockModel(maxTokens: number): Generator<string> {
+export function* mockModel(maxTokens: number, skip = 0): Generator<string> {
   for (let i = 0; i < maxTokens; i++) {
-    yield (WORDS[i % WORDS.length] ?? "") + " ";
+    yield (WORDS[(i + skip) % WORDS.length] ?? "") + " ";
   }
 }

@@ -1,8 +1,9 @@
 import "./style.css";
 import { renderMeter } from "./meter-view.js";
 import { renderGuardrails, renderReceipts } from "./data-views.js";
+import { renderAgent } from "./agent-view.js";
 
-const routes = { meter: renderMeter, guardrails: renderGuardrails, receipts: renderReceipts } as const;
+const routes = { agent: renderAgent, meter: renderMeter, guardrails: renderGuardrails, receipts: renderReceipts } as const;
 type Route = keyof typeof routes;
 
 let dispose: (() => void) | undefined;

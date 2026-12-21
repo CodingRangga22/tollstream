@@ -146,6 +146,7 @@ It repeats the same caveats everywhere: testnet only, unaudited, mock model, TUS
 ```bash
 pnpm web:data     # rebuild web/public/data/*.json from deployments/ (committed, so a deploy needs no Rust or Stellar CLI)
 pnpm web:dev      # local dev server (http://localhost:5173/app/)
+pnpm dev:agent    # gateway with local chat + web dev server (see "Chat lokal")
 pnpm web:build    # static build: dist/ = landing page (/), dist/app/ = web app (/app/)
 ```
 
@@ -164,6 +165,23 @@ pnpm web:build    # static build: dist/ = landing page (/), dist/app/ = web app 
 Details. The prompt is fixed on the server (a client cannot send free text to Groq). Requests carry only parameters Groq accepts (`stream`, `n=1`, `temperature>0`, `max_completion_tokens<=300`; never `logprobs`, `top_logprobs`, `logit_bias` or `messages[].name`). For `openai/gpt-oss-*` models reasoning is set low and excluded (`reasoning_effort=low`, `include_reasoning=false`), and any separate reasoning text is neither streamed nor charged. A 429 is reported as a clear error and is not retried. If Groq drops the connection or goes silent mid-stream, the gateway tells the client and settles what was already served instead of hanging.
 
 Free-tier limits, which can change: Groq's rate-limit page lists `openai/gpt-oss-20b` at 10 requests per minute, 100 requests per day, 8,000 tokens per minute and 200,000 tokens per day (the page calls these the base limits and does not say which plan, so check your own account). A real response on 2026-12-21 carried `x-ratelimit-limit-requests: 100` and `x-ratelimit-limit-tokens: 8000`.
+
+## Chat lokal (Agent tab, in development)
+
+The **Agent** tab (`/app/#/agent`) is a three-pane chat: history on the left, the conversation in the middle, the payment meter on the right. It works in two modes:
+
+- **Public site (and any page that is not on localhost).** The input is off. The tab replays the recorded sessions, nothing else, and makes no request to any gateway or model.
+- **Local (`pnpm dev:agent`).** Starts the gateway with the chat turned on and the web dev server, then open `http://localhost:5173/app/#/agent`. The first message opens **one payment channel per conversation** (deposit `CHAT_DEPOSIT`, default 0.1 TUSD, never above the 1 TUSD cap), IOUs keep growing across all messages of that conversation, and the channel is settled when you press *End chat*, after 5 minutes idle, or when the tab closes. History (conversations, messages, usage per answer) is kept in `gateway.db` on your machine, and each chat can be deleted from the sidebar.
+
+```bash
+pnpm dev:agent                       # mock model; needs pnpm bootstrap + pnpm setup:account first (testnet)
+MODEL_PROVIDER=groq pnpm dev:agent   # optional real model, needs GROQ_API_KEY in .env
+CHAT_CHAIN=fake pnpm dev:agent       # no network, no transactions: an in-memory fake chain, for trying the UI
+```
+
+Limits the gateway enforces (all in code and covered by unit tests with a fake chain): 6 messages per minute, 500 characters per message, at most 300 priced units per answer, only the last 6 messages are sent to the model, and a Groq 429 is shown as a clear message and never retried. The gateway listens on `127.0.0.1` only, and its chat routes answer only requests from `localhost` origins. Your messages go to Groq only when you choose `MODEL_PROVIDER=groq`; the key stays in the gateway process (never in the browser). No tracking or analytics.
+
+**Honest status.** Tested: the gateway logic (one channel per conversation, cumulative IOUs across messages, idle and tab-close settlement, rate limit, deletion, origin rules) with a fake chain and the UI in a visible Chrome against the fake chain. **Not tested on-chain:** no chat conversation has been opened or settled on Stellar testnet yet, and none is recorded; the real-chain path (`stellarAgent` in `gateway/src/agent-port.ts`) is written but has never run, because it spends from the smart account's daily limit. It is testnet only, unaudited, and in development. In this mode the gateway process holds the agent and commitment keys (like the CLI demos do), which is fine for a local demo and is not how a production agent would run.
 
 ## Verified on a clean clone
 
@@ -220,6 +238,7 @@ What this does **not** prove: it does not test rule expiry, and it does not prov
 
 - **Mock model by default.** Unless you opt in to Groq (next section), the "LLM" is a deterministic canned text: no API key and no real model. CI, the tests and the public site use only the mock. The public site only replays recordings and never calls any model API.
 - **Groq mode: provider verified, full on-chain session not recorded yet.** On 2026-12-21 the Groq provider was run once against the real API (281 chunks streamed, no reasoning text leaked, rate-limit headers read). The one-line on-chain session `pnpm demo:groq` could not be recorded the same day because the smart account's own daily spending limit (3 TUSD per 17,280 ledgers) was already used up by earlier demo runs (the policy refused the open in simulation with code 3221, `SpendingLimitExceeded`, now shown on-chain in the rejections above). No recording is claimed or shown for it.
+- **Local chat is in development and not recorded on-chain.** The Agent tab's live mode (`pnpm dev:agent`) is covered by unit tests with a fake chain and a browser run against a fake chain; it has never opened or settled a channel on testnet. See "Chat lokal".
 - **A priced unit is a stream chunk.** What the payer is charged for is one text chunk (one stream delta) from the model, not a tokenizer token. The price stays 200 base units (0.00002 TUSD) per unit, an IOU is asked every 16 units and the credit window is 48 units. With the mock one word is one unit.
 - **TUSD, not USDC.** The bootstrap script issues its own test dollar "TUSD" and its contract, because testnet USDC cannot be obtained by a script. The site and the README label it "TUSD (test dollar)".
 - **No `@stellar/mpp` dependency.** `@stellar/mpp@0.7.1` on npm peers `@stellar/stellar-sdk@^15` and `mppx@^0.6`, while Smart Account Kit needs `@stellar/stellar-sdk@^17.4`; two SDK majors in one tree break types and XDR classes. The upstream `main` (unreleased) is on SDK 17. We therefore implement the commitment format ourselves and speak our own WebSocket protocol (MPP is request/response). We **do** use the one-way channel contract and MPP's commitment format.
@@ -237,7 +256,7 @@ What this does **not** prove: it does not test rule expiry, and it does not prov
 
 ```bash
 pnpm lint                      # tsc + eslint
-pnpm test                      # vitest, 47 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
+pnpm test                      # vitest, 70 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
 pnpm web:build                 # type-check the web app and assemble dist/ (landing + app)
 cargo test                     # channel (26) + factory (2)
 cd contracts/provider-policy && cargo test   # 22 tests, every reject path

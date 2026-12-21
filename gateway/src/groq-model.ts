@@ -1,7 +1,7 @@
-import { ModelError, type ModelProvider, type ModelRequest } from "./model.js";
+import { ModelError, type ChatTurn, type ModelProvider, type ModelRequest } from "./model.js";
 
 export const GROQ_BASE_URL = "https://api.groq.com/openai/v1";
-/** The prompt is fixed on the server: a client cannot send free text to the upstream model. */
+/** On the public /stream endpoint the prompt is fixed on the server. Only the localhost chat service passes conversation turns. */
 export const GROQ_SYSTEM_PROMPT = "You are a concise assistant. Reply in plain text without markdown, in about 250 words.";
 export const GROQ_USER_PROMPT = "Explain how pay-per-token payments over payment channels work, in plain language.";
 /** Upper bound on completion size, whatever the caller asks for. */
@@ -28,13 +28,15 @@ function redact(text: string, key: string): string {
  * Body of a chat completion request. Only fields Groq accepts are sent: no logprobs, top_logprobs,
  * logit_bias or messages[].name; n is 1; temperature is above zero.
  */
-export function buildGroqBody(model: string, maxUnits: number): Record<string, unknown> {
+export function buildGroqBody(model: string, maxUnits: number, turns?: ChatTurn[]): Record<string, unknown> {
   const body: Record<string, unknown> = {
     model,
-    messages: [
-      { role: "system", content: GROQ_SYSTEM_PROMPT },
-      { role: "user", content: GROQ_USER_PROMPT },
-    ],
+    messages: turns?.length
+      ? [{ role: "system", content: GROQ_SYSTEM_PROMPT }, ...turns.map((t) => ({ role: t.role, content: t.content }))]
+      : [
+          { role: "system", content: GROQ_SYSTEM_PROMPT },
+          { role: "user", content: GROQ_USER_PROMPT },
+        ],
     stream: true,
     n: 1,
     temperature: 0.7,
@@ -72,7 +74,7 @@ export function groqProvider(cfg: GroqConfig): ModelProvider {
         res = await doFetch(`${base}/chat/completions`, {
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Bearer ${cfg.apiKey}` },
-          body: JSON.stringify(buildGroqBody(cfg.model, req.maxUnits)),
+          body: JSON.stringify(buildGroqBody(cfg.model, req.maxUnits, req.messages)),
           signal: ctl.signal,
         });
       } catch (e) {

@@ -6,6 +6,7 @@ import { ModelError, mockProvider, type ModelProvider } from "./model.js";
 import { Meter, Rejection, checkChannel, type MeterConfig } from "./meter.js";
 import type { ChainPort } from "./ports.js";
 import type { CommitmentStore } from "./store.js";
+import { registerChat, type ChatConfig } from "./chat.js";
 
 export interface GatewayDeps {
   chain: ChainPort;
@@ -19,6 +20,8 @@ export interface GatewayDeps {
   pauseTimeoutMs: number;
   /** Where the answer text comes from. Defaults to the mock. */
   model?: ModelProvider;
+  /** Local chat (localhost only). Off unless given. */
+  chat?: ChatConfig;
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
@@ -50,6 +53,8 @@ export async function buildGateway(deps: GatewayDeps): Promise<FastifyInstance> 
     observers.add(socket);
     socket.on("close", () => observers.delete(socket));
   });
+
+  if (deps.chat) registerChat(app, { chat: deps.chat, chain: deps.chain, store: deps.store, meter: deps.meter, model, tokensPerIou: deps.tokensPerIou, tokenDelayMs: deps.tokenDelayMs });
 
   app.get("/health", async () => ({ ok: true, provider: deps.meter.providerPublicKey, pricePerToken: deps.meter.pricePerToken.toString() }));
 

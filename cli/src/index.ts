@@ -241,7 +241,7 @@ async function main(): Promise<void> {
   if (cmd === "groq") return groqSession();
   if (cmd === "gateway") {
     const g = await startGateway();
-    console.log(`gateway on :${g.port}, provider ${g.env.provider.publicKey()}`);
+    console.log(`gateway on :${g.port}, provider ${g.provider}`);
     return;
   }
   console.log("usage: tollstream <demo|guardrails|groq|rejected-open|gateway>");
