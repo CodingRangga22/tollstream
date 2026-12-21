@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tollstream</title>
-<meta name="claude:search" content="Product website for Tollstream, a pay-per-token AI inference gateway on Stellar that streams model output over one-way payment channels and lets agents spend only inside limits a human sets on a passkey smart account. Visitors run a live meter demo, read how channels, commitments and guardrails work, and see the architecture and build status. Clean white and concrete grey layout with one safety-yellow meter, like an architecture monograph or a utility meter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -77,12 +76,12 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
   <div>
     <h1>Pay for AI by the token, not by the month.</h1>
     <p class="lede">Tollstream is an inference gateway on Stellar. Your agent opens one payment channel, the model streams its answer, and every few tokens the agent signs an off-chain IOU. Stop paying and the stream stops. Close the channel and the provider is paid exactly what was served.</p>
-    <p class="lede">The agent spends from a passkey smart account with a daily budget and an allowlist of providers that you set. It cannot go past either, even if its key leaks.</p>
+    <p class="lede">The agent spends from an OpenZeppelin smart account. A provider allowlist and a per-channel deposit cap that you set are enforced by our policy contract, and direct transfers by the agent key are rejected: all three proven on testnet below. A daily budget and an expiry are installed too, but no rejected transaction shows them yet.</p>
     <p class="tag">An entry for Stellar Hacks: Full Orbit, combining two ideas from the brief: pay per token over MPP payment channels, and an agent wallet with real limits.</p>
   </div>
 
   <div class="meter" aria-label="Live metering demo">
-    <div class="mhead"><span>Channel CDTOLL…7QX2 on testnet</span><span id="state">Idle</span></div>
+    <div class="mhead"><span>Simulated channel (example)</span><span id="state">Idle</span></div>
     <div class="chat" aria-live="polite">
       <div class="q">Agent asks: Why do payment channels make micropayments cheap?</div>
       <span id="out"></span><span id="gate"></span>
@@ -135,7 +134,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
   <div class="three">
     <div><h3>Exact, not estimated</h3><p>A 40-token answer costs 40 tokens. A 4,000-token answer costs 4,000. No max-token guessing, no overcharge, no refund requests.</p></div>
     <div><h3>No credit risk for providers</h3><p>The gateway never serves more than a small credit window ahead of the last signed IOU. A client that stops paying loses the stream within a few tokens.</p></div>
-    <div><h3>No blank cheque for agents</h3><p>Spending rules live in the wallet contract, not in the agent's prompt. A leaked session key can only spend what the policy allows.</p></div>
+    <div><h3>No blank cheque for agents</h3><p>Spending rules live in the wallet contract, not in the agent's prompt. With the agent key alone you cannot pay a provider outside the allowlist, cannot exceed the per-channel deposit cap and cannot transfer funds directly: those attempts were rejected on-chain on testnet (see Status). The daily limit and expiry are installed but not yet shown rejecting.</p></div>
   </div>
 </div></section>
 
@@ -156,7 +155,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
   <h2>Four steps, two of them on-chain.</h2>
   <p class="lede">Tollstream is built on the session intent of MPP on Stellar and the one-way-channel contract. Everything between open and close happens off-chain, signed with ed25519 and checked by the gateway.</p>
   <ol class="steps" style="padding:0">
-    <li><b>1</b><h3>You set the rules</h3><p>Create a smart account with a passkey. Add the agent as a signer, limited by a daily spending policy and a list of approved providers.</p><span class="chain">One-time setup</span></li>
+    <li><b>1</b><h3>You set the rules</h3><p>Create an OpenZeppelin smart account (the testnet demo uses Ed25519 keys; a passkey admin is planned, not built). Add the agent as a signer, limited by a provider allowlist, a per-channel deposit cap, a daily spending policy and an expiry.</p><span class="chain">One-time setup</span></li>
     <li><b>2</b><h3>The agent opens a channel</h3><p>It deposits a small amount, say 0.50 TUSD, into a channel with the provider. The wallet policy checks the deposit against today's budget.</p><span class="chain">On-chain: open</span></li>
     <li><b>3</b><h3>Tokens stream, IOUs follow</h3><p>Every 16 tokens the agent signs a cumulative commitment for the new total. The gateway verifies it and keeps streaming, never more than 48 tokens ahead.</p><span class="chain">Off-chain, unlimited</span></li>
     <li><b>4</b><h3>Settle</h3><p>The gateway closes the channel with the highest commitment. The provider gets exactly what was served; the rest goes back to your wallet.</p><span class="chain">On-chain: close</span></li>
@@ -196,21 +195,21 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
 </style>
 <section id="guardrails"><div class="wrap">
   <h2>The agent holds a key. You hold the limits.</h2>
-  <p class="lede">The wallet is an OpenZeppelin smart account managed with Smart Account Kit. Your passkey is the admin. The agent's key is a second signer whose context rule carries these policies, checked by the contract on every authorization.</p>
+  <p class="lede">The wallet is an OpenZeppelin smart account managed with Smart Account Kit. In the testnet demo the admin and the agent are Ed25519 keys; a passkey admin is the intended design and is not built yet. The agent's key is a second signer whose context rules carry these policies, checked by the contract on every authorization.</p>
   <div class="guard">
     <dl class="rules" style="margin:0">
       <div><dt>Daily budget</dt><dd>Spending-limit policy on the TUSD contract. Channel deposits count against it. Installed on testnet; a rejected transaction for the daily limit has not been demonstrated yet.</dd></div>
-      <div><dt>Approved providers</dt><dd>The agent's rule only covers the channel factory, and the gateway only accepts channels whose recipient is on your list.</dd></div>
-      <div><dt>Deposit cap</dt><dd>One channel can hold at most a set amount, so a single bad session can't use a whole day's budget.</dd></div>
-      <div><dt>Session expiry</dt><dd>The agent's rule has an expiry ledger. After it, the key does nothing until you renew it.</dd></div>
-      <div><dt>Kill switch</dt><dd>One passkey tap removes the agent signer. Open channels can still be closed and refunded.</dd></div>
+      <div><dt>Approved providers</dt><dd>Our provider-policy rejects an <code>open</code> to a recipient that is not on your list. Proven on testnet: rejected on-chain with error 4304. The gateway also refuses channels that do not pay it.</dd></div>
+      <div><dt>Deposit cap</dt><dd>One channel can hold at most a set amount (1 TUSD in the demo). Proven on testnet: an open of 2 TUSD was rejected on-chain with error 4305.</dd></div>
+      <div><dt>Session expiry</dt><dd>The agent's rules have an expiry ledger (about 7 days in the demo). Installed; not yet shown by a rejected transaction.</dd></div>
+      <div><dt>No direct transfers</dt><dd>A plain token transfer by the agent key is rejected: the only transfer allowed is the deposit of an open the policy just approved. Proven on testnet: error 4308 (to the provider and to a random address). Removing the agent signer is possible in the account, but not demonstrated.</dd></div>
     </dl>
     <div class="whatif">
       <h3>What happens if…</h3>
-      <div><strong>the agent loops and keeps asking?</strong><span>It hits the daily budget. The next channel open is rejected by the wallet contract, not by a server you have to trust.</span></div>
-      <div><strong>the agent's key is stolen?</strong><span>The thief inherits the same budget, the same provider list and the same expiry. You revoke the signer with your passkey.</span></div>
-      <div><strong>the gateway disappears mid-stream?</strong><span>Your wallet calls close_start and, after the waiting period, refund. Unspent deposit comes back.</span></div>
-      <div><strong>the agent stops paying?</strong><span>The gateway pauses within 48 tokens and settles what was signed. The provider's worst case is a few tenths of a cent.</span></div>
+      <div><strong>the agent loops and keeps asking?</strong><span>Every channel needs an open that passes the allowlist and the cap, enforced by the wallet contract rather than by a server you have to trust. The daily budget is installed too, but its rejection is not demonstrated yet.</span></div>
+      <div><strong>the agent's key is stolen?</strong><span>The thief is held to the same rules: no provider outside the allowlist, no deposit above the cap, no direct transfer (rejected on-chain on testnet). The daily limit and expiry also apply but are not yet shown rejecting. A revoke flow is not built.</span></div>
+      <div><strong>the gateway disappears mid-stream?</strong><span>The channel contract lets the funder call close_start and, after the waiting period, refund. We have not run that path live.</span></div>
+      <div><strong>the agent stops paying?</strong><span>The gateway pauses within 48 tokens (shown on testnet: paused at token 96) and settles what was signed. The provider's worst case is about a tenth of a cent at the demo price.</span></div>
     </div>
   </div>
 </div></section>
@@ -229,9 +228,9 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
   <h2>Three contracts, one gateway, one SDK.</h2>
   <p class="lede">Solid lines are Stellar transactions. Dashed lines are off-chain messages over a WebSocket. The dashboard reads contract events with RPC getEvents, so every receipt links to a transaction a judge can open.</p>
   <div class="fig">
-  <svg viewBox="0 0 1000 440" role="img" aria-label="Architecture: human passkey controls the smart account; agent SDK signs through it to open a channel via the factory; gateway streams tokens from the model and receives commitments; gateway closes the channel; dashboard indexes events">
+  <svg viewBox="0 0 1000 440" role="img" aria-label="Architecture: human admin key controls the smart account; agent SDK signs through it to open a channel via the factory; gateway streams tokens from the model and receives commitments; gateway closes the channel; dashboard indexes events">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="fill:var(--ink)"/></marker></defs>
-    <rect class="box" x="20" y="30" width="190" height="70"/><text x="38" y="60" font-size="17" font-weight="600">You (passkey)</text><text x="38" y="84" class="lab">sets budget, list, expiry</text>
+    <rect class="box" x="20" y="30" width="190" height="70"/><text x="38" y="60" font-size="17" font-weight="600">You (admin key)</text><text x="38" y="84" class="lab">sets budget, list, expiry</text>
     <rect class="box" x="20" y="180" width="190" height="90"/><text x="38" y="210" font-size="17" font-weight="600">Agent + SDK</text><text x="38" y="234" class="lab">signs IOUs with the</text><text x="38" y="252" class="lab">commitment key</text>
     <rect class="box" x="300" y="30" width="230" height="110" style="stroke-width:2.5"/><text x="318" y="60" font-size="17" font-weight="600">Smart account</text><text x="318" y="84" class="lab">OpenZeppelin contract</text><text x="318" y="104" class="lab">spending-limit policy</text><text x="318" y="124" class="lab">agent rule with expiry</text>
     <rect class="box" x="300" y="300" width="230" height="110"/><text x="318" y="330" font-size="17" font-weight="600">Channel factory</text><text x="318" y="354" class="lab">deploys one-way channels</text><text x="318" y="374" class="lab">TUSD deposit, refund timer</text>
@@ -277,9 +276,9 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
 <section id="who"><div class="wrap">
   <h2>Who would actually use it.</h2>
   <div class="who">
-    <div><h3>Agent builders</h3><p>Teams running autonomous agents that call several models a day and need a hard ceiling that isn't a prompt.</p><em>A research agent gets 3 TUSD a day across two approved model providers. Its owner never shares an API key with it.</em></div>
+    <div><h3>Agent builders</h3><p>Teams running autonomous agents that call several models a day and need spending rules that don't live in a prompt.</p><em>A research agent may only open channels with approved model providers, up to a set deposit. Its owner never shares an API key with it.</em></div>
     <div><h3>Inference providers</h3><p>GPU resellers and small model hosts who want to sell to agents without accounts, invoices or chargebacks.</p><em>A host running an open-weights model puts it behind the gateway and is paid per token in TUSD, settled on close.</em></div>
-    <div><h3>Wallets and apps</h3><p>Products that want to offer pay-as-you-go AI to users with a passkey, no card and no subscription.</p><em>A writing app lets a user top up 1 TUSD and pay only for the words the model actually writes.</em></div>
+    <div><h3>Wallets and apps</h3><p>Products that want to offer pay-as-you-go AI to users, no card and no subscription (a passkey wallet is the plan; it is not built yet).</p><em>A writing app lets a user top up 1 TUSD and pay only for the words the model actually writes.</em></div>
   </div>
 </div></section>
 
@@ -301,7 +300,7 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
         <li><b>contracts/</b> Rust Soroban: channel factory and channel, built on the one-way-channel design, with tests.</li>
         <li><b>gateway/</b> Node 22 server: WebSocket stream, commitment verification, credit window, settlement.</li>
         <li><b>sdk/</b> TypeScript client used by the agent, the CLI and the web app.</li>
-        <li><b>web/</b> Passkey wallet setup, policy editor, live meter and receipts dashboard.</li>
+        <li><b>web/</b> Live meter (replay of a testnet session), guardrails and receipts views. Passkey wallet and policy editor are not built.</li>
       </ul>
     </div>
     <div class="codebox">
@@ -355,7 +354,7 @@ const $=id=>document.getElementById(id);
 
 const stack=[
  ["MPP sessions","One-way payment channels with cumulative ed25519 commitments, via @stellar/mpp and the one-way-channel contract.","Agent payments"],
- ["Smart Account Kit","Passkey smart account with a spending-limit policy and a context rule for the agent signer.","Smart accounts and passkeys"],
+ ["Smart Account Kit","OpenZeppelin smart account with a spending-limit policy, our provider-policy and context rules for the agent signer. Passkeys are not built.","Smart accounts and passkeys"],
  ["OpenZeppelin Relayer","Sponsored fees so the agent wallet needs no XLM to open or close a channel.","Smoother building"],
  ["Millisecond timestamps","Protocol 30 timestamps let the gateway price by the second as well as by the token.","Protocol 30 Bell"],
  ["RPC getEvents","Channel open and close events feed the receipts dashboard without a separate indexer.","Better data"],
