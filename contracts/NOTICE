@@ -1,0 +1,4 @@
+contracts/channel and contracts/channel-factory are vendored from
+https://github.com/stellar-experimental/one-way-channel (commit 25dea1b303495a7a4184af7605bbb7671ff08da6),
+licensed under the Apache License 2.0 (see LICENSE-APACHE-2.0). They are unaudited.
+Local changes: workspace soroban-sdk bumped from 25 to 30.0.0. Everything else is unchanged.

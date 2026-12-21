@@ -1,0 +1,26 @@
+﻿# secrets and local state
+.env
+.env.*
+!.env.example
+*.key
+*.secret
+*.db
+*.db-journal
+*.sqlite
+
+# build output
+target/
+node_modules/
+dist/
+.vite/
+coverage/
+*.log
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# claude local settings
+.claude/settings.local.json
