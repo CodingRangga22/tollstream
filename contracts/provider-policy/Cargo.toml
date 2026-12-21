@@ -1,0 +1,31 @@
+# Built on OpenZeppelin stellar-accounts 0.8.0, which pins soroban-sdk 28, so this crate lives in its
+# own workspace (the channel contracts use soroban-sdk 30). Build with `stellar contract build`.
+[package]
+name = "provider-policy"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "28.0.0"
+stellar-accounts = "0.8.0"
+
+[dev-dependencies]
+soroban-sdk = { version = "28.0.0", features = ["testutils"] }
+
+[workspace]
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true

@@ -4,7 +4,7 @@ import { buildGateway } from "./server.js";
 import { CommitmentStore } from "./store.js";
 import { settleClosing } from "./watcher.js";
 
-export const PRICE_PER_TOKEN = 100n; // 0.00001 TUSD per token (7 decimals)
+export const PRICE_PER_TOKEN = 200n; // 0.00002 TUSD per token ($20 per million), same as site/index.html
 
 export async function startGateway(port = Number(process.env.GATEWAY_PORT ?? 8787)) {
   const env = loadEnv();

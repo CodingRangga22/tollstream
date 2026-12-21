@@ -19,6 +19,11 @@ jobs:
       # The factory tests import the channel wasm, so build it first.
       - run: stellar contract build
       - run: cargo test
+      - name: provider-policy (own workspace, soroban-sdk 28)
+        working-directory: contracts/provider-policy
+        run: |
+          stellar contract build
+          cargo test
   node:
     runs-on: ubuntu-latest
     steps:
