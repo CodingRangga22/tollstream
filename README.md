@@ -13,13 +13,21 @@ An AI agent pays for LLM output **per token** while it streams.
 3. The gateway never serves more than **48 tokens ahead** of the last valid IOU. If payments stop, the stream pauses.
 4. On close, the gateway settles the highest IOU on-chain: the provider gets exactly what was served and the rest is refunded to the agent's wallet (1 on-chain tx).
 
-The agent spends from an **OpenZeppelin smart account**. The agent's key is not the owner: it can only act inside rules a human set in the account: an approved-provider list, a per-channel deposit cap, a daily spending limit and an expiry. A leaked agent key cannot send funds anywhere else.
+The agent spends from an **OpenZeppelin smart account**. The agent's key is not the owner: it can only act through context rules a human set in the account. What is proven on testnet today (rejected, on-chain, with decoded events, see [Rejections](#rejections-on-chain)):
+
+- **Provider allowlist.** An `open` to a provider that is not on the list is rejected.
+- **Per-channel deposit cap.** An `open` above the cap is rejected.
+- **No direct transfers.** A plain `token.transfer` by the agent key is rejected, whether to the provider or to a random address. The only transfer the policies accept is the deposit of an `open` they approved in the same authorization.
+
+Installed but **not yet demonstrated by a rejected transaction**: the **daily spending limit** (3 TUSD per day, OpenZeppelin's policy; it counts the approved deposit, but no failing transaction shows it) and the **rule expiry** (about 7 days). We do not claim a hard ceiling beyond what is listed above.
 
 ## Who it is for
 
-- **Agent builders** who need a hard spending ceiling that is not a prompt. *A research agent gets 3 TUSD a day across approved model providers and never holds an API key.*
+- **Agent builders** who want spending rules enforced by the wallet contract instead of the prompt. *A research agent may only open channels with approved model providers, up to a set deposit, and never holds an API key.*
 - **Inference providers** (small model hosts, GPU resellers) who want to sell to agents with no accounts, invoices or chargebacks, and be paid for exactly the tokens served.
 - **Wallets and apps** that want pay-as-you-go AI behind a passkey wallet. *(the passkey wallet UI is not built yet, see below)*
+
+The demo uses **one provider** (the gateway's own account). The allowlist supports up to 20, but only one is exercised.
 
 Not a plain x402 paywall: the price is metered per token during the stream, and the limits live in the wallet contract.
 
@@ -40,6 +48,9 @@ Not a plain x402 paywall: the price is metered per token during the stream, and 
         ------ iou(amount, ed25519 sig) --->  verify locally (no RPC per IOU), persist highest in SQLite
         <----- paused / resumed -----------   when 48 tokens are unpaid
         ------ end ------------------------>  channel.close(highest amount, sig)  -------------------->  provider paid, rest refunded
+
+ (If the funder calls close_start instead, the gateway watcher is meant to settle the highest IOU automatically:
+  unit-tested with a fake chain, NOT yet run live.)
 ```
 
 Key facts:
@@ -51,6 +62,29 @@ Key facts:
   - `token.transfer` is allowed **only** as the deposit of an `open` approved a moment earlier in the same authorization: same amount and the exact channel address that the factory will deploy (derived inside the policy from factory, funder and salt). Any other transfer is rejected.
   - Anything else is rejected.
 - **Why three rules?** OZ v0.8.0 asks the signer to pick one context rule per authorization context, and one `factory.open` produces three contexts: `open`, the channel's `__constructor` (a contract that does not exist yet, so only a `Default` rule can match it) and the token `transfer`. The `Default` rule holds only `provider-policy`, which rejects everything except a valid constructor call.
+
+## Upstream vs original
+
+**Vendored, not ours** (Apache-2.0, unaudited), from [stellar-experimental/one-way-channel](https://github.com/stellar-experimental/one-way-channel) at commit `25dea1b`:
+
+- `contracts/channel/` (the one-way payment channel, its events and its 26 tests)
+- `contracts/channel-factory/` (the factory and its 2 tests)
+- `contracts/LICENSE-APACHE-2.0`, `contracts/NOTICE`, root `Cargo.toml`/`rustfmt.toml` (only change: `soroban-sdk` 25 -> 30.0.0)
+
+**Third-party code we use but did not write:** OpenZeppelin `stellar-accounts` 0.8.0 (smart account wasm, spending-limit policy, `Policy` trait), the Ed25519 verifier, Smart Account Kit 0.11.1 (digest helpers, signer type and one internal auth-payload module), `@stellar/stellar-sdk`, Fastify, ws.
+
+**Written during the hackathon (everything else):**
+
+| Area | Files |
+|---|---|
+| Our policy contract | `contracts/provider-policy/` (allowlist, per-channel cap, deposit-only transfers; 22 tests) |
+| Gateway | `gateway/src/` (`server.ts` WebSocket protocol, `meter.ts` credit window and commitment checks, `store.ts` SQLite, `watcher.ts` close handling, `chain-port.ts`, `mock-model.ts`) |
+| SDK | `sdk/src/` (`commitment.ts`, `client.ts`, `channel.ts`, `chain.ts`, `protocol.ts`, `smart-account.ts`, `account-channel.ts`, `env.ts`) |
+| CLI and demos | `cli/src/index.ts` (`demo`, `guardrails`, `rejected-open`, `gateway`) |
+| Testnet setup | `scripts/bootstrap.ts`, `scripts/setup-account.ts` (smart account, rules, policies) |
+| Spike and evidence | `scripts/spike-auth-tree.ts`, `scripts/rejection-evidence.ts`, `deployments/rejections.json`, `deployments/testnet.json` |
+| Tests and CI | `test/` (26 vitest tests), `.github/workflows/ci.yml` |
+| Docs and site | `README.md`, `AGENTS.md`, `PLAN.md`, `site/index.html` (landing page, provided as a starting point and updated with real status) |
 
 ## How to run
 
@@ -135,7 +169,7 @@ What this does **not** prove: it does not demonstrate the **daily spending limit
 ## What is mocked / known limitations
 
 - **Mock model.** The "LLM" is a deterministic word generator. There is no API key and no real model. `LLM_PROVIDER` only accepts `mock`.
-- **TUSD, not USDC.** The bootstrap script issues its own test dollar "TUSD" and its contract, because testnet USDC cannot be obtained by a script. The site text says USDC for the price; on testnet the token is TUSD.
+- **TUSD, not USDC.** The bootstrap script issues its own test dollar "TUSD" and its contract, because testnet USDC cannot be obtained by a script. The site and the README label it "TUSD (test dollar)".
 - **No `@stellar/mpp` dependency.** `@stellar/mpp@0.7.1` on npm peers `@stellar/stellar-sdk@^15` and `mppx@^0.6`, while Smart Account Kit needs `@stellar/stellar-sdk@^17.4`; two SDK majors in one tree break types and XDR classes. The upstream `main` (unreleased) is on SDK 17. We therefore implement the commitment format ourselves and speak our own WebSocket protocol (MPP is request/response). We **do** use the one-way channel contract and MPP's commitment format.
 - **Vendored contracts.** `contracts/channel` and `contracts/channel-factory` come from [stellar-experimental/one-way-channel](https://github.com/stellar-experimental/one-way-channel) (Apache-2.0, unaudited, commit 25dea1b, only the soroban-sdk version changed). See `contracts/NOTICE`. `provider-policy` builds against OpenZeppelin `stellar-accounts` 0.8.0 and `soroban-sdk` 28, so it has its own Cargo workspace.
 - **Smart account wasm.** We reuse the OZ v0.8.0 account and spending-limit wasm that the Smart Account Kit authors uploaded to testnet, and their Ed25519 verifier. The signers are Ed25519 keys held by the CLI.

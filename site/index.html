@@ -90,11 +90,11 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
     <div class="readout">
       <div><b id="rTok">0</b><span>tokens served</span></div>
       <div><b id="rPaid">0</b><span>tokens paid for</span></div>
-      <div><b id="rAmt">0.00000</b><span>USDC committed</span></div>
+      <div><b id="rAmt">0.00000</b><span>TUSD (test dollar) committed</span></div>
       <div><b id="rSig">0</b><span>signed IOUs</span></div>
     </div>
     <div class="budget">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Today's budget, set by you: <b id="bUsed">0.0000</b> of 5.00 USDC</span><span>Channel deposit 0.50 USDC</span></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Today's budget, set by you: <b id="bUsed">0.0000</b> of 5.00 TUSD (test dollar)</span><span>Channel deposit 0.50 TUSD</span></div>
       <div class="bar"><i id="bFill"></i><em style="left:10%" title="Channel deposit"></em></div>
     </div>
     <div class="ctrls">
@@ -103,7 +103,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
       <button id="bClose" disabled>Close and settle</button>
     </div>
     <div class="log" id="log"></div>
-    <p class="sim">Simulated in your browser at 0.00002 USDC per token ($20 per million). The real gateway uses the same price and signs and verifies the same commitments on Stellar testnet, where the demo token is TUSD, a test dollar issued by the bootstrap script.</p>
+    <p class="sim">Simulated in your browser at 0.00002 TUSD (test dollar) per token ($20 per million). The real gateway uses the same price and signs and verifies the same commitments on Stellar testnet. TUSD is a test token issued by the bootstrap script, not TUSD and not real money.</p>
   </div>
 </div></section>
 
@@ -157,7 +157,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
   <p class="lede">Tollstream is built on the session intent of MPP on Stellar and the one-way-channel contract. Everything between open and close happens off-chain, signed with ed25519 and checked by the gateway.</p>
   <ol class="steps" style="padding:0">
     <li><b>1</b><h3>You set the rules</h3><p>Create a smart account with a passkey. Add the agent as a signer, limited by a daily spending policy and a list of approved providers.</p><span class="chain">One-time setup</span></li>
-    <li><b>2</b><h3>The agent opens a channel</h3><p>It deposits a small amount, say 0.50 USDC, into a channel with the provider. The wallet policy checks the deposit against today's budget.</p><span class="chain">On-chain: open</span></li>
+    <li><b>2</b><h3>The agent opens a channel</h3><p>It deposits a small amount, say 0.50 TUSD, into a channel with the provider. The wallet policy checks the deposit against today's budget.</p><span class="chain">On-chain: open</span></li>
     <li><b>3</b><h3>Tokens stream, IOUs follow</h3><p>Every 16 tokens the agent signs a cumulative commitment for the new total. The gateway verifies it and keeps streaming, never more than 48 tokens ahead.</p><span class="chain">Off-chain, unlimited</span></li>
     <li><b>4</b><h3>Settle</h3><p>The gateway closes the channel with the highest commitment. The provider gets exactly what was served; the rest goes back to your wallet.</p><span class="chain">On-chain: close</span></li>
   </ol>
@@ -173,7 +173,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
 // payment frame sent back by the agent
 { "type": "commitment",
   "channel": "CDTOLL…7QX2",
-  "amount": "2600",        // 0.0026 USDC, 7 decimals
+  "amount": "2600",        // 0.0026 TUSD, 7 decimals
   "tokens": 130,
   "sig": "9f3c…e21a" }
 
@@ -199,7 +199,7 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
   <p class="lede">The wallet is an OpenZeppelin smart account managed with Smart Account Kit. Your passkey is the admin. The agent's key is a second signer whose context rule carries these policies, checked by the contract on every authorization.</p>
   <div class="guard">
     <dl class="rules" style="margin:0">
-      <div><dt>Daily budget</dt><dd>Spending-limit policy on the USDC contract. Channel deposits count against it; anything over the day's limit fails on-chain.</dd></div>
+      <div><dt>Daily budget</dt><dd>Spending-limit policy on the TUSD contract. Channel deposits count against it. Installed on testnet; a rejected transaction for the daily limit has not been demonstrated yet.</dd></div>
       <div><dt>Approved providers</dt><dd>The agent's rule only covers the channel factory, and the gateway only accepts channels whose recipient is on your list.</dd></div>
       <div><dt>Deposit cap</dt><dd>One channel can hold at most a set amount, so a single bad session can't use a whole day's budget.</dd></div>
       <div><dt>Session expiry</dt><dd>The agent's rule has an expiry ledger. After it, the key does nothing until you renew it.</dd></div>
@@ -234,7 +234,7 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
     <rect class="box" x="20" y="30" width="190" height="70"/><text x="38" y="60" font-size="17" font-weight="600">You (passkey)</text><text x="38" y="84" class="lab">sets budget, list, expiry</text>
     <rect class="box" x="20" y="180" width="190" height="90"/><text x="38" y="210" font-size="17" font-weight="600">Agent + SDK</text><text x="38" y="234" class="lab">signs IOUs with the</text><text x="38" y="252" class="lab">commitment key</text>
     <rect class="box" x="300" y="30" width="230" height="110" style="stroke-width:2.5"/><text x="318" y="60" font-size="17" font-weight="600">Smart account</text><text x="318" y="84" class="lab">OpenZeppelin contract</text><text x="318" y="104" class="lab">spending-limit policy</text><text x="318" y="124" class="lab">agent rule with expiry</text>
-    <rect class="box" x="300" y="300" width="230" height="110"/><text x="318" y="330" font-size="17" font-weight="600">Channel factory</text><text x="318" y="354" class="lab">deploys one-way channels</text><text x="318" y="374" class="lab">USDC deposit, refund timer</text>
+    <rect class="box" x="300" y="300" width="230" height="110"/><text x="318" y="330" font-size="17" font-weight="600">Channel factory</text><text x="318" y="354" class="lab">deploys one-way channels</text><text x="318" y="374" class="lab">TUSD deposit, refund timer</text>
     <rect class="box" x="620" y="180" width="170" height="90"/><text x="638" y="210" font-size="17" font-weight="600">Gateway</text><text x="638" y="234" class="lab">verifies IOUs,</text><text x="638" y="252" class="lab">meters the stream</text>
     <rect class="box" x="840" y="30" width="140" height="70"/><text x="858" y="60" font-size="17" font-weight="600">Model</text><text x="858" y="84" class="lab">any LLM, streamed</text>
     <rect class="box" x="840" y="320" width="140" height="70"/><text x="858" y="350" font-size="17" font-weight="600">Dashboard</text><text x="858" y="374" class="lab">receipts, spend</text>
@@ -277,9 +277,9 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
 <section id="who"><div class="wrap">
   <h2>Who would actually use it.</h2>
   <div class="who">
-    <div><h3>Agent builders</h3><p>Teams running autonomous agents that call several models a day and need a hard ceiling that isn't a prompt.</p><em>A research agent gets 3 USDC a day across two approved model providers. Its owner never shares an API key with it.</em></div>
-    <div><h3>Inference providers</h3><p>GPU resellers and small model hosts who want to sell to agents without accounts, invoices or chargebacks.</p><em>A host running an open-weights model puts it behind the gateway and is paid per token in USDC, settled on close.</em></div>
-    <div><h3>Wallets and apps</h3><p>Products that want to offer pay-as-you-go AI to users with a passkey, no card and no subscription.</p><em>A writing app lets a user top up 1 USDC and pay only for the words the model actually writes.</em></div>
+    <div><h3>Agent builders</h3><p>Teams running autonomous agents that call several models a day and need a hard ceiling that isn't a prompt.</p><em>A research agent gets 3 TUSD a day across two approved model providers. Its owner never shares an API key with it.</em></div>
+    <div><h3>Inference providers</h3><p>GPU resellers and small model hosts who want to sell to agents without accounts, invoices or chargebacks.</p><em>A host running an open-weights model puts it behind the gateway and is paid per token in TUSD, settled on close.</em></div>
+    <div><h3>Wallets and apps</h3><p>Products that want to offer pay-as-you-go AI to users with a passkey, no card and no subscription.</p><em>A writing app lets a user top up 1 TUSD and pay only for the words the model actually writes.</em></div>
   </div>
 </div></section>
 
@@ -359,7 +359,7 @@ const stack=[
  ["OpenZeppelin Relayer","Sponsored fees so the agent wallet needs no XLM to open or close a channel.","Smoother building"],
  ["Millisecond timestamps","Protocol 30 timestamps let the gateway price by the second as well as by the token.","Protocol 30 Bell"],
  ["RPC getEvents","Channel open and close events feed the receipts dashboard without a separate indexer.","Better data"],
- ["USDC on testnet","Every price and deposit is in USDC through its Stellar Asset Contract.","New dollars"]
+ ["TUSD on testnet","Every price and deposit is in TUSD, a test dollar issued by the bootstrap script, through its Stellar Asset Contract.","New dollars"]
 ];
 $('stackList').innerHTML=stack.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p><small>From the 2026 mixtape: ${s[2]}</small></div>`).join('');
 
@@ -389,7 +389,7 @@ const draw=()=>{
   $('bUsed').textContent=(used/1e7).toFixed(4);
   $('bFill').style.width=Math.min(100,used/BUDGET*100)+'%';
 };
-const sign=()=>{const n=Math.min(toks.length,s.i);if(n>s.paid){s.paid=n;s.sigs++;log(`Agent signed IOU #${s.sigs}: ${fmt(n*PRICE)} USDC for ${n} tokens`)}};
+const sign=()=>{const n=Math.min(toks.length,s.i);if(n>s.paid){s.paid=n;s.sigs++;log(`Agent signed IOU #${s.sigs}: ${fmt(n*PRICE)} TUSD for ${n} tokens`)}};
 const tick=()=>{
   if(s.i>=toks.length){if(s.paying)sign();finish();return}
   if(s.i>=s.paid+WINDOW){$('state').textContent='Paused: waiting for payment';$('gate').innerHTML='<span class="gate">Stream paused until the next IOU</span>';return}
@@ -404,7 +404,7 @@ $('bRun').addEventListener('click',()=>{
   clearInterval(s.timer);
   s={i:0,paid:0,sigs:0,paying:true,timer:null,done:false,closed:false,started:true};
   $('out').textContent='';$('gate').textContent='';$('log').innerHTML='';
-  log('Channel opened on-chain with a 0.50 USDC deposit. Wallet policy approved it.');
+  log('Channel opened on-chain with a 0.50 TUSD deposit. Wallet policy approved it.');
   $('bRun').textContent='Restart';$('bPay').disabled=false;$('bPay').textContent='Stop paying';$('bClose').disabled=false;
   const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
   s.timer=setInterval(tick,fast?10:70);draw();
@@ -419,7 +419,7 @@ $('bClose').addEventListener('click',()=>{
   clearInterval(s.timer);if(s.paying)sign();s.closed=true;
   const paid=s.paid*PRICE;
   const unpaid=s.i-s.paid;
-  log(`Channel closed on-chain. Provider paid ${fmt(paid)} USDC, ${fmt(DEP-paid)} USDC refunded to your wallet.`+(unpaid>0?` ${unpaid} tokens were served on credit and never paid.`:''));
+  log(`Channel closed on-chain. Provider paid ${fmt(paid)} TUSD, ${fmt(DEP-paid)} TUSD refunded to your wallet.`+(unpaid>0?` ${unpaid} tokens were served on credit and never paid.`:''));
   $('state').textContent=`Settled: 2 on-chain transactions, ${s.sigs} off-chain IOUs`;
   $('bPay').disabled=true;$('bClose').disabled=true;draw();
 });
