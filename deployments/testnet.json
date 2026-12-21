@@ -25,20 +25,20 @@
   },
   "demo": {
     "coreLoop": {
-      "channelId": "CAONXZB6IKCUXKW47IPJG5IGAVEKCLZVSMICPHIROI7LXOIX3YGOOFFU",
-      "openTx": "84f84a0b4406235e4305e109b91d2fe42425ac00acf2c2f702ec682bd1309c20",
-      "closeTx": "74bcb4cb296fd168294ead9aff97620903639e828983d178ca77f5de6947e4bc",
+      "channelId": "CBGV6E52NF5GJWV34ETNHFU33YF4S4QO5X5RFFC2EQKPOM2HMAT3IZAB",
+      "openTx": "653206327f5215f6954ea5593f8f6a0bf96957ea4315cd4f84bd90e941ad18a5",
+      "closeTx": "2328101e5d62d56741afe83a5b07329da672b2d9e8d97624838e337d462099fc",
       "tokensServed": 300,
       "ious": 19,
       "pricePerToken": "200",
       "paidBaseUnits": "60000",
-      "at": "2026-12-21T02:36:33.339Z"
+      "at": "2026-12-21T03:05:39.061Z"
     },
     "rejections": [
       {
         "name": "provider outside the allowlist",
-        "attempt": "open(to=GDWT7O3DHTTSVJV454TCXP7IUG4TDB6QBDWFGQCVJEQ7BZRH5HEA3PYD, 5000000)",
-        "txHash": "dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6",
+        "attempt": "open(to=GBNMRALLBCHJPQFJ2HWD62VTXZIFPPXTOH7ELEWANX3I6ZW463T3UD2B, 5000000)",
+        "txHash": "4604ed0e5ed0db2266b118a1a9cfbaf81365945ac7491eacea55a85384fd0648",
         "status": "FAILED",
         "contractErrors": [
           "4304"
@@ -48,7 +48,7 @@
       {
         "name": "deposit above the per-channel cap",
         "attempt": "open(to=provider, 20000000)",
-        "txHash": "8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c",
+        "txHash": "ea92be6a742b26d072f7fc2f87074e45dfe686a32e37ffb2af0db9cb14b7fe36",
         "status": "FAILED",
         "contractErrors": [
           "4305"
@@ -56,9 +56,19 @@
         "reason": "deposit is above the per-channel cap (code 4305)"
       },
       {
-        "name": "arbitrary transfer by the agent key",
+        "name": "arbitrary transfer by the agent key (to the provider)",
         "attempt": "token.transfer(account -> provider, 1)",
-        "txHash": "1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950",
+        "txHash": "f5de0a1f472b82cc6ee3505f57cbb61e4540e0391749baa880542884081f26a8",
+        "status": "FAILED",
+        "contractErrors": [
+          "4308"
+        ],
+        "reason": "transfer is not the deposit of an approved open (code 4308)"
+      },
+      {
+        "name": "arbitrary transfer by the agent key (to a random contract address)",
+        "attempt": "token.transfer(account -> CDDCY5GIIKVFH7AIF2WGBLEG3QPR5K27ANR4MZM2UAX2ZQ7ITUJTLMZC, 1)",
+        "txHash": "b220ce45e39c70e61f3b712a9bdd015904ddaf9dc26f6af843189bf741fd59db",
         "status": "FAILED",
         "contractErrors": [
           "4308"
@@ -68,13 +78,13 @@
     ],
     "guardrails": {
       "accountId": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
-      "channelId": "CACTVXJUIKXGIZXHPCPTLX7NHVXSESBZJQ6GLQSHIHOMG2747LLSXUAL",
-      "openTx": "6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586",
-      "closeTx": "02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa",
+      "channelId": "CC6WOMJHN7UVENV5WTMWM4BB7HDVCXIVZDIPWRHXOGBWH526M7ZUJEJN",
+      "openTx": "d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589",
+      "closeTx": "a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76",
       "tokensServed": 300,
       "ious": 19,
       "paidBaseUnits": "60000",
-      "at": "2026-12-21T01:26:29.050Z"
+      "at": "2026-12-21T03:41:48.708Z"
     }
   },
   "smartAccount": {

@@ -128,17 +128,19 @@ Or step by step:
 
 It repeats the same caveats everywhere: testnet only, unaudited, mock model, TUSD is a test dollar, no passkey wallet (not built).
 
-**Replay vs live.** *Replay* (default) plays `deployments/session.json`, a recording of a real `pnpm demo` run on testnet (timestamps, tokens, IOUs, pause, resume, close). It is labelled as a replay and is not live. *Live* is enabled only while the page can open a WebSocket to a gateway on your own machine (`ws://localhost:8787/observe`), and it is read-only: the page holds no keys and cannot sign or spend. To see it, run `pnpm web:dev` and, in another terminal, `pnpm demo` (its embedded gateway listens on 8787); the page detects it and Live becomes available.
+**Replay vs live.** *Replay* (default, plays once on first open unless your system asks for reduced motion) plays `deployments/session-guardrails.json`, a recording of a real `pnpm demo:guardrails` run on testnet spent through the policy-limited smart account (timestamps, tokens, IOUs, pause, resume, close). It is labelled as a replay and is not live. The plain-account session recorded by `pnpm demo` (`deployments/session.json`) appears in Receipts. *Live* is enabled only while the page can open a WebSocket to a gateway on your own machine (`ws://localhost:8787/observe`), and it is read-only: the page holds no keys and cannot sign or spend. To see it, run `pnpm web:dev` (open the printed URL, which ends in `/app/`) and, in another terminal, `pnpm demo` or `pnpm demo:guardrails` (their embedded gateway listens on 8787); the page detects it and Live becomes available, and the replay controls are hidden while Live is shown.
 
-*Verified once, 2026-12-21:* with the page open and no gateway, the Live button was disabled; after `pnpm demo` started, it became enabled, and clicking it showed the real session moving (tokens, IOUs, credit window, and the final settlement) in headless Chrome. Verified on Windows with Chrome only.
+*Verified, 2026-12-21:* with the page open and no gateway, the Live button was disabled. After `pnpm demo:guardrails` started it became enabled, and clicking it showed the real session moving (tokens, IOUs, credit window and the final settlement with a link to the close tx) in headless Chrome at desktop (1280) and phone (390) width, with the replay controls hidden. Verified on Windows with Chrome only; Firefox and Safari may block a `ws://localhost` connection from a page served over https.
 
 ```bash
 pnpm web:data     # rebuild web/public/data/*.json from deployments/ (committed, so a deploy needs no Rust or Stellar CLI)
-pnpm web:dev      # local dev server
-pnpm web:build    # static build into web/dist
+pnpm web:dev      # local dev server (http://localhost:5173/app/)
+pnpm web:build    # static build: dist/ = landing page (/), dist/app/ = web app (/app/)
 ```
 
-**Cloudflare Pages** (not deployed yet): build command `pnpm --filter web build`, output directory `web/dist`, root directory = repository root, build variables: none.
+**Cloudflare Pages** (not deployed yet): framework preset none, build command `pnpm web:build`, output directory `dist`, root directory = repository root, build variables: none. The landing page `site/index.html` is served at `/` and the web app at `/app/`.
+
+**Testnet resets.** Stellar's testnet is reset from time to time. After a reset the contracts and transactions linked here stop resolving on stellar.expert and Horizon. The evidence is kept in the repository: `deployments/testnet.json` (IDs and hashes), `deployments/rejections.json` (decoded events of the failed transactions) and the session recordings `deployments/session.json` and `deployments/session-guardrails.json`. Re-running `pnpm demo:all` recreates everything on the new testnet.
 
 ## Verified on a clean clone
 
@@ -163,7 +165,7 @@ All IDs and hashes are in [`deployments/testnet.json`](deployments/testnet.json)
 | TUSD token (SAC) | [CBFMQEV2…TBLK](https://stellar.expert/explorer/testnet/contract/CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK) |
 | Smart account | [CA5E3OBA…QH5C](https://stellar.expert/explorer/testnet/contract/CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C) |
 | provider-policy | [CDJWSU5M…SAK4E](https://stellar.expert/explorer/testnet/contract/CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E) |
-| Approved open via the smart account | [6e4aab45…a586](https://stellar.expert/explorer/testnet/tx/6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586), settled by [02ccac17…b4fa](https://stellar.expert/explorer/testnet/tx/02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa) (300 tokens, 0.006 TUSD) |
+| Approved open via the smart account | [d095afde…f589](https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589), settled by [a53181aa…7c76](https://stellar.expert/explorer/testnet/tx/a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76) (300 tokens, 0.006 TUSD) |
 
 ### Rejections, on-chain
 
@@ -208,7 +210,7 @@ What this does **not** prove: it does not demonstrate the **daily spending limit
 ```bash
 pnpm lint                      # tsc + eslint
 pnpm test                      # vitest, 32 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
-pnpm web:build                 # type-check and build the static web app
+pnpm web:build                 # type-check the web app and assemble dist/ (landing + app)
 cargo test                     # channel (26) + factory (2)
 cd contracts/provider-policy && cargo test   # 22 tests, every reject path
 ```

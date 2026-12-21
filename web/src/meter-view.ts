@@ -2,8 +2,11 @@ import {
   apply, channelBalance, initialState, iouLog, refund, sessionLength, stateAt, tusd, unpaidTokens, windowLeft,
   type IouLine, type MeterEvent, type MeterState, type Session,
 } from "./replay.js";
-import { esc, getJson, link, short } from "./util.js";
+import { esc, getJson, link, pill, short } from "./util.js";
 
+const EXPERT_TX = "https://stellar.expert/explorer/testnet/tx/";
+let autoplayed = false;
+let savedPos = 0;
 const LIVE_URL = "ws://localhost:8787/observe";
 const reduceMotion = (): boolean => matchMedia("(prefers-reduced-motion: reduce)").matches;
 type Mode = "replay" | "live";
@@ -31,8 +34,9 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
     </div>
     <div class="meter">
       <div class="mhead"><span id="badge"></span><span id="chan"></span></div>
-      <div class="chat" id="chat" aria-live="off"><div class="q" id="prompt">Prompt: "Explain pay-per-token payments." (mock model, canned text)</div><span id="text"></span></div>
-      <div class="status" id="status" role="status"></div>
+      <p class="q">Prompt: "Explain pay-per-token payments." (mock model, canned text)</p>
+      <div class="chat" id="chat" aria-live="off"><span id="text"></span></div>
+      <div class="statusrow"><div class="status" id="status" role="status"></div><div class="settle" id="settle"></div></div>
       <div class="readout">
         <div><b id="r-tok">0</b><span>tokens served</span></div>
         <div><b id="r-iou">0</b><span>IOUs signed</span></div>
@@ -41,9 +45,9 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
       </div>
       <div class="win"><span id="win-l"></span><div class="bar" aria-hidden="true"><i id="win-bar"></i></div></div>
       <div class="ctrls" id="ctrls">
-        <button id="play" class="on">Pause</button><button id="restart">Restart</button>
+        <button id="play" class="primary">Pause</button><button id="restart">Restart</button>
         <label>Speed <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
-        <input id="scrub" type="range" min="0" max="${sessionLength(session)}" value="0" step="10" aria-label="Replay position">
+        <input id="scrub" type="range" min="0" max="${sessionLength(session)}" value="0" step="1" aria-label="Replay position">
         <span class="time" id="time"></span>
       </div>
       <div class="log" id="log" aria-label="IOU log"></div>
@@ -58,7 +62,10 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
   };
   let mode: Mode = "replay";
   let pos = 0;
-  let playing = !reduceMotion();
+  // Auto-play once, the first time the meter is opened; never when the user prefers reduced motion.
+  let playing = !autoplayed && !reduceMotion();
+  autoplayed = true;
+  pos = Math.min(savedPos, sessionLength(session));
   let speed = 1;
   let last = performance.now();
   let raf = 0;
@@ -71,6 +78,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
   let liveServed = 0;
   let liveChannel = "";
   let liveHasSession = false;
+  let liveStart = performance.now();
 
   const paint = (st: MeterState, ious: IouLine[], t: number): void => {
     const s = status(st);
@@ -83,6 +91,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
     const stEl = $("status");
     stEl.textContent = s.text;
     stEl.classList.toggle("warn", s.warn);
+    $("settle").innerHTML = st.closed ? `Close tx: ${link(EXPERT_TX + st.closed.txHash, short(st.closed.txHash, 10))}` : "";
     $("r-tok").textContent = String(st.served);
     $("r-iou").textContent = String(st.ious);
     $("r-paid").textContent = tusd(st.closed ? st.closed.amount : st.signed);
@@ -98,8 +107,8 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
 
   const setBadge = (): void => {
     $("badge").innerHTML = mode === "replay"
-      ? `<span class="badge replay">REPLAY</span> Replay dari sesi testnet, bukan live <span class="fine">(a recorded testnet session, not live)</span>`
-      : `<span class="badge live">LIVE</span> Live from a local gateway at ${esc(LIVE_URL)}`;
+      ? `${pill("replay", "Replay", false)} <span>Replay of a recorded testnet session, not live</span>`
+      : `${pill("live", "Live", true)} <span>Live from a local gateway at ${esc(LIVE_URL)}</span>`;
     $("chan").innerHTML = mode === "replay"
       ? `channel ${link(session.channelUrl, short(session.channelId))}`
       : liveChannel ? `channel ${esc(short(liveChannel))}` : "";
@@ -107,7 +116,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
       ? `<span>Open tx: ${link(session.openTxUrl, short(session.openTx, 10))}</span><span>Close tx: ${link(session.closeTxUrl, short(session.closeTx, 10))}</span><span>Recorded ${esc(session.recordedAt)}</span>`
       : `<span>Live sessions are on a local gateway: their transactions are printed in your terminal by the demo.</span>`;
     $("fine").textContent = mode === "replay"
-      ? "This replays a real session recorded from `pnpm demo` on Stellar testnet: the timing, tokens, IOUs, the pause at token 96 and the settlement are what happened. The model is a mock that returns canned text."
+      ? "This replays a real session recorded from `pnpm demo:guardrails` on Stellar testnet, spent through the policy-limited smart account: the timing, tokens, IOUs, the pause at token 96 and the settlement are what happened. The model is a mock that returns canned text."
       : "Live mode only watches. It shows what a gateway on this machine is doing right now and cannot sign or spend: the page holds no keys.";
     $("ctrls").hidden = mode === "live";
   };
@@ -152,7 +161,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
       const m = JSON.parse(e.data) as MeterEvent | { type: "session"; channel: string; deposit: string } | { type: "ready"; pricePerToken: string; creditWindow: number; tokensPerIou: number } | { type: "error"; code: string; message: string };
       const base = { depositBaseUnits: String(liveState.deposit), pricePerToken: String(liveState.price), creditWindow: liveState.creditWindow, tokensPerIou: liveState.tokensPerIou };
       if (m.type === "session") {
-        liveHasSession = true; liveChannel = m.channel; liveIous = []; liveServed = 0;
+        liveHasSession = true; liveStart = performance.now(); liveChannel = m.channel; liveIous = []; liveServed = 0;
         liveState = initialState({ ...base, depositBaseUnits: m.deposit });
         setMode(mode);
       } else if (m.type === "ready") {
@@ -161,7 +170,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
         $("modenote").textContent = `Gateway error ${m.code}: ${m.message}`;
       } else {
         const served = m.type === "iou_request" ? m.served : liveServed;
-        if (m.type === "iou_ok") liveIous = [...liveIous, { n: liveIous.length + 1, t: 0, served: liveServed, amount: Number(m.amount) }];
+        if (m.type === "iou_ok") liveIous = [...liveIous, { n: liveIous.length + 1, t: performance.now() - liveStart, served: liveServed, amount: Number(m.amount) }];
         liveServed = served;
         liveState = apply(liveState, m);
       }
@@ -187,7 +196,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
   $("speed").addEventListener("change", (e) => { speed = Number((e.target as HTMLSelectElement).value); });
   $("scrub").addEventListener("input", (e) => { pos = Number((e.target as HTMLInputElement).value); playing = false; $("play").textContent = "Play"; });
 
-  $("play").textContent = playing ? "Pause" : "Play";
+  $("play").textContent = playing ? "Pause" : pos >= sessionLength(session) ? "Replay again" : "Play";
   setMode("replay");
   connect();
   raf = requestAnimationFrame(tick);
@@ -195,6 +204,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
   return () => {
     cancelAnimationFrame(raf);
     clearTimeout(retry);
+    savedPos = pos;
     if (ws) { ws.onclose = null; ws.close(); }
   };
 }

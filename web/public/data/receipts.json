@@ -2,32 +2,32 @@
  "network": "testnet",
  "sessions": [
   {
-   "label": "Recorded session (plain funded account, replayed in the meter)",
-   "spender": "account",
-   "at": "2026-12-21T02:36:33.339Z",
-   "channelId": "CAONXZB6IKCUXKW47IPJG5IGAVEKCLZVSMICPHIROI7LXOIX3YGOOFFU",
+   "label": "Session spent from the policy-limited smart account (the one replayed in the meter)",
+   "spender": "smart account",
+   "at": "2026-12-21T03:41:48.708Z",
+   "channelId": "CC6WOMJHN7UVENV5WTMWM4BB7HDVCXIVZDIPWRHXOGBWH526M7ZUJEJN",
    "tokens": 300,
    "ious": 19,
    "paidBaseUnits": "60000",
    "paidTusd": "0.0060000",
-   "openTx": "84f84a0b4406235e4305e109b91d2fe42425ac00acf2c2f702ec682bd1309c20",
-   "closeTx": "74bcb4cb296fd168294ead9aff97620903639e828983d178ca77f5de6947e4bc",
-   "openUrl": "https://stellar.expert/explorer/testnet/tx/84f84a0b4406235e4305e109b91d2fe42425ac00acf2c2f702ec682bd1309c20",
-   "closeUrl": "https://stellar.expert/explorer/testnet/tx/74bcb4cb296fd168294ead9aff97620903639e828983d178ca77f5de6947e4bc"
+   "openTx": "d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589",
+   "closeTx": "a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76",
+   "openUrl": "https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589",
+   "closeUrl": "https://stellar.expert/explorer/testnet/tx/a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76"
   },
   {
-   "label": "Session spent from the policy-limited smart account",
-   "spender": "smart account",
-   "at": "2026-12-21T01:26:29.050Z",
-   "channelId": "CACTVXJUIKXGIZXHPCPTLX7NHVXSESBZJQ6GLQSHIHOMG2747LLSXUAL",
+   "label": "Session from a plain funded account (no guardrails)",
+   "spender": "account",
+   "at": "2026-12-21T03:05:39.061Z",
+   "channelId": "CBGV6E52NF5GJWV34ETNHFU33YF4S4QO5X5RFFC2EQKPOM2HMAT3IZAB",
    "tokens": 300,
    "ious": 19,
    "paidBaseUnits": "60000",
    "paidTusd": "0.0060000",
-   "openTx": "6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586",
-   "closeTx": "02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa",
-   "openUrl": "https://stellar.expert/explorer/testnet/tx/6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586",
-   "closeUrl": "https://stellar.expert/explorer/testnet/tx/02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa"
+   "openTx": "653206327f5215f6954ea5593f8f6a0bf96957ea4315cd4f84bd90e941ad18a5",
+   "closeTx": "2328101e5d62d56741afe83a5b07329da672b2d9e8d97624838e337d462099fc",
+   "openUrl": "https://stellar.expert/explorer/testnet/tx/653206327f5215f6954ea5593f8f6a0bf96957ea4315cd4f84bd90e941ad18a5",
+   "closeUrl": "https://stellar.expert/explorer/testnet/tx/2328101e5d62d56741afe83a5b07329da672b2d9e8d97624838e337d462099fc"
   }
  ]
 }

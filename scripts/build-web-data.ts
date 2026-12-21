@@ -34,7 +34,7 @@ interface Rejections { capturedAt: string; cases: RejectionCase[] }
 
 const t = read<Testnet>("deployments/testnet.json");
 const rej = read<Rejections>("deployments/rejections.json");
-const session = read<Record<string, unknown>>("deployments/session.json");
+const session = read<Record<string, unknown>>("deployments/session-guardrails.json");
 
 const MEANING: Record<number, string> = {
   4304: "provider is not on the approved list",
@@ -91,8 +91,8 @@ write("guardrails.json", {
 });
 
 const sessions = [
-  { label: "Recorded session (plain funded account, replayed in the meter)", ...t.demo.coreLoop, spender: "account" as const },
-  { label: "Session spent from the policy-limited smart account", ...t.demo.guardrails, spender: "smart account" as const },
+  { label: "Session spent from the policy-limited smart account (the one replayed in the meter)", ...t.demo.guardrails, spender: "smart account" as const },
+  { label: "Session from a plain funded account (no guardrails)", ...t.demo.coreLoop, spender: "account" as const },
 ].map((s) => ({
   label: s.label, spender: s.spender, at: s.at, channelId: s.channelId, tokens: s.tokensServed, ious: s.ious,
   paidBaseUnits: s.paidBaseUnits, paidTusd: (Number(s.paidBaseUnits) / 1e7).toFixed(7),

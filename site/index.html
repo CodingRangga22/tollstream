@@ -40,7 +40,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
 <nav><div class="wrap">
   <a class="brand" href="#top"><i></i>Tollstream</a>
   <div class="links scroll">
-    <a href="#how">How it works</a><a href="#guardrails">Guardrails</a><a href="#architecture">Architecture</a><a href="#who">Who it's for</a><a href="#build">Build</a><a href="#status">Status</a>
+    <a href="app/">Replay demo</a><a href="#how">How it works</a><a href="#guardrails">Guardrails</a><a href="#architecture">Architecture</a><a href="#who">Who it's for</a><a href="#build">Build</a><a href="#status">Status</a>
   </div>
 </div></nav>
 
@@ -48,6 +48,8 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
 .hero{border:0;padding-top:clamp(36px,6vw,72px)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
 .hero h1{font-size:clamp(36px,5.2vw,58px);max-width:13ch}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--y);color:#0a0a0a;font-weight:600;text-decoration:none;border:1.5px solid #0a0a0a;border-radius:2px}
+.cta:hover{background:#fff04d}
 .hero .tag{font-size:15px;color:var(--soft);margin-top:28px;border-left:2px solid var(--line);padding-left:12px}
 @media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
 .meter{background:var(--plane);padding:clamp(16px,2.4vw,26px);border-radius:3px}
@@ -77,6 +79,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
     <h1>Pay for AI by the token, not by the month.</h1>
     <p class="lede">Tollstream is an inference gateway on Stellar. Your agent opens one payment channel, the model streams its answer, and every few tokens the agent signs an off-chain IOU. Stop paying and the stream stops. Close the channel and the provider is paid exactly what was served.</p>
     <p class="lede">The agent spends from an OpenZeppelin smart account. A provider allowlist and a per-channel deposit cap that you set are enforced by our policy contract, and direct transfers by the agent key are rejected: all three proven on testnet below. A daily budget and an expiry are installed too, but no rejected transaction shows them yet.</p>
+    <p><a class="cta" href="app/">Open the replay demo</a></p>
     <p class="tag">An entry for Stellar Hacks: Full Orbit, combining two ideas from the brief: pay per token over MPP payment channels, and an agent wallet with real limits.</p>
   </div>
 
@@ -364,10 +367,10 @@ $('stackList').innerHTML=stack.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p><small
 
 const status=[
  ["Channel contracts","Live","Factory <a href=\"https://stellar.expert/explorer/testnet/contract/CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN\">CDWHVAOP…HQBN</a> (deploy tx <a href=\"https://stellar.expert/explorer/testnet/tx/a2c89d20408779cee96159a7ed88bbb470e46143bc25b113744621dfa571c830\">a2c89d20…c830</a>); channel contract vendored from stellar-experimental/one-way-channel, 28 cargo tests. Unaudited."],
- ["Gateway","Live","Streamed 300 tokens with a visible pause, settled on close: open <a href=\"https://stellar.expert/explorer/testnet/tx/6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586\">6e4aab45…a586</a>, close <a href=\"https://stellar.expert/explorer/testnet/tx/02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa\">02ccac17…b4fa</a>. Settle-on-close_start is unit-tested only, not yet run live."],
+ ["Gateway","Live","Streamed 300 tokens with a visible pause, settled on close: open <a href=\"https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589\">d095afde…f589</a>, close <a href=\"https://stellar.expert/explorer/testnet/tx/a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76\">a53181aa…7c76</a>. Settle-on-close_start is unit-tested only, not yet run live."],
  ["Agent SDK and CLI","Live","pnpm bootstrap, pnpm setup:account, pnpm demo and pnpm demo:guardrails run the full flow. Not published to npm yet."],
  ["Smart account guardrails","Live (CLI)","OZ smart account <a href=\"https://stellar.expert/explorer/testnet/contract/CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C\">CA5E3OBA…QH5C</a> with provider-policy <a href=\"https://stellar.expert/explorer/testnet/contract/CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E\">CDJWSU5M…AK4E</a>. Rejected on-chain: <a href=\"https://stellar.expert/explorer/testnet/tx/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6\">provider not allowed</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c\">over the cap</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950\">arbitrary transfer</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a\">transfer to a random address</a>. Passkey wallet and policy editor are not built yet."],
- ["Web app","Live (replay)","Static app in web/ with a live meter, a guardrails view and a receipts list. The meter replays a real testnet session recorded from pnpm demo; Live mode works only against a gateway on your own machine. Not deployed yet. No passkey wallet."],
+ ["Web app","Live (replay)","Static app in web/ with a live meter, a guardrails view and a receipts list. The meter replays a real testnet session recorded from pnpm demo:guardrails (spent through the smart account); Live mode works only against a gateway on your own machine. Not deployed yet. No passkey wallet."],
  ["Model backend","Live (mock only)","Deterministic mock model, no API key. A real LLM behind an environment variable is not built."]
 ];
 $('statusList').innerHTML=status.map(s=>`<div><b>${s[0]}</b><span class="pill">${s[1]}</span><span>${s[2]}</span></div>`).join('');

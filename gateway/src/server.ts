@@ -104,7 +104,7 @@ export async function buildGateway(deps: GatewayDeps): Promise<FastifyInstance> 
         baseline: (deps.store.get(channelId)?.amount ?? 0n).toString(),
       });
 
-      for (const text of mockModel(msg.prompt, Math.min(msg.maxTokens ?? 300, 5000))) {
+      for (const text of mockModel(Math.min(msg.maxTokens ?? 300, 5000))) {
         if (socket.readyState !== socket.OPEN) return;
         let wasPaused = false;
         while (!m.canServe()) {

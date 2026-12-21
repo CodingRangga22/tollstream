@@ -1,4 +1,4 @@
 import { defineConfig } from "vite";
 
-// Static build for Cloudflare Pages. Relative base so it also works from any sub-path.
-export default defineConfig({ base: "./", build: { outDir: "dist", sourcemap: false } });
+// The app is served under /app/ (the landing page is /). See scripts/assemble-pages.ts.
+export default defineConfig({ base: "/app/", build: { outDir: "dist", sourcemap: false } });

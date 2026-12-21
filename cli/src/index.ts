@@ -86,6 +86,16 @@ async function settled(env: Env, who: string, before: bigint, result: StreamResu
   log(`   channel ${contractLink(channelId)}`);
 }
 
+function saveSession(file: string, opened: { channelId: string; txHash: string }, result: StreamResult, rec: RecordedEvent[]): void {
+  writeFileSync(file, JSON.stringify({
+    note: "Recording of a real testnet session, replayed by the web app. Mock model text.",
+    network: "testnet", recordedAt: new Date().toISOString(), channelId: opened.channelId,
+    openTx: opened.txHash, closeTx: result.closed?.txHash, depositBaseUnits: DEPOSIT.toString(),
+    pricePerToken: PRICE_PER_TOKEN.toString(), creditWindow: 48, tokensPerIou: 16, events: rec,
+  }) + "\n");
+  log(`   Saved the session recording to ${file}`);
+}
+
 async function demo(): Promise<void> {
   const env = loadEnv();
   const gw = await startGateway(PORT);
@@ -109,13 +119,7 @@ async function demo(): Promise<void> {
     paidBaseUnits: result.closed?.amount.toString(), at: new Date().toISOString(),
   });
   log("\n   Saved tx hashes to deployments/testnet.json");
-  writeFileSync("deployments/session.json", JSON.stringify({
-    note: "Recording of a real testnet session (pnpm demo), replayed by the web app. Mock model text.",
-    network: "testnet", recordedAt: new Date().toISOString(), channelId: opened.channelId,
-    openTx: opened.txHash, closeTx: result.closed?.txHash, depositBaseUnits: DEPOSIT.toString(),
-    pricePerToken: PRICE_PER_TOKEN.toString(), creditWindow: 48, tokensPerIou: 16, events: rec,
-  }) + "\n");
-  log("   Saved the session recording to deployments/session.json");
+  saveSession("deployments/session.json", opened, result, rec);
   await gw.app.close();
 }
 
@@ -137,13 +141,15 @@ async function guardrails(): Promise<void> {
   const opened = await openChannelAsAccount(env, DEPOSIT);
   log(`   channel ${opened.channelId}\n   open tx ${txLink(opened.txHash)}`);
   log("\n3) Streaming and settlement.");
-  const { result, ious } = await stream(env, opened.channelId);
+  const rec: RecordedEvent[] = [];
+  const { result, ious } = await stream(env, opened.channelId, rec);
   await settled(env, env.accountId, before, result, opened.channelId);
   saveDemo("guardrails", {
     accountId: env.accountId, channelId: opened.channelId, openTx: opened.txHash, closeTx: result.closed?.txHash,
     tokensServed: result.served, ious, paidBaseUnits: result.closed?.amount.toString(), at: new Date().toISOString(),
   });
   log("\n   Saved tx hashes to deployments/testnet.json");
+  saveSession("deployments/session-guardrails.json", opened, result, rec);
   await gw.app.close();
 }
 

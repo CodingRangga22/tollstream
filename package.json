@@ -21,7 +21,7 @@
     "test": "vitest run",
     "test:contracts": "cargo test",
     "web:data": "tsx scripts/build-web-data.ts",
-    "web:build": "pnpm --filter web build",
+    "web:build": "pnpm --filter web build && tsx scripts/assemble-pages.ts",
     "web:dev": "pnpm --filter web dev"
   },
   "devDependencies": {
