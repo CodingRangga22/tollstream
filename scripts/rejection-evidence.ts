@@ -9,7 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { StrKey, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { txLink } from "../sdk/src/chain.js";
 import { loadAccountEnv } from "../sdk/src/env.js";
-import { rejectionAttempts, validOpenDonor } from "../sdk/src/account-channel.js";
+import { openCall, rejectionAttempts, validOpenDonor } from "../sdk/src/account-channel.js";
 import { prepareAccountCall, submitExpectedFailure } from "../sdk/src/smart-account.js";
 
 const env = loadAccountEnv();
@@ -112,7 +112,61 @@ async function simulationText(call: Parameters<typeof prepareAccountCall>[0]) {
   return { accepted: false as const, simulateTransactionError: sim.error, ...summarize(events) };
 }
 
+/** Horizon's view of a transaction: proves `successful: false` and gives the ledger close time (UTC). */
+async function horizonView(hash: string) {
+  const r = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`);
+  if (!r.ok) throw new Error(`Horizon returned ${r.status} for ${hash}`);
+  const t = (await r.json()) as { successful: boolean; ledger: number; created_at: string; result_xdr: string };
+  return { horizonSuccessful: t.successful, horizonLedger: t.ledger, createdAtUtc: t.created_at, resultXdr: t.result_xdr };
+}
+
+/**
+ * Fifth case: a valid open (approved provider, deposit under the per-channel cap) that only the spending-limit
+ * policy refuses, because the rolling 24h window is used up. Run it once with `--daily-limit` while the window
+ * is exhausted; later runs keep the stored case, since the same call would be accepted after the window resets.
+ * While the window is used up no valid open can be simulated, so the footprint and resources are copied from an
+ * earlier successful open (deployments/session-guardrails.json) as Horizon stores it. The failure is raised in
+ * the account's __check_auth, before the factory creates anything, so the borrowed channel key is never used.
+ */
+async function donorFromOnChainOpen(hash: string): Promise<rpc.Api.SimulateTransactionSuccessResponse> {
+  const r = await fetch(`https://horizon-testnet.stellar.org/transactions/${hash}`);
+  if (!r.ok) throw new Error(`Horizon returned ${r.status} for ${hash}`);
+  const t = (await r.json()) as { successful: boolean; envelope_xdr: string };
+  if (!t.successful) throw new Error("the donor transaction must be a successful open");
+  const e = xdr.TransactionEnvelope.fromXDR(t.envelope_xdr, "base64");
+  const ext = e.type === "envelopeTypeTx" ? e.v1.tx.ext : undefined;
+  if (!ext || !("sorobanData" in ext)) throw new Error("donor transaction carries no soroban data");
+  const data = ext.sorobanData as xdr.SorobanTransactionData;
+  return { transactionData: { build: () => data }, minResourceFee: data.resourceFee.toString() } as unknown as rpc.Api.SimulateTransactionSuccessResponse;
+}
+
+async function dailyLimitCase(): Promise<unknown> {
+  const amount = 5_000_000n;
+  const open = openCall(env, amount, env.provider.publicKey());
+  const session = JSON.parse(readFileSync("deployments/session-guardrails.json", "utf8")) as { openTx: string };
+  const donor = await donorFromOnChainOpen(session.openTx);
+  const sim = await simulationText(open);
+  if (sim.accepted) throw new Error("the daily limit is not exhausted right now: the open was accepted by simulation, refusing to submit");
+  const failed = await submitExpectedFailure(open, donor);
+  return {
+    name: "daily spending limit exhausted",
+    attempt: `open(to=provider, ${amount}) with the 24h window used up`,
+    ...(await decodeTx(failed.hash)),
+    ...(await horizonView(failed.hash)),
+    simulation: sim,
+    simulationNote: `simulation at submit time, same arguments; footprint and resources copied from the successful open ${session.openTx}`,
+  };
+}
+
 async function main(): Promise<void> {
+  if (process.argv.includes("--daily-limit")) {
+    const doc = JSON.parse(readFileSync("deployments/rejections.json", "utf8")) as { cases: unknown[] };
+    const kept = doc.cases.slice(0, 4);
+    const fifth = await dailyLimitCase();
+    writeFileSync("deployments/rejections.json", JSON.stringify({ ...doc, cases: [...kept, fifth] }, null, 2) + "\n");
+    console.log("appended the daily-limit case to deployments/rejections.json");
+    return;
+  }
   const attempts = rejectionAttempts(env, 5_000_000n, 20_000_000n);
   const hashes = dep.demo.rejections.map((r) => r.txHash);
   const out: unknown[] = [];
@@ -140,6 +194,10 @@ async function main(): Promise<void> {
     const failed = await submitExpectedFailure(fourth.call, donor);
     out.push({ name: fourth.name, attempt: fourth.attempt, ...(await decodeTx(failed.hash)), simulation: await simulationText(fourth.call) });
   }
+
+  // Keep the stored daily-limit case: it can only be produced while the 24h window is used up.
+  const stored = existsSync("deployments/rejections.json") ? (JSON.parse(readFileSync("deployments/rejections.json", "utf8")) as { cases?: unknown[] }).cases?.[4] : undefined;
+  if (stored) out.push(stored);
 
   const doc = {
     note: "Decoded from RPC getTransaction diagnostic events. thrownIn is the contract whose frame raised the first contract error; footprint was copied from a valid open simulation.",

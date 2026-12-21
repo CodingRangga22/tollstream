@@ -601,6 +601,173 @@
           "fn_call enforce"
         ]
       }
+    },
+    {
+      "name": "daily spending limit exhausted",
+      "attempt": "open(to=provider, 5000000) with the 24h window used up",
+      "txHash": "d7249a1b415b7323fbc1d398a61f3d8f25dead7e85c3a0ef017324342ee8ce2e",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/d7249a1b415b7323fbc1d398a61f3d8f25dead7e85c3a0ef017324342ee8ce2e",
+      "status": "FAILED",
+      "ledger": 6362470,
+      "errors": [
+        {
+          "eventIndex": 9,
+          "thrownIn": "spending-limit policy",
+          "contract": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
+          "errorType": "contract",
+          "errorCode": 3221
+        },
+        {
+          "eventIndex": 10,
+          "thrownIn": "spending-limit policy",
+          "contract": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
+          "errorType": "contract",
+          "errorCode": 3221
+        },
+        {
+          "eventIndex": 12,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 3221
+        },
+        {
+          "eventIndex": 13,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 3221
+        },
+        {
+          "eventIndex": 15,
+          "thrownIn": "channel factory",
+          "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+          "errorType": "system",
+          "errorCode": 6
+        },
+        {
+          "eventIndex": 16,
+          "thrownIn": "channel factory",
+          "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+          "errorType": "system",
+          "errorCode": 6
+        }
+      ],
+      "firstError": {
+        "eventIndex": 9,
+        "thrownIn": "spending-limit policy",
+        "contract": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
+        "errorType": "contract",
+        "errorCode": 3221
+      },
+      "callSequence": [
+        "fn_call open",
+        "fn_call __check_auth",
+        "fn_call verify",
+        "fn_return",
+        "fn_call enforce",
+        "fn_return",
+        "fn_call enforce",
+        "fn_return",
+        "fn_call enforce"
+      ],
+      "systemLevelErrors": [
+        "system:6"
+      ],
+      "footprint": {
+        "readOnlyCount": 22,
+        "readWriteCount": 6,
+        "keyTypes": {
+          "account": 1,
+          "contractData": 21,
+          "contractCode": 6
+        },
+        "containsTrustlineKey": false,
+        "contractsTouched": [
+          "ed25519 verifier",
+          "smart account",
+          "TUSD token (SAC)",
+          "spending-limit policy",
+          "provider-policy",
+          "channel factory",
+          "unknown contract"
+        ],
+        "unknownContractsInFootprint": [
+          "CC6WOMJHN7UVENV5WTMWM4BB7HDVCXIVZDIPWRHXOGBWH526M7ZUJEJN"
+        ]
+      },
+      "allEventsCount": 38,
+      "horizonSuccessful": false,
+      "horizonLedger": 6362470,
+      "createdAtUtc": "2026-12-21T06:53:26Z",
+      "resultXdr": "AAAAAAAATXD/////AAAAAQAAAAAAAAAY/////gAAAAA=",
+      "simulation": {
+        "accepted": false,
+        "simulateTransactionError": "HostError: Error(Auth, InvalidAction)",
+        "errors": [
+          {
+            "eventIndex": 9,
+            "thrownIn": "spending-limit policy",
+            "contract": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
+            "errorType": "contract",
+            "errorCode": 3221
+          },
+          {
+            "eventIndex": 10,
+            "thrownIn": "spending-limit policy",
+            "contract": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
+            "errorType": "contract",
+            "errorCode": 3221
+          },
+          {
+            "eventIndex": 12,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 3221
+          },
+          {
+            "eventIndex": 13,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 3221
+          },
+          {
+            "eventIndex": 15,
+            "thrownIn": "channel factory",
+            "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+            "errorType": "system",
+            "errorCode": 6
+          },
+          {
+            "eventIndex": 16,
+            "thrownIn": "channel factory",
+            "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+            "errorType": "system",
+            "errorCode": 6
+          }
+        ],
+        "firstError": {
+          "eventIndex": 9,
+          "thrownIn": "spending-limit policy",
+          "contract": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
+          "errorType": "contract",
+          "errorCode": 3221
+        },
+        "callSequence": [
+          "fn_call open",
+          "fn_call __check_auth",
+          "fn_call verify",
+          "fn_return",
+          "fn_call enforce",
+          "fn_return",
+          "fn_call enforce",
+          "fn_return",
+          "fn_call enforce"
+        ]
+      },
+      "simulationNote": "simulation at submit time, same arguments; footprint and resources copied from the successful open d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589"
     }
   ]
 }

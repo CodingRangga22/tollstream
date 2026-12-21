@@ -40,6 +40,7 @@ const MEANING: Record<number, string> = {
   4304: "provider is not on the approved list",
   4305: "deposit is above the per-channel cap",
   4308: "transfer is not the deposit of an approved open",
+  3221: "a valid open (approved provider, under the cap) is refused because the 3 TUSD per 24 h spending limit is used up",
 };
 
 mkdirSync(OUT, { recursive: true });
@@ -70,7 +71,7 @@ write("guardrails.json", {
     { id: "allowlist", label: "Approved providers only", detail: "open() to any other provider is refused (error 4304).", proven: true },
     { id: "cap", label: "Per-channel deposit cap", detail: `Deposits above ${Number(t.smartAccount.limits.perChannelCap) / 1e7} TUSD are refused (error 4305).`, proven: true },
     { id: "transfer", label: "No direct transfers", detail: "The agent key cannot move TUSD except as the deposit of an approved open (error 4308).", proven: true },
-    { id: "daily", label: "Daily spending limit", detail: `${Number(t.smartAccount.limits.dailyLimit) / 1e7} TUSD per ${t.smartAccount.limits.periodLedgers} ledgers (about 24 h), OpenZeppelin spending-limit policy.`, proven: false },
+    { id: "daily", label: "Daily spending limit", detail: `${Number(t.smartAccount.limits.dailyLimit) / 1e7} TUSD per ${t.smartAccount.limits.periodLedgers} ledgers (about 24 h), OpenZeppelin spending-limit policy. An open that would exceed it is refused (error 3221).`, proven: true },
     { id: "expiry", label: "Rule expiry", detail: `Agent rule valid until ledger ${t.smartAccount.limits.validUntilLedger}.`, proven: false },
   ],
   rejections: rej.cases.map((c) => ({

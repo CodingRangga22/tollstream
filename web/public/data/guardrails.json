@@ -24,8 +24,8 @@
   {
    "id": "daily",
    "label": "Daily spending limit",
-   "detail": "3 TUSD per 17280 ledgers (about 24 h), OpenZeppelin spending-limit policy.",
-   "proven": false
+   "detail": "3 TUSD per 17280 ledgers (about 24 h), OpenZeppelin spending-limit policy. An open that would exceed it is refused (error 3221).",
+   "proven": true
   },
   {
    "id": "expiry",
@@ -89,6 +89,20 @@
    "thrownIn": "provider-policy",
    "policyContract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
    "eventSummary": "first contract error 4308 in provider-policy; 5 error events; calls: fn_call transfer > fn_call __check_auth > fn_call verify > fn_return ...",
+   "simulation": "HostError: Error(Auth, InvalidAction)"
+  },
+  {
+   "name": "daily spending limit exhausted",
+   "attempt": "open(to=provider, 5000000) with the 24h window used up",
+   "txHash": "d7249a1b415b7323fbc1d398a61f3d8f25dead7e85c3a0ef017324342ee8ce2e",
+   "ledger": 6362470,
+   "horizonUrl": "https://horizon-testnet.stellar.org/transactions/d7249a1b415b7323fbc1d398a61f3d8f25dead7e85c3a0ef017324342ee8ce2e",
+   "expertUrl": "https://stellar.expert/explorer/testnet/tx/d7249a1b415b7323fbc1d398a61f3d8f25dead7e85c3a0ef017324342ee8ce2e",
+   "errorCode": 3221,
+   "meaning": "a valid open (approved provider, under the cap) is refused because the 3 TUSD per 24 h spending limit is used up",
+   "thrownIn": "spending-limit policy",
+   "policyContract": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
+   "eventSummary": "first contract error 3221 in spending-limit policy; 6 error events; calls: fn_call open > fn_call __check_auth > fn_call verify > fn_return ...",
    "simulation": "HostError: Error(Auth, InvalidAction)"
   }
  ],

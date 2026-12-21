@@ -34,7 +34,7 @@ export async function renderGuardrails(main: HTMLElement): Promise<() => void> {
       </div>`).join("")}</div>
     ${approved ? `<p>For contrast, the approved path works: the same smart account opened and closed a channel with the allowed provider (${link(approved.openUrl, "open tx")}, ${link(approved.closeUrl, "close tx")}).</p>` : ""}
     <div class="sec"><h2>Rejected transactions</h2>
-    <p class="lede">Each one was submitted to testnet and failed. The first error in each is a contract error thrown inside <code>provider-policy</code> (the same code appears again in the smart account, plus a system-level escalation in the factory). Failed transactions link to Horizon.</p>
+    <p class="lede">Each one was submitted to testnet and failed. The first error in each is a contract error thrown inside a policy contract: <code>provider-policy</code>, or OpenZeppelin's spending-limit policy for the daily limit (the same code appears again in the smart account, plus a system-level escalation in the factory). Failed transactions link to Horizon.</p>
     ${g.rejections.map((x) => `
       <article class="rej">
         <div class="rhead">${pill("x", `Rejected, error ${x.errorCode}`, true)}<h3>${esc(x.name)}</h3></div>

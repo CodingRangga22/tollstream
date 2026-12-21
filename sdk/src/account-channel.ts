@@ -13,7 +13,7 @@ import {
 export const ruleIdsFor = (env: AccountEnv) => (contexts: InvocationContext[]): number[] =>
   contexts.map((c) => (c.fn === "open" ? env.rules.open : c.fn === "transfer" ? env.rules.token : env.rules.default));
 
-function openCall(env: AccountEnv, amount: bigint, provider: string): AccountCall {
+export function openCall(env: AccountEnv, amount: bigint, provider: string): AccountCall {
   return {
     cfg: env.chain,
     accountId: env.accountId,

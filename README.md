@@ -26,7 +26,9 @@ The agent spends from an **OpenZeppelin smart account**. The agent's key is not 
 - **Per-channel deposit cap.** An `open` above the cap is rejected.
 - **No direct transfers.** A plain `token.transfer` by the agent key is rejected, whether to the provider or to a random address. The only transfer the policies accept is the deposit of an `open` they approved in the same authorization.
 
-Installed but **not yet demonstrated by a rejected transaction**: the **daily spending limit** (3 TUSD per day, OpenZeppelin's policy; it counts the approved deposit, but no failing transaction shows it) and the **rule expiry** (about 7 days). We do not claim a hard ceiling beyond what is listed above.
+- **Daily spending limit.** OpenZeppelin's spending-limit policy, 3 TUSD per 17,280 ledgers (about 24 h). Once the window was used up, an `open` that was valid in every other way (approved provider, deposit under the cap) was rejected with `SpendingLimitExceeded` (3221).
+
+Installed but **not yet demonstrated by a rejected transaction**: the **rule expiry** (about 7 days). We do not claim a hard ceiling beyond what is listed above.
 
 ## Who it is for
 
@@ -132,7 +134,7 @@ Or step by step:
 `web/` is a small static app (Vite + TypeScript, no backend, no keys, no environment variables) with three views:
 
 - **Meter.** Tokens flowing, an IOU signed every 16 tokens, the 48-token credit window, channel balance, signed total, the pause at token 96 and the settlement.
-- **Guardrails.** Each limit marked *proven on-chain* (allowlist, per-channel cap, no direct transfer, with the rejected transactions) or *installed, not yet proven* (daily limit, expiry).
+- **Guardrails.** Each limit marked *proven on-chain* (allowlist, per-channel cap, no direct transfer, daily limit, with the rejected transactions) or *installed, not yet proven* (expiry).
 - **Receipts.** Sessions with stellar.expert links for the successful transactions, Horizon links for the failed ones, and the contract IDs.
 
 It repeats the same caveats everywhere: testnet only, unaudited, mock model, TUSD is a test dollar, no passkey wallet (not built).
@@ -190,7 +192,7 @@ All IDs and hashes are in [`deployments/testnet.json`](deployments/testnet.json)
 
 ### Rejections, on-chain
 
-Four attempts by the agent key were submitted and **failed on-chain**. Decoded diagnostic events are in [`deployments/rejections.json`](deployments/rejections.json).
+Five attempts by the agent key were submitted and **failed on-chain** (Horizon shows `successful: false` for each). Decoded diagnostic events are in [`deployments/rejections.json`](deployments/rejections.json).
 
 | Attempt | Transaction | First error thrown in | Code |
 |---|---|---|---|
@@ -198,6 +200,7 @@ Four attempts by the agent key were submitted and **failed on-chain**. Decoded d
 | `open` of 2 TUSD, above the 1 TUSD cap | [8abc7004…3c0c](https://stellar.expert/explorer/testnet/tx/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c) | provider-policy | 4305 `OverCap` |
 | `token.transfer` of 1 base unit to the provider | [1a83a28b…8950](https://stellar.expert/explorer/testnet/tx/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950) | provider-policy | 4308 `NoMatchingOpen` |
 | `token.transfer` of 1 base unit to a random address not on the allowlist | [65c3c71e…f17a](https://stellar.expert/explorer/testnet/tx/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a) | provider-policy | 4308 `NoMatchingOpen` |
+| `open` of 0.5 TUSD to the approved provider (valid in every other way) after the 3 TUSD / 24 h window was used up | [d7249a1b…ce2e](https://stellar.expert/explorer/testnet/tx/d7249a1b415b7323fbc1d398a61f3d8f25dead7e85c3a0ef017324342ee8ce2e) (ledger 6362470, 2026-12-21 06:53:26 UTC) | OpenZeppelin spending-limit policy | 3221 `SpendingLimitExceeded` |
 
 #### How we know the failures come from `provider-policy`, not from the footprint
 
@@ -206,15 +209,17 @@ RPC simulation refuses a call the policy rejects and returns no resources, so th
 1. **Where the error is raised.** In each transaction the first error event in the diagnostic events is a *contract* error raised in the `provider-policy` contract's frame, with the codes above (`firstError` in `rejections.json`). The call sequence is `open|transfer` -> `__check_auth` (smart account) -> ed25519 `verify` (passes) -> `enforce` (provider-policy) -> error. The rejection happens before the factory or token run any logic.
 2. **No storage or footprint errors.** A footprint problem would surface as a host storage error (for example `Error(Storage, ...)`). The only non-contract error in these transactions is `system:6` (`InvalidAction`) in the *caller's* frame, which is how a failed `__check_auth` propagates; code 6 is what RPC simulation prints as `Error(Auth, InvalidAction)`.
 3. **What the copied footprint contains.** It holds 28 keys (account, 21 contract data keys, 6 contract code keys) and **no trustline key**, so the "trustline of the provider" is not involved in the transfer cases. The only contract in it outside our known set is the channel instance created by the *donor* valid open (one per run); the failing `open`s would have created a *different* channel address, which is not in the footprint. Had execution got that far, it would have failed with a footprint error. It did not: it stopped earlier, in `enforce`.
-4. **Simulation agrees.** Simulating the same four attempts (no footprint reuse, the RPC computes its own) is also refused. `simulateTransaction` returns the generic text `HostError: Error(Auth, InvalidAction)`; the code is only in the diagnostic events, which show the same `provider-policy` codes 4304 / 4305 / 4308 / 4308 (stored per case under `simulation` in `rejections.json`).
+4. **Simulation agrees.** Simulating the same attempts (no footprint reuse, the RPC computes its own) is also refused. `simulateTransaction` returns the generic text `HostError: Error(Auth, InvalidAction)`; the code is only in the diagnostic events, which show the same `provider-policy` codes 4304 / 4305 / 4308 / 4308 (stored per case under `simulation` in `rejections.json`).
 5. **Control.** The same code path with valid arguments (`pnpm demo:guardrails`, step 2) is accepted and settles.
 
-What this does **not** prove: it does not demonstrate the **daily spending limit** rejecting a transfer (the limit is installed on rule 2 and counts the approved deposit, but no failed transaction is shown for it), and it does not test expiry. The rejection record for the 4th case has the same footprint as the others, so it is covered by the same argument.
+**The daily-limit case (the fifth).** The code 3221 is `SpendingLimitError::SpendingLimitExceeded` in OpenZeppelin `stellar-accounts` 0.8.0, `src/policies/spending_limit.rs` (raised when `cached_total_spent + amount > spending_limit`); the first error event in the failed transaction comes from our spending-limit policy contract. The window was used up by our own demo runs the same day, so no valid `open` could be simulated any more, not even for one base unit. The footprint and resources were therefore copied from the earlier successful open ([d095afde…](https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589)) as stored on Horizon, instead of from a fresh simulation. The same argument as above applies: the error is raised in `enforce`, before the factory runs. The call arguments (approved provider, 0.5 TUSD, under the cap) are the ones the approved path accepts, so the only rule that refuses it is the spending limit. We did not raise the limit or use a plain account. The case is stored with its Horizon `successful: false`, ledger and close time in `rejections.json`. After the window resets the same call would be accepted, so `pnpm evidence:rejections` keeps the stored case and only re-runs it with `--daily-limit`.
+
+What this does **not** prove: it does not test rule expiry, and it does not prove that the limit rolls over correctly after 24 h. The rejection records for the 4th and 5th cases borrow a footprint from a valid open, so they are covered by the argument above.
 
 ## What is mocked / known limitations
 
 - **Mock model by default.** Unless you opt in to Groq (next section), the "LLM" is a deterministic canned text: no API key and no real model. CI, the tests and the public site use only the mock. The public site only replays recordings and never calls any model API.
-- **Groq mode: provider verified, full on-chain session not recorded yet.** On 2026-12-21 the Groq provider was run once against the real API (281 chunks streamed, no reasoning text leaked, rate-limit headers read). The one-line on-chain session `pnpm demo:groq` could not be recorded the same day because the smart account's own daily spending limit (3 TUSD per 17,280 ledgers) was already used up by earlier demo runs (the policy refused the open in simulation with code 3221). No recording is claimed or shown for it.
+- **Groq mode: provider verified, full on-chain session not recorded yet.** On 2026-12-21 the Groq provider was run once against the real API (281 chunks streamed, no reasoning text leaked, rate-limit headers read). The one-line on-chain session `pnpm demo:groq` could not be recorded the same day because the smart account's own daily spending limit (3 TUSD per 17,280 ledgers) was already used up by earlier demo runs (the policy refused the open in simulation with code 3221, `SpendingLimitExceeded`, now shown on-chain in the rejections above). No recording is claimed or shown for it.
 - **A priced unit is a stream chunk.** What the payer is charged for is one text chunk (one stream delta) from the model, not a tokenizer token. The price stays 200 base units (0.00002 TUSD) per unit, an IOU is asked every 16 units and the credit window is 48 units. With the mock one word is one unit.
 - **TUSD, not USDC.** The bootstrap script issues its own test dollar "TUSD" and its contract, because testnet USDC cannot be obtained by a script. The site and the README label it "TUSD (test dollar)".
 - **No `@stellar/mpp` dependency.** `@stellar/mpp@0.7.1` on npm peers `@stellar/stellar-sdk@^15` and `mppx@^0.6`, while Smart Account Kit needs `@stellar/stellar-sdk@^17.4`; two SDK majors in one tree break types and XDR classes. The upstream `main` (unreleased) is on SDK 17. We therefore implement the commitment format ourselves and speak our own WebSocket protocol (MPP is request/response). We **do** use the one-way channel contract and MPP's commitment format.
@@ -223,7 +228,7 @@ What this does **not** prove: it does not demonstrate the **daily spending limit
 - **Admin signing uses kit internals.** The kit's public headless signer refuses smart-account mutations by design, so the setup script loads the kit's auth-payload writer by file path (`sdk/src/smart-account.ts`). This is fragile across kit versions.
 - **No passkey wallet, policy editor, live-meter web app or receipts dashboard yet.** Only the CLI path exists. The landing page in `site/` still shows the live meter as a browser simulation, and says so.
 - **Settle on `close_start`** is implemented (`gateway/src/watcher.ts`) and unit-tested with a fake chain, and we confirmed the channel's `close` event topic live, but we have not yet run a live `close_start` -> automatic settle.
-- **Daily limit and expiry** are configured but not demonstrated by a rejected transaction.
+- **Rule expiry** is configured but not demonstrated by a rejected transaction.
 - **Platform coverage.** The clean-clone run below was done on Windows 10 only. CI (Ubuntu) builds the contracts and runs lint and tests but does not run the testnet demo.
 - **Demo rewrites `deployments/testnet.json`.** A fresh `pnpm demo:all` replaces the committed IDs and hashes with your own run. `deployments/rejections.json` keeps the author's captured evidence until you run `pnpm evidence:rejections` yourself (note that this submits one more failing transaction only with `--submit-new`).
 - **Gateway.** Single provider account, no auth on the WebSocket, price fixed at 200 base units (0.00002) per token. Not production software.
