@@ -77,3 +77,4 @@ td.num{font-variant-numeric:tabular-nums}
   td::before{content:attr(data-h) ": ";color:var(--soft);font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}

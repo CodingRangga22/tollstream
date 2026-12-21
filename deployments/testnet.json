@@ -25,14 +25,14 @@
   },
   "demo": {
     "coreLoop": {
-      "channelId": "CB4P2CXVK4LCTBTWMM2DHUGIAYAEKGZOEYXIKVF7GRTI2LN324ZCKTQD",
-      "openTx": "b941277dcc4c88bc55c6520df7926309c6a296b097269ba5f199ec52db74139c",
-      "closeTx": "ad2b9c033260528cad63911d8543339a80c77456358df68c95f7e0cd4875252e",
+      "channelId": "CAONXZB6IKCUXKW47IPJG5IGAVEKCLZVSMICPHIROI7LXOIX3YGOOFFU",
+      "openTx": "84f84a0b4406235e4305e109b91d2fe42425ac00acf2c2f702ec682bd1309c20",
+      "closeTx": "74bcb4cb296fd168294ead9aff97620903639e828983d178ca77f5de6947e4bc",
       "tokensServed": 300,
       "ious": 19,
       "pricePerToken": "200",
       "paidBaseUnits": "60000",
-      "at": "2026-12-21T02:18:48.815Z"
+      "at": "2026-12-21T02:36:33.339Z"
     },
     "rejections": [
       {

@@ -130,6 +130,8 @@ It repeats the same caveats everywhere: testnet only, unaudited, mock model, TUS
 
 **Replay vs live.** *Replay* (default) plays `deployments/session.json`, a recording of a real `pnpm demo` run on testnet (timestamps, tokens, IOUs, pause, resume, close). It is labelled as a replay and is not live. *Live* is enabled only while the page can open a WebSocket to a gateway on your own machine (`ws://localhost:8787/observe`), and it is read-only: the page holds no keys and cannot sign or spend. To see it, run `pnpm web:dev` and, in another terminal, `pnpm demo` (its embedded gateway listens on 8787); the page detects it and Live becomes available.
 
+*Verified once, 2026-12-21:* with the page open and no gateway, the Live button was disabled; after `pnpm demo` started, it became enabled, and clicking it showed the real session moving (tokens, IOUs, credit window, and the final settlement) in headless Chrome. Verified on Windows with Chrome only.
+
 ```bash
 pnpm web:data     # rebuild web/public/data/*.json from deployments/ (committed, so a deploy needs no Rust or Stellar CLI)
 pnpm web:dev      # local dev server

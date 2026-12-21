@@ -1,2054 +1,2054 @@
 {
  "note": "Recording of a real testnet session (pnpm demo), replayed by the web app. Mock model text.",
  "network": "testnet",
- "recordedAt": "2026-12-21T02:18:48.819Z",
- "channelId": "CB4P2CXVK4LCTBTWMM2DHUGIAYAEKGZOEYXIKVF7GRTI2LN324ZCKTQD",
- "openTx": "b941277dcc4c88bc55c6520df7926309c6a296b097269ba5f199ec52db74139c",
- "closeTx": "ad2b9c033260528cad63911d8543339a80c77456358df68c95f7e0cd4875252e",
+ "recordedAt": "2026-12-21T02:36:33.340Z",
+ "channelId": "CAONXZB6IKCUXKW47IPJG5IGAVEKCLZVSMICPHIROI7LXOIX3YGOOFFU",
+ "openTx": "84f84a0b4406235e4305e109b91d2fe42425ac00acf2c2f702ec682bd1309c20",
+ "closeTx": "74bcb4cb296fd168294ead9aff97620903639e828983d178ca77f5de6947e4bc",
  "depositBaseUnits": "5000000",
  "pricePerToken": "200",
  "creditWindow": 48,
  "tokensPerIou": 16,
  "events": [
   {
-   "t": 615,
+   "t": 597,
    "type": "token",
    "index": 1,
    "text": "moment "
   },
   {
-   "t": 644,
+   "t": 620,
    "type": "token",
    "index": 2,
    "text": "promises "
   },
   {
-   "t": 676,
+   "t": 652,
    "type": "token",
    "index": 3,
    "text": "stop. "
   },
   {
-   "t": 707,
+   "t": 683,
    "type": "token",
    "index": 4,
    "text": "Nothing "
   },
   {
-   "t": 738,
+   "t": 714,
    "type": "token",
    "index": 5,
    "text": "here "
   },
   {
-   "t": 770,
+   "t": 745,
    "type": "token",
    "index": 6,
    "text": "calls "
   },
   {
-   "t": 802,
+   "t": 777,
    "type": "token",
    "index": 7,
    "text": "a "
   },
   {
-   "t": 833,
+   "t": 807,
    "type": "token",
    "index": 8,
    "text": "real "
   },
   {
-   "t": 865,
+   "t": 839,
    "type": "token",
    "index": 9,
    "text": "model: "
   },
   {
-   "t": 897,
+   "t": 871,
    "type": "token",
    "index": 10,
    "text": "this "
   },
   {
-   "t": 929,
+   "t": 902,
    "type": "token",
    "index": 11,
    "text": "is "
   },
   {
-   "t": 961,
+   "t": 934,
    "type": "token",
    "index": 12,
    "text": "a "
   },
   {
-   "t": 992,
+   "t": 965,
    "type": "token",
    "index": 13,
    "text": "deterministic "
   },
   {
-   "t": 1023,
+   "t": 995,
    "type": "token",
    "index": 14,
    "text": "mock "
   },
   {
-   "t": 1055,
+   "t": 1027,
    "type": "token",
    "index": 15,
    "text": "so "
   },
   {
-   "t": 1086,
+   "t": 1058,
    "type": "token",
    "index": 16,
    "text": "the "
   },
   {
-   "t": 1086,
+   "t": 1058,
    "type": "iou_request",
    "amount": "3200",
    "served": 16
   },
   {
-   "t": 1195,
+   "t": 1335,
    "type": "iou_ok",
    "amount": "3200"
   },
   {
-   "t": 1195,
+   "t": 1335,
    "type": "token",
    "index": 17,
    "text": "demo "
   },
   {
-   "t": 1227,
+   "t": 1357,
    "type": "token",
    "index": 18,
    "text": "needs "
   },
   {
-   "t": 1257,
+   "t": 1389,
    "type": "token",
    "index": 19,
    "text": "no "
   },
   {
-   "t": 1289,
+   "t": 1420,
    "type": "token",
    "index": 20,
    "text": "API "
   },
   {
-   "t": 1320,
+   "t": 1453,
    "type": "token",
    "index": 21,
    "text": "key. "
   },
   {
-   "t": 1351,
+   "t": 1484,
    "type": "token",
    "index": 22,
    "text": "Streaming "
   },
   {
-   "t": 1382,
+   "t": 1516,
    "type": "token",
    "index": 23,
    "text": "payments "
   },
   {
-   "t": 1414,
+   "t": 1546,
    "type": "token",
    "index": 24,
    "text": "let "
   },
   {
-   "t": 1445,
+   "t": 1577,
    "type": "token",
    "index": 25,
    "text": "an "
   },
   {
-   "t": 1477,
+   "t": 1607,
    "type": "token",
    "index": 26,
    "text": "agent "
   },
   {
-   "t": 1509,
+   "t": 1640,
    "type": "token",
    "index": 27,
    "text": "pay "
   },
   {
-   "t": 1541,
+   "t": 1671,
    "type": "token",
    "index": 28,
    "text": "for "
   },
   {
-   "t": 1572,
+   "t": 1704,
    "type": "token",
    "index": 29,
    "text": "exactly "
   },
   {
-   "t": 1604,
+   "t": 1736,
    "type": "token",
    "index": 30,
    "text": "the "
   },
   {
-   "t": 1636,
+   "t": 1768,
    "type": "token",
    "index": 31,
    "text": "words "
   },
   {
-   "t": 1668,
+   "t": 1799,
    "type": "token",
    "index": 32,
    "text": "it "
   },
   {
-   "t": 1668,
+   "t": 1799,
    "type": "iou_request",
    "amount": "6400",
    "served": 32
   },
   {
-   "t": 1771,
+   "t": 1910,
    "type": "iou_ok",
    "amount": "6400"
   },
   {
-   "t": 1771,
+   "t": 1910,
    "type": "token",
    "index": 33,
    "text": "receives. "
   },
   {
-   "t": 1793,
+   "t": 1941,
    "type": "token",
    "index": 34,
    "text": "Each "
   },
   {
-   "t": 1826,
+   "t": 1973,
    "type": "token",
    "index": 35,
    "text": "token "
   },
   {
-   "t": 1857,
+   "t": 2005,
    "type": "token",
    "index": 36,
    "text": "is "
   },
   {
-   "t": 1888,
+   "t": 2036,
    "type": "token",
    "index": 37,
    "text": "metered "
   },
   {
-   "t": 1908,
+   "t": 2068,
    "type": "token",
    "index": 38,
    "text": "on "
   },
   {
-   "t": 1934,
+   "t": 2098,
    "type": "token",
    "index": 39,
    "text": "the "
   },
   {
-   "t": 1965,
+   "t": 2130,
    "type": "token",
    "index": 40,
    "text": "gateway, "
   },
   {
-   "t": 1997,
+   "t": 2161,
    "type": "token",
    "index": 41,
    "text": "every "
   },
   {
-   "t": 2029,
+   "t": 2192,
    "type": "token",
    "index": 42,
    "text": "few "
   },
   {
-   "t": 2061,
+   "t": 2222,
    "type": "token",
    "index": 43,
    "text": "tokens "
   },
   {
-   "t": 2093,
+   "t": 2253,
    "type": "token",
    "index": 44,
    "text": "the "
   },
   {
-   "t": 2123,
+   "t": 2284,
    "type": "token",
    "index": 45,
    "text": "agent "
   },
   {
-   "t": 2156,
+   "t": 2315,
    "type": "token",
    "index": 46,
    "text": "signs "
   },
   {
-   "t": 2188,
+   "t": 2346,
    "type": "token",
    "index": 47,
    "text": "a "
   },
   {
-   "t": 2219,
+   "t": 2377,
    "type": "token",
    "index": 48,
    "text": "new "
   },
   {
-   "t": 2219,
+   "t": 2377,
    "type": "iou_request",
    "amount": "9600",
    "served": 48
   },
   {
-   "t": 2321,
+   "t": 2476,
    "type": "iou_ok",
    "amount": "9600"
   },
   {
-   "t": 2321,
+   "t": 2476,
    "type": "token",
    "index": 49,
    "text": "cumulative "
   },
   {
-   "t": 2346,
+   "t": 2500,
    "type": "token",
    "index": 50,
    "text": "promise, "
   },
   {
-   "t": 2377,
+   "t": 2532,
    "type": "token",
    "index": 51,
    "text": "and "
   },
   {
-   "t": 2409,
+   "t": 2563,
    "type": "token",
    "index": 52,
    "text": "the "
   },
   {
-   "t": 2444,
+   "t": 2594,
    "type": "token",
    "index": 53,
    "text": "stream "
   },
   {
-   "t": 2472,
+   "t": 2626,
    "type": "token",
    "index": 54,
    "text": "pauses "
   },
   {
-   "t": 2503,
+   "t": 2658,
    "type": "token",
    "index": 55,
    "text": "the "
   },
   {
-   "t": 2535,
+   "t": 2689,
    "type": "token",
    "index": 56,
    "text": "moment "
   },
   {
-   "t": 2567,
+   "t": 2720,
    "type": "token",
    "index": 57,
    "text": "promises "
   },
   {
-   "t": 2598,
+   "t": 2752,
    "type": "token",
    "index": 58,
    "text": "stop. "
   },
   {
-   "t": 2630,
+   "t": 2783,
    "type": "token",
    "index": 59,
    "text": "Nothing "
   },
   {
-   "t": 2662,
+   "t": 2815,
    "type": "token",
    "index": 60,
    "text": "here "
   },
   {
-   "t": 2693,
+   "t": 2847,
    "type": "token",
    "index": 61,
    "text": "calls "
   },
   {
-   "t": 2724,
+   "t": 2877,
    "type": "token",
    "index": 62,
    "text": "a "
   },
   {
-   "t": 2755,
+   "t": 2909,
    "type": "token",
    "index": 63,
    "text": "real "
   },
   {
-   "t": 2787,
+   "t": 2941,
    "type": "token",
    "index": 64,
    "text": "model: "
   },
   {
-   "t": 2787,
+   "t": 2941,
    "type": "iou_request",
    "amount": "12800",
    "served": 64
   },
   {
-   "t": 2787,
+   "t": 2941,
    "type": "client_withhold",
    "served": 64,
    "forMs": 4000
   },
   {
-   "t": 2818,
+   "t": 2973,
    "type": "token",
    "index": 65,
    "text": "this "
   },
   {
-   "t": 2848,
+   "t": 3005,
    "type": "token",
    "index": 66,
    "text": "is "
   },
   {
-   "t": 2880,
+   "t": 3037,
    "type": "token",
    "index": 67,
    "text": "a "
   },
   {
-   "t": 2912,
+   "t": 3069,
    "type": "token",
    "index": 68,
    "text": "deterministic "
   },
   {
-   "t": 2943,
+   "t": 3101,
    "type": "token",
    "index": 69,
    "text": "mock "
   },
   {
-   "t": 2975,
+   "t": 3133,
    "type": "token",
    "index": 70,
    "text": "so "
   },
   {
-   "t": 3007,
+   "t": 3164,
    "type": "token",
    "index": 71,
    "text": "the "
   },
   {
-   "t": 3039,
+   "t": 3195,
    "type": "token",
    "index": 72,
    "text": "demo "
   },
   {
-   "t": 3071,
+   "t": 3226,
    "type": "token",
    "index": 73,
    "text": "needs "
   },
   {
-   "t": 3103,
+   "t": 3258,
    "type": "token",
    "index": 74,
    "text": "no "
   },
   {
-   "t": 3135,
+   "t": 3289,
    "type": "token",
    "index": 75,
    "text": "API "
   },
   {
-   "t": 3167,
+   "t": 3321,
    "type": "token",
    "index": 76,
    "text": "key. "
   },
   {
-   "t": 3198,
+   "t": 3353,
    "type": "token",
    "index": 77,
    "text": "Streaming "
   },
   {
-   "t": 3229,
+   "t": 3385,
    "type": "token",
    "index": 78,
    "text": "payments "
   },
   {
-   "t": 3260,
+   "t": 3417,
    "type": "token",
    "index": 79,
    "text": "let "
   },
   {
-   "t": 3292,
+   "t": 3448,
    "type": "token",
    "index": 80,
    "text": "an "
   },
   {
-   "t": 3292,
+   "t": 3448,
    "type": "iou_request",
    "amount": "16000",
    "served": 80
   },
   {
-   "t": 3324,
+   "t": 3480,
    "type": "token",
    "index": 81,
    "text": "agent "
   },
   {
-   "t": 3355,
+   "t": 3512,
    "type": "token",
    "index": 82,
    "text": "pay "
   },
   {
-   "t": 3387,
+   "t": 3544,
    "type": "token",
    "index": 83,
    "text": "for "
   },
   {
-   "t": 3417,
+   "t": 3574,
    "type": "token",
    "index": 84,
    "text": "exactly "
   },
   {
-   "t": 3448,
+   "t": 3605,
    "type": "token",
    "index": 85,
    "text": "the "
   },
   {
-   "t": 3480,
+   "t": 3637,
    "type": "token",
    "index": 86,
    "text": "words "
   },
   {
-   "t": 3511,
+   "t": 3669,
    "type": "token",
    "index": 87,
    "text": "it "
   },
   {
-   "t": 3543,
+   "t": 3701,
    "type": "token",
    "index": 88,
    "text": "receives. "
   },
   {
-   "t": 3575,
+   "t": 3732,
    "type": "token",
    "index": 89,
    "text": "Each "
   },
   {
-   "t": 3606,
+   "t": 3763,
    "type": "token",
    "index": 90,
    "text": "token "
   },
   {
-   "t": 3637,
+   "t": 3793,
    "type": "token",
    "index": 91,
    "text": "is "
   },
   {
-   "t": 3669,
+   "t": 3825,
    "type": "token",
    "index": 92,
    "text": "metered "
   },
   {
-   "t": 3700,
+   "t": 3857,
    "type": "token",
    "index": 93,
    "text": "on "
   },
   {
-   "t": 3732,
+   "t": 3889,
    "type": "token",
    "index": 94,
    "text": "the "
   },
   {
-   "t": 3762,
+   "t": 3920,
    "type": "token",
    "index": 95,
    "text": "gateway, "
   },
   {
-   "t": 3794,
+   "t": 3952,
    "type": "token",
    "index": 96,
    "text": "every "
   },
   {
-   "t": 3794,
+   "t": 3952,
    "type": "iou_request",
    "amount": "19200",
    "served": 96
   },
   {
-   "t": 3825,
+   "t": 3982,
    "type": "paused",
    "served": 96,
    "owed": "19200"
   },
   {
-   "t": 7165,
+   "t": 7286,
    "type": "iou_ok",
    "amount": "12800"
   },
   {
-   "t": 7165,
+   "t": 7286,
    "type": "iou_ok",
    "amount": "16000"
   },
   {
-   "t": 7165,
+   "t": 7286,
    "type": "iou_ok",
    "amount": "19200"
   },
   {
-   "t": 7165,
+   "t": 7286,
    "type": "resumed"
   },
   {
-   "t": 7165,
+   "t": 7286,
    "type": "token",
    "index": 97,
    "text": "few "
   },
   {
-   "t": 7187,
+   "t": 7306,
    "type": "token",
    "index": 98,
    "text": "tokens "
   },
   {
-   "t": 7219,
+   "t": 7338,
    "type": "token",
    "index": 99,
    "text": "the "
   },
   {
-   "t": 7251,
+   "t": 7369,
    "type": "token",
    "index": 100,
    "text": "agent "
   },
   {
-   "t": 7283,
+   "t": 7399,
    "type": "token",
    "index": 101,
    "text": "signs "
   },
   {
-   "t": 7316,
+   "t": 7430,
    "type": "token",
    "index": 102,
    "text": "a "
   },
   {
-   "t": 7348,
+   "t": 7463,
    "type": "token",
    "index": 103,
    "text": "new "
   },
   {
-   "t": 7379,
+   "t": 7495,
    "type": "token",
    "index": 104,
    "text": "cumulative "
   },
   {
-   "t": 7411,
+   "t": 7526,
    "type": "token",
    "index": 105,
    "text": "promise, "
   },
   {
-   "t": 7443,
+   "t": 7558,
    "type": "token",
    "index": 106,
    "text": "and "
   },
   {
-   "t": 7473,
+   "t": 7591,
    "type": "token",
    "index": 107,
    "text": "the "
   },
   {
-   "t": 7505,
+   "t": 7621,
    "type": "token",
    "index": 108,
    "text": "stream "
   },
   {
-   "t": 7537,
+   "t": 7652,
    "type": "token",
    "index": 109,
    "text": "pauses "
   },
   {
-   "t": 7569,
+   "t": 7684,
    "type": "token",
    "index": 110,
    "text": "the "
   },
   {
-   "t": 7600,
+   "t": 7716,
    "type": "token",
    "index": 111,
    "text": "moment "
   },
   {
-   "t": 7632,
+   "t": 7748,
    "type": "token",
    "index": 112,
    "text": "promises "
   },
   {
-   "t": 7632,
+   "t": 7748,
    "type": "iou_request",
    "amount": "22400",
    "served": 112
   },
   {
-   "t": 7739,
+   "t": 7869,
    "type": "iou_ok",
    "amount": "22400"
   },
   {
-   "t": 7739,
+   "t": 7869,
    "type": "token",
    "index": 113,
    "text": "stop. "
   },
   {
-   "t": 7774,
+   "t": 7904,
    "type": "token",
    "index": 114,
    "text": "Nothing "
   },
   {
-   "t": 7806,
+   "t": 7936,
    "type": "token",
    "index": 115,
    "text": "here "
   },
   {
-   "t": 7838,
+   "t": 7967,
    "type": "token",
    "index": 116,
    "text": "calls "
   },
   {
-   "t": 7869,
+   "t": 7999,
    "type": "token",
    "index": 117,
    "text": "a "
   },
   {
-   "t": 7901,
+   "t": 8031,
    "type": "token",
    "index": 118,
    "text": "real "
   },
   {
-   "t": 7932,
+   "t": 8063,
    "type": "token",
    "index": 119,
    "text": "model: "
   },
   {
-   "t": 7964,
+   "t": 8095,
    "type": "token",
    "index": 120,
    "text": "this "
   },
   {
-   "t": 7996,
+   "t": 8127,
    "type": "token",
    "index": 121,
    "text": "is "
   },
   {
-   "t": 8028,
+   "t": 8158,
    "type": "token",
    "index": 122,
    "text": "a "
   },
   {
-   "t": 8059,
+   "t": 8189,
    "type": "token",
    "index": 123,
    "text": "deterministic "
   },
   {
-   "t": 8092,
+   "t": 8221,
    "type": "token",
    "index": 124,
    "text": "mock "
   },
   {
-   "t": 8123,
+   "t": 8252,
    "type": "token",
    "index": 125,
    "text": "so "
   },
   {
-   "t": 8156,
+   "t": 8286,
    "type": "token",
    "index": 126,
    "text": "the "
   },
   {
-   "t": 8188,
+   "t": 8315,
    "type": "token",
    "index": 127,
    "text": "demo "
   },
   {
-   "t": 8219,
+   "t": 8346,
    "type": "token",
    "index": 128,
    "text": "needs "
   },
   {
-   "t": 8219,
+   "t": 8346,
    "type": "iou_request",
    "amount": "25600",
    "served": 128
   },
   {
-   "t": 8323,
+   "t": 8437,
    "type": "iou_ok",
    "amount": "25600"
   },
   {
-   "t": 8323,
+   "t": 8437,
    "type": "token",
    "index": 129,
    "text": "no "
   },
   {
-   "t": 8345,
+   "t": 8470,
    "type": "token",
    "index": 130,
    "text": "API "
   },
   {
-   "t": 8377,
+   "t": 8501,
    "type": "token",
    "index": 131,
    "text": "key. "
   },
   {
-   "t": 8409,
+   "t": 8533,
    "type": "token",
    "index": 132,
    "text": "Streaming "
   },
   {
-   "t": 8440,
+   "t": 8565,
    "type": "token",
    "index": 133,
    "text": "payments "
   },
   {
-   "t": 8471,
+   "t": 8597,
    "type": "token",
    "index": 134,
    "text": "let "
   },
   {
-   "t": 8502,
+   "t": 8627,
    "type": "token",
    "index": 135,
    "text": "an "
   },
   {
-   "t": 8534,
+   "t": 8659,
    "type": "token",
    "index": 136,
    "text": "agent "
   },
   {
-   "t": 8566,
+   "t": 8690,
    "type": "token",
    "index": 137,
    "text": "pay "
   },
   {
-   "t": 8598,
+   "t": 8722,
    "type": "token",
    "index": 138,
    "text": "for "
   },
   {
-   "t": 8629,
+   "t": 8754,
    "type": "token",
    "index": 139,
    "text": "exactly "
   },
   {
-   "t": 8661,
+   "t": 8785,
    "type": "token",
    "index": 140,
    "text": "the "
   },
   {
-   "t": 8692,
+   "t": 8816,
    "type": "token",
    "index": 141,
    "text": "words "
   },
   {
-   "t": 8722,
+   "t": 8847,
    "type": "token",
    "index": 142,
    "text": "it "
   },
   {
-   "t": 8753,
+   "t": 8878,
    "type": "token",
    "index": 143,
    "text": "receives. "
   },
   {
-   "t": 8784,
+   "t": 8910,
    "type": "token",
    "index": 144,
    "text": "Each "
   },
   {
-   "t": 8784,
+   "t": 8910,
    "type": "iou_request",
    "amount": "28800",
    "served": 144
   },
   {
-   "t": 8881,
+   "t": 8987,
    "type": "iou_ok",
    "amount": "28800"
   },
   {
-   "t": 8881,
+   "t": 8987,
    "type": "token",
    "index": 145,
    "text": "token "
   },
   {
-   "t": 8908,
+   "t": 9022,
    "type": "token",
    "index": 146,
    "text": "is "
   },
   {
-   "t": 8940,
+   "t": 9053,
    "type": "token",
    "index": 147,
    "text": "metered "
   },
   {
-   "t": 8971,
+   "t": 9085,
    "type": "token",
    "index": 148,
    "text": "on "
   },
   {
-   "t": 9003,
+   "t": 9116,
    "type": "token",
    "index": 149,
    "text": "the "
   },
   {
-   "t": 9035,
+   "t": 9149,
    "type": "token",
    "index": 150,
    "text": "gateway, "
   },
   {
-   "t": 9068,
+   "t": 9179,
    "type": "token",
    "index": 151,
    "text": "every "
   },
   {
-   "t": 9099,
+   "t": 9211,
    "type": "token",
    "index": 152,
    "text": "few "
   },
   {
-   "t": 9130,
+   "t": 9242,
    "type": "token",
    "index": 153,
    "text": "tokens "
   },
   {
-   "t": 9161,
+   "t": 9273,
    "type": "token",
    "index": 154,
    "text": "the "
   },
   {
-   "t": 9192,
+   "t": 9305,
    "type": "token",
    "index": 155,
    "text": "agent "
   },
   {
-   "t": 9223,
+   "t": 9337,
    "type": "token",
    "index": 156,
    "text": "signs "
   },
   {
-   "t": 9255,
+   "t": 9367,
    "type": "token",
    "index": 157,
    "text": "a "
   },
   {
-   "t": 9287,
+   "t": 9398,
    "type": "token",
    "index": 158,
    "text": "new "
   },
   {
-   "t": 9319,
+   "t": 9429,
    "type": "token",
    "index": 159,
    "text": "cumulative "
   },
   {
-   "t": 9350,
+   "t": 9460,
    "type": "token",
    "index": 160,
    "text": "promise, "
   },
   {
-   "t": 9350,
+   "t": 9460,
    "type": "iou_request",
    "amount": "32000",
    "served": 160
   },
   {
-   "t": 9449,
+   "t": 9588,
    "type": "iou_ok",
    "amount": "32000"
   },
   {
-   "t": 9449,
+   "t": 9588,
    "type": "token",
    "index": 161,
    "text": "and "
   },
   {
-   "t": 9478,
+   "t": 9619,
    "type": "token",
    "index": 162,
    "text": "the "
   },
   {
-   "t": 9510,
+   "t": 9650,
    "type": "token",
    "index": 163,
    "text": "stream "
   },
   {
-   "t": 9542,
+   "t": 9682,
    "type": "token",
    "index": 164,
    "text": "pauses "
   },
   {
-   "t": 9574,
+   "t": 9713,
    "type": "token",
    "index": 165,
    "text": "the "
   },
   {
-   "t": 9606,
+   "t": 9745,
    "type": "token",
    "index": 166,
    "text": "moment "
   },
   {
-   "t": 9638,
+   "t": 9777,
    "type": "token",
    "index": 167,
    "text": "promises "
   },
   {
-   "t": 9670,
+   "t": 9807,
    "type": "token",
    "index": 168,
    "text": "stop. "
   },
   {
-   "t": 9701,
+   "t": 9838,
    "type": "token",
    "index": 169,
    "text": "Nothing "
   },
   {
-   "t": 9732,
+   "t": 9871,
    "type": "token",
    "index": 170,
    "text": "here "
   },
   {
-   "t": 9764,
+   "t": 9903,
    "type": "token",
    "index": 171,
    "text": "calls "
   },
   {
-   "t": 9796,
+   "t": 9934,
    "type": "token",
    "index": 172,
    "text": "a "
   },
   {
-   "t": 9828,
+   "t": 9965,
    "type": "token",
    "index": 173,
    "text": "real "
   },
   {
-   "t": 9860,
+   "t": 9996,
    "type": "token",
    "index": 174,
    "text": "model: "
   },
   {
-   "t": 9892,
+   "t": 10027,
    "type": "token",
    "index": 175,
    "text": "this "
   },
   {
-   "t": 9923,
+   "t": 10058,
    "type": "token",
    "index": 176,
    "text": "is "
   },
   {
-   "t": 9923,
+   "t": 10058,
    "type": "iou_request",
    "amount": "35200",
    "served": 176
   },
   {
-   "t": 10024,
+   "t": 10179,
    "type": "iou_ok",
    "amount": "35200"
   },
   {
-   "t": 10024,
+   "t": 10179,
    "type": "token",
    "index": 177,
    "text": "a "
   },
   {
-   "t": 10048,
+   "t": 10201,
    "type": "token",
    "index": 178,
    "text": "deterministic "
   },
   {
-   "t": 10079,
+   "t": 10232,
    "type": "token",
    "index": 179,
    "text": "mock "
   },
   {
-   "t": 10111,
+   "t": 10264,
    "type": "token",
    "index": 180,
    "text": "so "
   },
   {
-   "t": 10143,
+   "t": 10294,
    "type": "token",
    "index": 181,
    "text": "the "
   },
   {
-   "t": 10174,
+   "t": 10326,
    "type": "token",
    "index": 182,
    "text": "demo "
   },
   {
-   "t": 10205,
+   "t": 10358,
    "type": "token",
    "index": 183,
    "text": "needs "
   },
   {
-   "t": 10237,
+   "t": 10390,
    "type": "token",
    "index": 184,
    "text": "no "
   },
   {
-   "t": 10269,
+   "t": 10421,
    "type": "token",
    "index": 185,
    "text": "API "
   },
   {
-   "t": 10301,
+   "t": 10452,
    "type": "token",
    "index": 186,
    "text": "key. "
   },
   {
-   "t": 10334,
+   "t": 10484,
    "type": "token",
    "index": 187,
    "text": "Streaming "
   },
   {
-   "t": 10364,
+   "t": 10516,
    "type": "token",
    "index": 188,
    "text": "payments "
   },
   {
-   "t": 10395,
+   "t": 10548,
    "type": "token",
    "index": 189,
    "text": "let "
   },
   {
-   "t": 10426,
+   "t": 10579,
    "type": "token",
    "index": 190,
    "text": "an "
   },
   {
-   "t": 10458,
+   "t": 10611,
    "type": "token",
    "index": 191,
    "text": "agent "
   },
   {
-   "t": 10490,
+   "t": 10642,
    "type": "token",
    "index": 192,
    "text": "pay "
   },
   {
-   "t": 10490,
+   "t": 10642,
    "type": "iou_request",
    "amount": "38400",
    "served": 192
   },
   {
-   "t": 10607,
+   "t": 10755,
    "type": "iou_ok",
    "amount": "38400"
   },
   {
-   "t": 10607,
+   "t": 10755,
    "type": "token",
    "index": 193,
    "text": "for "
   },
   {
-   "t": 10632,
+   "t": 10784,
    "type": "token",
    "index": 194,
    "text": "exactly "
   },
   {
-   "t": 10664,
+   "t": 10816,
    "type": "token",
    "index": 195,
    "text": "the "
   },
   {
-   "t": 10695,
+   "t": 10847,
    "type": "token",
    "index": 196,
    "text": "words "
   },
   {
-   "t": 10726,
+   "t": 10878,
    "type": "token",
    "index": 197,
    "text": "it "
   },
   {
-   "t": 10758,
+   "t": 10909,
    "type": "token",
    "index": 198,
    "text": "receives. "
   },
   {
-   "t": 10791,
+   "t": 10941,
    "type": "token",
    "index": 199,
    "text": "Each "
   },
   {
-   "t": 10823,
+   "t": 10972,
    "type": "token",
    "index": 200,
    "text": "token "
   },
   {
-   "t": 10855,
+   "t": 11002,
    "type": "token",
    "index": 201,
    "text": "is "
   },
   {
-   "t": 10886,
+   "t": 11033,
    "type": "token",
    "index": 202,
    "text": "metered "
   },
   {
-   "t": 10919,
+   "t": 11064,
    "type": "token",
    "index": 203,
    "text": "on "
   },
   {
-   "t": 10950,
+   "t": 11096,
    "type": "token",
    "index": 204,
    "text": "the "
   },
   {
-   "t": 10982,
+   "t": 11128,
    "type": "token",
    "index": 205,
    "text": "gateway, "
   },
   {
-   "t": 11013,
+   "t": 11160,
    "type": "token",
    "index": 206,
    "text": "every "
   },
   {
-   "t": 11045,
+   "t": 11190,
    "type": "token",
    "index": 207,
    "text": "few "
   },
   {
-   "t": 11076,
+   "t": 11222,
    "type": "token",
    "index": 208,
    "text": "tokens "
   },
   {
-   "t": 11076,
+   "t": 11222,
    "type": "iou_request",
    "amount": "41600",
    "served": 208
   },
   {
-   "t": 11174,
+   "t": 11354,
    "type": "iou_ok",
    "amount": "41600"
   },
   {
-   "t": 11174,
+   "t": 11354,
    "type": "token",
    "index": 209,
    "text": "the "
   },
   {
-   "t": 11202,
+   "t": 11379,
    "type": "token",
    "index": 210,
    "text": "agent "
   },
   {
-   "t": 11234,
+   "t": 11410,
    "type": "token",
    "index": 211,
    "text": "signs "
   },
   {
-   "t": 11265,
+   "t": 11442,
    "type": "token",
    "index": 212,
    "text": "a "
   },
   {
-   "t": 11297,
+   "t": 11474,
    "type": "token",
    "index": 213,
    "text": "new "
   },
   {
-   "t": 11327,
+   "t": 11506,
    "type": "token",
    "index": 214,
    "text": "cumulative "
   },
   {
-   "t": 11359,
+   "t": 11537,
    "type": "token",
    "index": 215,
    "text": "promise, "
   },
   {
-   "t": 11391,
+   "t": 11569,
    "type": "token",
    "index": 216,
    "text": "and "
   },
   {
-   "t": 11422,
+   "t": 11600,
    "type": "token",
    "index": 217,
    "text": "the "
   },
   {
-   "t": 11453,
+   "t": 11631,
    "type": "token",
    "index": 218,
    "text": "stream "
   },
   {
-   "t": 11485,
+   "t": 11661,
    "type": "token",
    "index": 219,
    "text": "pauses "
   },
   {
-   "t": 11517,
+   "t": 11692,
    "type": "token",
    "index": 220,
    "text": "the "
   },
   {
-   "t": 11549,
+   "t": 11723,
    "type": "token",
    "index": 221,
    "text": "moment "
   },
   {
-   "t": 11580,
+   "t": 11754,
    "type": "token",
    "index": 222,
    "text": "promises "
   },
   {
-   "t": 11611,
+   "t": 11785,
    "type": "token",
    "index": 223,
    "text": "stop. "
   },
   {
-   "t": 11643,
+   "t": 11817,
    "type": "token",
    "index": 224,
    "text": "Nothing "
   },
   {
-   "t": 11643,
+   "t": 11817,
    "type": "iou_request",
    "amount": "44800",
    "served": 224
   },
   {
-   "t": 11733,
+   "t": 11955,
    "type": "iou_ok",
    "amount": "44800"
   },
   {
-   "t": 11733,
+   "t": 11955,
    "type": "token",
    "index": 225,
    "text": "here "
   },
   {
-   "t": 11753,
+   "t": 11988,
    "type": "token",
    "index": 226,
    "text": "calls "
   },
   {
-   "t": 11784,
+   "t": 12019,
    "type": "token",
    "index": 227,
    "text": "a "
   },
   {
-   "t": 11815,
+   "t": 12049,
    "type": "token",
    "index": 228,
    "text": "real "
   },
   {
-   "t": 11847,
+   "t": 12080,
    "type": "token",
    "index": 229,
    "text": "model: "
   },
   {
-   "t": 11879,
+   "t": 12111,
    "type": "token",
    "index": 230,
    "text": "this "
   },
   {
-   "t": 11911,
+   "t": 12142,
    "type": "token",
    "index": 231,
    "text": "is "
   },
   {
-   "t": 11943,
+   "t": 12174,
    "type": "token",
    "index": 232,
    "text": "a "
   },
   {
-   "t": 11975,
+   "t": 12205,
    "type": "token",
    "index": 233,
    "text": "deterministic "
   },
   {
-   "t": 12007,
+   "t": 12237,
    "type": "token",
    "index": 234,
    "text": "mock "
   },
   {
-   "t": 12039,
+   "t": 12268,
    "type": "token",
    "index": 235,
    "text": "so "
   },
   {
-   "t": 12071,
+   "t": 12300,
    "type": "token",
    "index": 236,
    "text": "the "
   },
   {
-   "t": 12101,
+   "t": 12331,
    "type": "token",
    "index": 237,
    "text": "demo "
   },
   {
-   "t": 12133,
+   "t": 12362,
    "type": "token",
    "index": 238,
    "text": "needs "
   },
   {
-   "t": 12165,
+   "t": 12394,
    "type": "token",
    "index": 239,
    "text": "no "
   },
   {
-   "t": 12197,
+   "t": 12426,
    "type": "token",
    "index": 240,
    "text": "API "
   },
   {
-   "t": 12197,
+   "t": 12426,
    "type": "iou_request",
    "amount": "48000",
    "served": 240
   },
   {
-   "t": 12285,
+   "t": 12557,
    "type": "iou_ok",
    "amount": "48000"
   },
   {
-   "t": 12285,
+   "t": 12557,
    "type": "token",
    "index": 241,
    "text": "key. "
   },
   {
-   "t": 12309,
+   "t": 12586,
    "type": "token",
    "index": 242,
    "text": "Streaming "
   },
   {
-   "t": 12341,
+   "t": 12616,
    "type": "token",
    "index": 243,
    "text": "payments "
   },
   {
-   "t": 12371,
+   "t": 12649,
    "type": "token",
    "index": 244,
    "text": "let "
   },
   {
-   "t": 12403,
+   "t": 12679,
    "type": "token",
    "index": 245,
    "text": "an "
   },
   {
-   "t": 12434,
+   "t": 12710,
    "type": "token",
    "index": 246,
    "text": "agent "
   },
   {
-   "t": 12466,
+   "t": 12741,
    "type": "token",
    "index": 247,
    "text": "pay "
   },
   {
-   "t": 12498,
+   "t": 12772,
    "type": "token",
    "index": 248,
    "text": "for "
   },
   {
-   "t": 12529,
+   "t": 12803,
    "type": "token",
    "index": 249,
    "text": "exactly "
   },
   {
-   "t": 12561,
+   "t": 12835,
    "type": "token",
    "index": 250,
    "text": "the "
   },
   {
-   "t": 12588,
+   "t": 12867,
    "type": "token",
    "index": 251,
    "text": "words "
   },
   {
-   "t": 12614,
+   "t": 12898,
    "type": "token",
    "index": 252,
    "text": "it "
   },
   {
-   "t": 12639,
+   "t": 12930,
    "type": "token",
    "index": 253,
    "text": "receives. "
   },
   {
-   "t": 12670,
+   "t": 12961,
    "type": "token",
    "index": 254,
    "text": "Each "
   },
   {
-   "t": 12702,
+   "t": 12992,
    "type": "token",
    "index": 255,
    "text": "token "
   },
   {
-   "t": 12733,
+   "t": 13024,
    "type": "token",
    "index": 256,
    "text": "is "
   },
   {
-   "t": 12733,
+   "t": 13024,
    "type": "iou_request",
    "amount": "51200",
    "served": 256
   },
   {
-   "t": 12847,
+   "t": 13130,
    "type": "iou_ok",
    "amount": "51200"
   },
   {
-   "t": 12847,
+   "t": 13130,
    "type": "token",
    "index": 257,
    "text": "metered "
   },
   {
-   "t": 12877,
+   "t": 13151,
    "type": "token",
    "index": 258,
    "text": "on "
   },
   {
-   "t": 12908,
+   "t": 13183,
    "type": "token",
    "index": 259,
    "text": "the "
   },
   {
-   "t": 12939,
+   "t": 13214,
    "type": "token",
    "index": 260,
    "text": "gateway, "
   },
   {
-   "t": 12970,
+   "t": 13245,
    "type": "token",
    "index": 261,
    "text": "every "
   },
   {
-   "t": 13002,
+   "t": 13277,
    "type": "token",
    "index": 262,
    "text": "few "
   },
   {
-   "t": 13034,
+   "t": 13308,
    "type": "token",
    "index": 263,
    "text": "tokens "
   },
   {
-   "t": 13065,
+   "t": 13340,
    "type": "token",
    "index": 264,
    "text": "the "
   },
   {
-   "t": 13098,
+   "t": 13372,
    "type": "token",
    "index": 265,
    "text": "agent "
   },
   {
-   "t": 13130,
+   "t": 13403,
    "type": "token",
    "index": 266,
    "text": "signs "
   },
   {
-   "t": 13160,
+   "t": 13435,
    "type": "token",
    "index": 267,
    "text": "a "
   },
   {
-   "t": 13191,
+   "t": 13467,
    "type": "token",
    "index": 268,
    "text": "new "
   },
   {
-   "t": 13223,
+   "t": 13499,
    "type": "token",
    "index": 269,
    "text": "cumulative "
   },
   {
-   "t": 13255,
+   "t": 13532,
    "type": "token",
    "index": 270,
    "text": "promise, "
   },
   {
-   "t": 13287,
+   "t": 13563,
    "type": "token",
    "index": 271,
    "text": "and "
   },
   {
-   "t": 13317,
+   "t": 13595,
    "type": "token",
    "index": 272,
    "text": "the "
   },
   {
-   "t": 13317,
+   "t": 13595,
    "type": "iou_request",
    "amount": "54400",
    "served": 272
   },
   {
-   "t": 13426,
+   "t": 13680,
    "type": "iou_ok",
    "amount": "54400"
   },
   {
-   "t": 13426,
+   "t": 13680,
    "type": "token",
    "index": 273,
    "text": "stream "
   },
   {
-   "t": 13459,
+   "t": 13706,
    "type": "token",
    "index": 274,
    "text": "pauses "
   },
   {
-   "t": 13491,
+   "t": 13737,
    "type": "token",
    "index": 275,
    "text": "the "
   },
   {
-   "t": 13522,
+   "t": 13769,
    "type": "token",
    "index": 276,
    "text": "moment "
   },
   {
-   "t": 13554,
+   "t": 13800,
    "type": "token",
    "index": 277,
    "text": "promises "
   },
   {
-   "t": 13586,
+   "t": 13831,
    "type": "token",
    "index": 278,
    "text": "stop. "
   },
   {
-   "t": 13618,
+   "t": 13863,
    "type": "token",
    "index": 279,
    "text": "Nothing "
   },
   {
-   "t": 13650,
+   "t": 13894,
    "type": "token",
    "index": 280,
    "text": "here "
   },
   {
-   "t": 13681,
+   "t": 13927,
    "type": "token",
    "index": 281,
    "text": "calls "
   },
   {
-   "t": 13712,
+   "t": 13958,
    "type": "token",
    "index": 282,
    "text": "a "
   },
   {
-   "t": 13743,
+   "t": 13988,
    "type": "token",
    "index": 283,
    "text": "real "
   },
   {
-   "t": 13775,
+   "t": 14019,
    "type": "token",
    "index": 284,
    "text": "model: "
   },
   {
-   "t": 13806,
+   "t": 14052,
    "type": "token",
    "index": 285,
    "text": "this "
   },
   {
-   "t": 13837,
+   "t": 14083,
    "type": "token",
    "index": 286,
    "text": "is "
   },
   {
-   "t": 13867,
+   "t": 14114,
    "type": "token",
    "index": 287,
    "text": "a "
   },
   {
-   "t": 13897,
+   "t": 14146,
    "type": "token",
    "index": 288,
    "text": "deterministic "
   },
   {
-   "t": 13897,
+   "t": 14146,
    "type": "iou_request",
    "amount": "57600",
    "served": 288
   },
   {
-   "t": 14008,
+   "t": 14256,
    "type": "iou_ok",
    "amount": "57600"
   },
   {
-   "t": 14008,
+   "t": 14256,
    "type": "token",
    "index": 289,
    "text": "mock "
   },
   {
-   "t": 14036,
+   "t": 14288,
    "type": "token",
    "index": 290,
    "text": "so "
   },
   {
-   "t": 14068,
+   "t": 14319,
    "type": "token",
    "index": 291,
    "text": "the "
   },
   {
-   "t": 14099,
+   "t": 14349,
    "type": "token",
    "index": 292,
    "text": "demo "
   },
   {
-   "t": 14129,
+   "t": 14381,
    "type": "token",
    "index": 293,
    "text": "needs "
   },
   {
-   "t": 14160,
+   "t": 14412,
    "type": "token",
    "index": 294,
    "text": "no "
   },
   {
-   "t": 14191,
+   "t": 14442,
    "type": "token",
    "index": 295,
    "text": "API "
   },
   {
-   "t": 14222,
+   "t": 14474,
    "type": "token",
    "index": 296,
    "text": "key. "
   },
   {
-   "t": 14254,
+   "t": 14505,
    "type": "token",
    "index": 297,
    "text": "Streaming "
   },
   {
-   "t": 14286,
+   "t": 14537,
    "type": "token",
    "index": 298,
    "text": "payments "
   },
   {
-   "t": 14319,
+   "t": 14569,
    "type": "token",
    "index": 299,
    "text": "let "
   },
   {
-   "t": 14350,
+   "t": 14601,
    "type": "token",
    "index": 300,
    "text": "an "
   },
   {
-   "t": 14382,
+   "t": 14633,
    "type": "iou_request",
    "amount": "60000",
    "served": 300
   },
   {
-   "t": 14382,
+   "t": 14633,
    "type": "done",
    "served": 300,
    "owed": "60000"
   },
   {
-   "t": 14476,
+   "t": 14782,
    "type": "iou_ok",
    "amount": "60000"
   },
   {
-   "t": 19652,
+   "t": 20024,
    "type": "closed",
    "amount": "60000",
-   "txHash": "ad2b9c033260528cad63911d8543339a80c77456358df68c95f7e0cd4875252e"
+   "txHash": "74bcb4cb296fd168294ead9aff97620903639e828983d178ca77f5de6947e4bc"
   }
  ],
- "openTxUrl": "https://stellar.expert/explorer/testnet/tx/b941277dcc4c88bc55c6520df7926309c6a296b097269ba5f199ec52db74139c",
- "closeTxUrl": "https://stellar.expert/explorer/testnet/tx/ad2b9c033260528cad63911d8543339a80c77456358df68c95f7e0cd4875252e",
- "channelUrl": "https://stellar.expert/explorer/testnet/contract/CB4P2CXVK4LCTBTWMM2DHUGIAYAEKGZOEYXIKVF7GRTI2LN324ZCKTQD"
+ "openTxUrl": "https://stellar.expert/explorer/testnet/tx/84f84a0b4406235e4305e109b91d2fe42425ac00acf2c2f702ec682bd1309c20",
+ "closeTxUrl": "https://stellar.expert/explorer/testnet/tx/74bcb4cb296fd168294ead9aff97620903639e828983d178ca77f5de6947e4bc",
+ "channelUrl": "https://stellar.expert/explorer/testnet/contract/CAONXZB6IKCUXKW47IPJG5IGAVEKCLZVSMICPHIROI7LXOIX3YGOOFFU"
 }
