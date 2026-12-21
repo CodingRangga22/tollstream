@@ -24,8 +24,19 @@ function saveDemo(section: string, data: unknown): void {
   writeFileSync(file, JSON.stringify(dep, null, 2) + "\n");
 }
 
+/** One recorded moment of a real session, replayed by the web app. `t` is ms since the stream started. */
+export type RecordedEvent =
+  | { t: number; type: "token"; index: number; text: string }
+  | { t: number; type: "iou_request"; amount: string; served: number }
+  | { t: number; type: "iou_ok"; amount: string }
+  | { t: number; type: "client_withhold"; served: number; forMs: number }
+  | { t: number; type: "paused"; served: number; owed: string }
+  | { t: number; type: "resumed" }
+  | { t: number; type: "done"; served: number; owed: string }
+  | { t: number; type: "closed"; amount: string; txHash: string };
+
 /** Streams ~300 tokens, withholding payment for 4 s after token 64 so the pause is visible. */
-async function stream(env: Env, channelId: string): Promise<{ result: StreamResult; ious: number }> {
+async function stream(env: Env, channelId: string, rec: RecordedEvent[] = []): Promise<{ result: StreamResult; ious: number }> {
   log("   The agent signs a cumulative IOU every 16 tokens; it stops signing for 4 s after token 64.");
   let ious = 0;
   let withheld = false;
@@ -41,12 +52,21 @@ async function stream(env: Env, channelId: string): Promise<{ result: StreamResu
       if (req.served >= 64 && !withheld) {
         withheld = true;
         log(`   [client] withholding payment from token ${req.served} for 4 s...`);
+        rec.push({ t: Date.now() - t0, type: "client_withhold", served: req.served, forMs: 4000 });
         await new Promise((r) => setTimeout(r, 4000));
       }
       ious += 1;
     },
     onMessage: (m) => {
-      const s = ((Date.now() - t0) / 1000).toFixed(1).padStart(5);
+      const now = Date.now() - t0;
+      if (m.type === "token") rec.push({ t: now, type: "token", index: m.index, text: m.text });
+      else if (m.type === "iou_request") rec.push({ t: now, type: "iou_request", amount: m.amount, served: m.served });
+      else if (m.type === "iou_ok") rec.push({ t: now, type: "iou_ok", amount: m.amount });
+      else if (m.type === "paused") rec.push({ t: now, type: "paused", served: m.served, owed: m.owed });
+      else if (m.type === "resumed") rec.push({ t: now, type: "resumed" });
+      else if (m.type === "done") rec.push({ t: now, type: "done", served: m.served, owed: m.owed });
+      else if (m.type === "closed") rec.push({ t: now, type: "closed", amount: m.amount, txHash: m.txHash });
+      const s = (now / 1000).toFixed(1).padStart(5);
       if (m.type === "paused") log(`   [${s}s] gateway PAUSED at token ${m.served}: credit window used up, owed ${m.owed}`);
       else if (m.type === "resumed") log(`   [${s}s] gateway RESUMED after a valid IOU`);
       else if (m.type === "error") log(`   [${s}s] gateway error ${m.code}: ${m.message}`);
@@ -79,7 +99,8 @@ async function demo(): Promise<void> {
   });
   log(`   channel ${opened.channelId}\n   open tx ${txLink(opened.txHash)}`);
   log("\n2) Streaming tokens.");
-  const { result, ious } = await stream(env, opened.channelId);
+  const rec: RecordedEvent[] = [];
+  const { result, ious } = await stream(env, opened.channelId, rec);
   log("\n3) Settlement.");
   await settled(env, env.agent.publicKey(), before, result, opened.channelId);
   saveDemo("coreLoop", {
@@ -88,6 +109,13 @@ async function demo(): Promise<void> {
     paidBaseUnits: result.closed?.amount.toString(), at: new Date().toISOString(),
   });
   log("\n   Saved tx hashes to deployments/testnet.json");
+  writeFileSync("deployments/session.json", JSON.stringify({
+    note: "Recording of a real testnet session (pnpm demo), replayed by the web app. Mock model text.",
+    network: "testnet", recordedAt: new Date().toISOString(), channelId: opened.channelId,
+    openTx: opened.txHash, closeTx: result.closed?.txHash, depositBaseUnits: DEPOSIT.toString(),
+    pricePerToken: PRICE_PER_TOKEN.toString(), creditWindow: 48, tokensPerIou: 16, events: rec,
+  }) + "\n");
+  log("   Saved the session recording to deployments/session.json");
   await gw.app.close();
 }
 
