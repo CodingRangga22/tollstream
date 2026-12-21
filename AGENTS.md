@@ -16,7 +16,7 @@ Step by step: `pnpm bootstrap`, `pnpm setup:account`, `pnpm demo`, `pnpm demo:gu
 ## Check it
 
 ```bash
-pnpm lint && pnpm test          # tsc, eslint, 70 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
+pnpm lint && pnpm test          # tsc, eslint, 75 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
 cargo test                      # channel and factory
 (cd contracts/provider-policy && cargo test)   # policy reject paths
 ```

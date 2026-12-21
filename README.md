@@ -256,7 +256,7 @@ What this does **not** prove: it does not test rule expiry, and it does not prov
 
 ```bash
 pnpm lint                      # tsc + eslint
-pnpm test                      # vitest, 70 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
+pnpm test                      # vitest, 75 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
 pnpm web:build                 # type-check the web app and assemble dist/ (landing + app)
 cargo test                     # channel (26) + factory (2)
 cd contracts/provider-policy && cargo test   # 22 tests, every reject path

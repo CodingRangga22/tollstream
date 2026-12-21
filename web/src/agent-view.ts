@@ -22,7 +22,8 @@ const TEMPLATE = `
   <div class="scrim" id="scrim" hidden></div>
   <aside class="sb" id="sb" aria-label="Chat history">
     <div class="sb-head">
-      <a class="brand" href="#/agent" aria-label="Tollstream, agent"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" fill="#0a0a0a"/><rect x="14" y="14" width="36" height="10" fill="#fff"/><rect x="27" y="29" width="10" height="10" fill="#fff"/><rect x="27" y="43" width="10" height="7" fill="#fff"/><rect x="27" y="54" width="10" height="4" fill="#fff"/></svg>Tollstream</a>
+      <a class="brand" href="../" aria-label="Tollstream, back to the site"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" fill="#0a0a0a"/><rect x="14" y="14" width="36" height="10" fill="#fff"/><rect x="27" y="29" width="10" height="10" fill="#fff"/><rect x="27" y="43" width="10" height="7" fill="#fff"/><rect x="27" y="54" width="10" height="4" fill="#fff"/></svg>Tollstream</a>
+      <a class="back" href="../">← Back to site</a>
       <nav class="sb-nav" aria-label="Views">
         <a href="#/agent" aria-current="page">Agent</a><a href="#/meter">Meter</a><a href="#/guardrails">Guardrails</a><a href="#/receipts">Receipts</a><a href="../">About</a>
         <a href="https://github.com/CodingRangga22/tollstream" target="_blank" rel="noopener noreferrer">Code</a>
