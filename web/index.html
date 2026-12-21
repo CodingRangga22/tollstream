@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tollstream: meter, guardrails and receipts (testnet)</title>
+<meta name="description" content="Pay-per-token AI inference over Stellar payment channels. Replay a real testnet session and check the on-chain evidence. Testnet only, unaudited.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Cpath d=%27M1 1l14 7-14 7z%27 fill=%27%23ffe600%27 stroke=%27%230a0a0a%27 stroke-width=%271.2%27/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap bar-top">
+    <a class="brand" href="#/meter"><i aria-hidden="true"></i>Tollstream</a>
+    <nav aria-label="Views">
+      <a href="#/meter" data-route="meter">Live meter</a>
+      <a href="#/guardrails" data-route="guardrails">Guardrails</a>
+      <a href="#/receipts" data-route="receipts">Receipts</a>
+    </nav>
+  </div>
+  <div class="notice" role="note"><div class="wrap">Testnet only, unaudited. Mock model, no real LLM. TUSD is a test dollar, not USDC. No real funds.</div></div>
+</header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<footer><div class="wrap">
+  <p>Tollstream is a hackathon prototype. Everything shown comes from real Stellar testnet transactions recorded by <code>pnpm demo</code> and <code>pnpm demo:guardrails</code>; nothing on this page moves money. Passkey wallet is not built. <a href="https://github.com/CodingRangga22/tollstream">Source and README</a>.</p>
+</div></footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

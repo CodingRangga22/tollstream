@@ -1,0 +1,96 @@
+{
+ "network": "testnet",
+ "smartAccount": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+ "providerPolicy": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+ "limits": [
+  {
+   "id": "allowlist",
+   "label": "Approved providers only",
+   "detail": "open() to any other provider is refused (error 4304).",
+   "proven": true
+  },
+  {
+   "id": "cap",
+   "label": "Per-channel deposit cap",
+   "detail": "Deposits above 1 TUSD are refused (error 4305).",
+   "proven": true
+  },
+  {
+   "id": "transfer",
+   "label": "No direct transfers",
+   "detail": "The agent key cannot move TUSD except as the deposit of an approved open (error 4308).",
+   "proven": true
+  },
+  {
+   "id": "daily",
+   "label": "Daily spending limit",
+   "detail": "3 TUSD per 17280 ledgers (about 24 h), OpenZeppelin spending-limit policy.",
+   "proven": false
+  },
+  {
+   "id": "expiry",
+   "label": "Rule expiry",
+   "detail": "Agent rule valid until ledger 6479421.",
+   "proven": false
+  }
+ ],
+ "rejections": [
+  {
+   "name": "provider outside the allowlist",
+   "attempt": "open(to=GDWT7O3DHTTSVJV454TCXP7IUG4TDB6QBDWFGQCVJEQ7BZRH5HEA3PYD, 5000000)",
+   "txHash": "dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6",
+   "ledger": 6358538,
+   "horizonUrl": "https://horizon-testnet.stellar.org/transactions/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6",
+   "expertUrl": "https://stellar.expert/explorer/testnet/tx/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6",
+   "errorCode": 4304,
+   "meaning": "provider is not on the approved list",
+   "thrownIn": "provider-policy",
+   "policyContract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+   "eventSummary": "first contract error 4304 in provider-policy; 6 error events; calls: fn_call open > fn_call __check_auth > fn_call verify > fn_return ...",
+   "simulation": "HostError: Error(Auth, InvalidAction)"
+  },
+  {
+   "name": "deposit above the per-channel cap",
+   "attempt": "open(to=provider, 20000000)",
+   "txHash": "8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c",
+   "ledger": 6358539,
+   "horizonUrl": "https://horizon-testnet.stellar.org/transactions/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c",
+   "expertUrl": "https://stellar.expert/explorer/testnet/tx/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c",
+   "errorCode": 4305,
+   "meaning": "deposit is above the per-channel cap",
+   "thrownIn": "provider-policy",
+   "policyContract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+   "eventSummary": "first contract error 4305 in provider-policy; 6 error events; calls: fn_call open > fn_call __check_auth > fn_call verify > fn_return ...",
+   "simulation": "HostError: Error(Auth, InvalidAction)"
+  },
+  {
+   "name": "arbitrary transfer by the agent key",
+   "attempt": "token.transfer(account -> provider, 1)",
+   "txHash": "1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950",
+   "ledger": 6358540,
+   "horizonUrl": "https://horizon-testnet.stellar.org/transactions/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950",
+   "expertUrl": "https://stellar.expert/explorer/testnet/tx/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950",
+   "errorCode": 4308,
+   "meaning": "transfer is not the deposit of an approved open",
+   "thrownIn": "provider-policy",
+   "policyContract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+   "eventSummary": "first contract error 4308 in provider-policy; 5 error events; calls: fn_call transfer > fn_call __check_auth > fn_call verify > fn_return ...",
+   "simulation": "HostError: Error(Auth, InvalidAction)"
+  },
+  {
+   "name": "arbitrary transfer by the agent key (to a random contract address)",
+   "attempt": "token.transfer(account -> CC524DEQSOLOU4QWR6BZ6X2PKSC6HUMU5K767PI5BWR4VIBVFQZQT3DI, 1)",
+   "txHash": "65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a",
+   "ledger": 6358756,
+   "horizonUrl": "https://horizon-testnet.stellar.org/transactions/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a",
+   "expertUrl": "https://stellar.expert/explorer/testnet/tx/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a",
+   "errorCode": 4308,
+   "meaning": "transfer is not the deposit of an approved open",
+   "thrownIn": "provider-policy",
+   "policyContract": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+   "eventSummary": "first contract error 4308 in provider-policy; 5 error events; calls: fn_call transfer > fn_call __check_auth > fn_call verify > fn_return ...",
+   "simulation": "HostError: Error(Auth, InvalidAction)"
+  }
+ ],
+ "capturedAt": "2026-12-21T01:45:55.225Z"
+}

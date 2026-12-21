@@ -37,3 +37,4 @@ jobs:
       - run: pnpm lint
       # Network parity tests read the public testnet RPC; unit tests need no secrets.
       - run: pnpm test
+      - run: pnpm web:build

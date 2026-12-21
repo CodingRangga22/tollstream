@@ -118,6 +118,26 @@ Or step by step:
 | `TOKEN_CONTRACT_ID`, `FACTORY_CONTRACT_ID`, `ACCOUNT_ID`, `PROVIDER_POLICY_ID`, `SPENDING_LIMIT_POLICY_ID`, `RULE_*` | Deployed contract IDs and rule ids. |
 | `GATEWAY_PORT`, `GATEWAY_DB`, `LLM_PROVIDER` | Gateway port, SQLite path, model backend (`mock` is the only one). |
 
+## Web app (replay and evidence viewer)
+
+`web/` is a small static app (Vite + TypeScript, no backend, no keys, no environment variables) with three views:
+
+- **Live meter.** Tokens flowing, an IOU signed every 16 tokens, the 48-token credit window, channel balance, signed total, the pause at token 96 and the settlement.
+- **Guardrails.** Each limit marked *proven on-chain* (allowlist, per-channel cap, no direct transfer, with the rejected transactions) or *installed, not yet proven* (daily limit, expiry).
+- **Receipts.** Sessions with stellar.expert links for the successful transactions, Horizon links for the failed ones, and the contract IDs.
+
+It repeats the same caveats everywhere: testnet only, unaudited, mock model, TUSD is a test dollar, no passkey wallet (not built).
+
+**Replay vs live.** *Replay* (default) plays `deployments/session.json`, a recording of a real `pnpm demo` run on testnet (timestamps, tokens, IOUs, pause, resume, close). It is labelled as a replay and is not live. *Live* is enabled only while the page can open a WebSocket to a gateway on your own machine (`ws://localhost:8787/observe`), and it is read-only: the page holds no keys and cannot sign or spend. To see it, run `pnpm web:dev` and, in another terminal, `pnpm demo` (its embedded gateway listens on 8787); the page detects it and Live becomes available.
+
+```bash
+pnpm web:data     # rebuild web/public/data/*.json from deployments/ (committed, so a deploy needs no Rust or Stellar CLI)
+pnpm web:dev      # local dev server
+pnpm web:build    # static build into web/dist
+```
+
+**Cloudflare Pages** (not deployed yet): build command `pnpm --filter web build`, output directory `web/dist`, root directory = repository root, build variables: none.
+
 ## Verified on a clean clone
 
 On 2026-12-21 the repository was cloned from GitHub into an empty folder (no `.env`, no `node_modules`) and `pnpm install && pnpm demo:all` was run exactly as above. It finished with exit code 0 on the first attempt: bootstrap, `setup:account` (including the admin-signed rules), the core demo and the guardrails demo (four failed transactions with codes 4304, 4305, 4308, 4308, then an approved open that streamed 300 tokens and settled 0.006 TUSD). `pnpm lint`, `pnpm test` (26), `cargo test` (26 + 2) and the policy's `cargo test` (22) also passed in that clone.
@@ -185,7 +205,8 @@ What this does **not** prove: it does not demonstrate the **daily spending limit
 
 ```bash
 pnpm lint                      # tsc + eslint
-pnpm test                      # vitest, 26 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
+pnpm test                      # vitest, 32 tests (needs network for the parity test; set SKIP_NETWORK_TESTS=1 to skip it)
+pnpm web:build                 # type-check and build the static web app
 cargo test                     # channel (26) + factory (2)
 cd contracts/provider-policy && cargo test   # 22 tests, every reject path
 ```

@@ -19,7 +19,10 @@
     "demo:rejected-open": "tsx cli/src/index.ts rejected-open",
     "lint": "tsc --noEmit -p tsconfig.json && eslint .",
     "test": "vitest run",
-    "test:contracts": "cargo test"
+    "test:contracts": "cargo test",
+    "web:data": "tsx scripts/build-web-data.ts",
+    "web:build": "pnpm --filter web build",
+    "web:dev": "pnpm --filter web dev"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

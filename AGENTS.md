@@ -16,7 +16,7 @@ Step by step: `pnpm bootstrap`, `pnpm setup:account`, `pnpm demo`, `pnpm demo:gu
 ## Check it
 
 ```bash
-pnpm lint && pnpm test          # tsc, eslint, 26 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
+pnpm lint && pnpm test          # tsc, eslint, 32 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
 cargo test                      # channel and factory
 (cd contracts/provider-policy && cargo test)   # policy reject paths
 ```
@@ -25,7 +25,7 @@ Evidence for the on-chain rejections: `deployments/rejections.json` (decoded dia
 
 ## Layout
 
-`contracts/` (channel, channel-factory vendored; provider-policy ours), `gateway/` (Fastify + ws + SQLite), `sdk/` (commitments, channel and smart-account calls), `cli/`, `scripts/`, `site/` (landing page), `deployments/`.
+`contracts/` (channel, channel-factory vendored; provider-policy ours), `gateway/` (Fastify + ws + SQLite), `sdk/` (commitments, channel and smart-account calls), `cli/`, `scripts/`, `site/` (landing page), `web/` (static replay and evidence viewer; `pnpm web:data`, `pnpm web:build`), `deployments/`.
 
 ## Rules for changes
 

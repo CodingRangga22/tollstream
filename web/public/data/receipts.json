@@ -1,0 +1,33 @@
+{
+ "network": "testnet",
+ "sessions": [
+  {
+   "label": "Recorded session (plain funded account, replayed in the meter)",
+   "spender": "account",
+   "at": "2026-12-21T02:18:48.815Z",
+   "channelId": "CB4P2CXVK4LCTBTWMM2DHUGIAYAEKGZOEYXIKVF7GRTI2LN324ZCKTQD",
+   "tokens": 300,
+   "ious": 19,
+   "paidBaseUnits": "60000",
+   "paidTusd": "0.0060000",
+   "openTx": "b941277dcc4c88bc55c6520df7926309c6a296b097269ba5f199ec52db74139c",
+   "closeTx": "ad2b9c033260528cad63911d8543339a80c77456358df68c95f7e0cd4875252e",
+   "openUrl": "https://stellar.expert/explorer/testnet/tx/b941277dcc4c88bc55c6520df7926309c6a296b097269ba5f199ec52db74139c",
+   "closeUrl": "https://stellar.expert/explorer/testnet/tx/ad2b9c033260528cad63911d8543339a80c77456358df68c95f7e0cd4875252e"
+  },
+  {
+   "label": "Session spent from the policy-limited smart account",
+   "spender": "smart account",
+   "at": "2026-12-21T01:26:29.050Z",
+   "channelId": "CACTVXJUIKXGIZXHPCPTLX7NHVXSESBZJQ6GLQSHIHOMG2747LLSXUAL",
+   "tokens": 300,
+   "ious": 19,
+   "paidBaseUnits": "60000",
+   "paidTusd": "0.0060000",
+   "openTx": "6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586",
+   "closeTx": "02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa",
+   "openUrl": "https://stellar.expert/explorer/testnet/tx/6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586",
+   "closeUrl": "https://stellar.expert/explorer/testnet/tx/02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa"
+  }
+ ]
+}
