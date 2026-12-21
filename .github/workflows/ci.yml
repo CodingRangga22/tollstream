@@ -11,8 +11,13 @@ jobs:
         with:
           targets: wasm32v1-none
       - uses: Swatinem/rust-cache@v2
-      # The factory tests import the channel wasm, so build it first (no stellar-cli needed).
-      - run: cargo build --release --target wasm32v1-none -p channel -p channel-factory
+      # soroban-sdk 30 must be built with stellar-cli 30+; use the prebuilt release binary.
+      - name: Install stellar-cli
+        run: |
+          curl -sSL https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /usr/local/bin stellar
+          stellar --version
+      # The factory tests import the channel wasm, so build it first.
+      - run: stellar contract build
       - run: cargo test
   node:
     runs-on: ubuntu-latest
