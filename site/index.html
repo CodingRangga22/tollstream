@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tollstream</title>
+<meta name="claude:search" content="Product website for Tollstream, a pay-per-token AI inference gateway on Stellar that streams model output over one-way payment channels and lets agents spend only inside limits a human sets on a passkey smart account. Visitors run a live meter demo, read how channels, commitments and guardrails work, and see the architecture and build status. Clean white and concrete grey layout with one safety-yellow meter, like an architecture monograph or a utility meter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#0a0a0a,#ecebe6);--soft:light-dark(#55554f,#a8a7a0);--plane:light-dark(#d8d8d4,#2b2b29);--line:light-dark(#0a0a0a,#ecebe6);--hair:light-dark(#c4c4bf,#3a3a37);--y:#ffe600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:500;line-height:1.05;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4.4vw,46px);max-width:18ch}
+h3{font-size:20px;line-height:1.2}
+p{margin:0 0 1em;max-width:66ch}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:clamp(56px,9vw,110px) 0;border-top:1px solid var(--hair)}
+.lede{font-size:19px;color:var(--soft);max-width:58ch;margin-top:18px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+button{font:inherit;cursor:pointer;min-height:44px;padding:0 18px;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:2px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--hair)}
+nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
+.brand{font-weight:700;text-decoration:none;font-size:18px;display:flex;gap:10px;align-items:center}
+.brand i{width:14px;height:14px;background:var(--ink);display:inline-block;clip-path:polygon(0 0,100% 50%,0 100%)}
+.links{display:flex;gap:20px;margin-left:auto;overflow-x:auto;white-space:nowrap;font-size:15px}
+.links a{text-decoration:none;color:var(--soft);padding:10px 0;flex:none}
+.links a:hover{color:var(--ink)}
+@media(max-width:700px){.links{display:none}}
+</style>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><i></i>Tollstream</a>
+  <div class="links scroll">
+    <a href="#how">How it works</a><a href="#guardrails">Guardrails</a><a href="#architecture">Architecture</a><a href="#who">Who it's for</a><a href="#build">Build</a><a href="#status">Status</a>
+  </div>
+</div></nav>
+
+<style>
+.hero{border:0;padding-top:clamp(36px,6vw,72px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.hero h1{font-size:clamp(36px,5.2vw,58px);max-width:13ch}
+.hero .tag{font-size:15px;color:var(--soft);margin-top:28px;border-left:2px solid var(--line);padding-left:12px}
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.meter{background:var(--plane);padding:clamp(16px,2.4vw,26px);border-radius:3px}
+.mhead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-bottom:12px}
+.chat{background:var(--bg);padding:18px;min-height:208px;font-size:16px;line-height:1.6;border-radius:2px}
+.chat .q{color:var(--soft);margin-bottom:10px;font-size:15px}
+.chat .gate{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;padding:2px 8px;margin-left:4px;border-radius:2px}
+.readout{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ink);margin-top:14px;border:1px solid var(--ink)}
+.readout div{background:var(--y);color:#0a0a0a;padding:10px 12px}
+.readout b{display:block;font-size:clamp(18px,2vw,25px);overflow-wrap:anywhere;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.readout span{font-size:13px}
+@media(max-width:560px){.readout{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.budget{margin-top:14px;font-size:14px}
+.bar{height:10px;background:var(--bg);margin-top:6px;position:relative;border-radius:1px}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+.bar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--soft)}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ctrls .go{background:var(--ink);color:var(--bg)}
+.ctrls button:disabled{opacity:.4;cursor:default}
+.log{margin-top:14px;font-size:14px;max-height:132px;overflow:auto;border-top:1px solid var(--hair);padding-top:8px}
+.log div{padding:3px 0;display:flex;gap:10px}
+.log s{text-decoration:none;color:var(--soft);flex:none;width:54px;font-variant-numeric:tabular-nums}
+.sim{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<section class="hero" id="top"><div class="wrap hero-grid">
+  <div>
+    <h1>Pay for AI by the token, not by the month.</h1>
+    <p class="lede">Tollstream is an inference gateway on Stellar. Your agent opens one payment channel, the model streams its answer, and every few tokens the agent signs an off-chain IOU. Stop paying and the stream stops. Close the channel and the provider is paid exactly what was served.</p>
+    <p class="lede">The agent spends from a passkey smart account with a daily budget and an allowlist of providers that you set. It cannot go past either, even if its key leaks.</p>
+    <p class="tag">An entry for Stellar Hacks: Full Orbit, combining two ideas from the brief: pay per token over MPP payment channels, and an agent wallet with real limits.</p>
+  </div>
+
+  <div class="meter" aria-label="Live metering demo">
+    <div class="mhead"><span>Channel CDTOLL…7QX2 on testnet</span><span id="state">Idle</span></div>
+    <div class="chat" aria-live="polite">
+      <div class="q">Agent asks: Why do payment channels make micropayments cheap?</div>
+      <span id="out"></span><span id="gate"></span>
+    </div>
+    <div class="readout">
+      <div><b id="rTok">0</b><span>tokens served</span></div>
+      <div><b id="rPaid">0</b><span>tokens paid for</span></div>
+      <div><b id="rAmt">0.00000</b><span>USDC committed</span></div>
+      <div><b id="rSig">0</b><span>signed IOUs</span></div>
+    </div>
+    <div class="budget">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Today's budget, set by you: <b id="bUsed">0.0000</b> of 5.00 USDC</span><span>Channel deposit 0.50 USDC</span></div>
+      <div class="bar"><i id="bFill"></i><em style="left:10%" title="Channel deposit"></em></div>
+    </div>
+    <div class="ctrls">
+      <button class="go" id="bRun">Run the stream</button>
+      <button id="bPay" disabled>Stop paying</button>
+      <button id="bClose" disabled>Close and settle</button>
+    </div>
+    <div class="log" id="log"></div>
+    <p class="sim">Simulated in your browser at 0.00002 USDC per token ($20 per million). The real gateway signs and verifies the same commitments on Stellar testnet.</p>
+  </div>
+</div></section>
+
+<style>
+.cmp{width:100%;border-collapse:collapse;margin-top:36px;font-size:15.5px}
+.cmp th,.cmp td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--hair);vertical-align:top}
+.cmp th{font-weight:600;font-size:14px;color:var(--soft)}
+.cmp tr.us td{background:var(--plane);font-weight:600}
+.cmp td:first-child{font-weight:600}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:44px}
+.three p{color:var(--soft);font-size:16px}
+.three h3{margin-bottom:10px}
+@media(max-width:800px){.three{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:400;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section id="problem"><div class="wrap">
+  <h2>Agents can't pay for AI the way people do.</h2>
+  <p class="lede">An agent has no credit card, can't pass a sign-up form, and shouldn't hold a provider key with an unlimited bill behind it. Per-request payments like x402 fix the sign-up, but an LLM reply isn't one request. It's a stream of tokens whose length nobody knows in advance.</p>
+  <table class="cmp stack">
+    <thead><tr><th>How you pay</th><th>Unit of payment</th><th>Money locked up front</th><th>On-chain transactions for 1,000 replies</th><th>If the agent goes rogue</th></tr></thead>
+    <tbody>
+      <tr><td>Subscription or API key</td><td>Month</td><td>Card on file, no ceiling</td><td>None, but needs a human account</td><td>Bill grows until someone notices</td></tr>
+      <tr><td>Prepaid credits</td><td>Credit pack</td><td>Whole pack, held by provider</td><td>None, but needs a human account</td><td>Pack drains</td></tr>
+      <tr><td>x402 or MPP charge</td><td>Request, priced before the answer exists</td><td>Nothing</td><td>1,000</td><td>Each request is a fresh payment</td></tr>
+      <tr class="us"><td>Tollstream</td><td>Token, paid while it streams</td><td>One small channel deposit, refundable</td><td>2 (open and close)</td><td>Stopped by the smart-account budget on-chain</td></tr>
+    </tbody>
+  </table>
+  <div class="three">
+    <div><h3>Exact, not estimated</h3><p>A 40-token answer costs 40 tokens. A 4,000-token answer costs 4,000. No max-token guessing, no overcharge, no refund requests.</p></div>
+    <div><h3>No credit risk for providers</h3><p>The gateway never serves more than a small credit window ahead of the last signed IOU. A client that stops paying loses the stream within a few tokens.</p></div>
+    <div><h3>No blank cheque for agents</h3><p>Spending rules live in the wallet contract, not in the agent's prompt. A leaked session key can only spend what the policy allows.</p></div>
+  </div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--hair);margin-top:44px;border:1px solid var(--hair)}
+.steps li{list-style:none;background:var(--bg);padding:24px 20px}
+.steps b{display:block;font-size:40px;font-weight:500;line-height:1;margin-bottom:18px}
+.steps h3{margin-bottom:10px}
+.steps p{font-size:15.5px;color:var(--soft);margin:0}
+.steps .chain{display:inline-block;margin-top:14px;font-size:13px;background:var(--plane);padding:3px 8px;border-radius:2px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+.wire{margin-top:48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.wire pre{background:var(--plane);padding:18px;font-size:13.5px;line-height:1.55;margin:0;border-radius:2px}
+@media(max-width:800px){.wire{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how"><div class="wrap">
+  <h2>Four steps, two of them on-chain.</h2>
+  <p class="lede">Tollstream is built on the session intent of MPP on Stellar and the one-way-channel contract. Everything between open and close happens off-chain, signed with ed25519 and checked by the gateway.</p>
+  <ol class="steps" style="padding:0">
+    <li><b>1</b><h3>You set the rules</h3><p>Create a smart account with a passkey. Add the agent as a signer, limited by a daily spending policy and a list of approved providers.</p><span class="chain">One-time setup</span></li>
+    <li><b>2</b><h3>The agent opens a channel</h3><p>It deposits a small amount, say 0.50 USDC, into a channel with the provider. The wallet policy checks the deposit against today's budget.</p><span class="chain">On-chain: open</span></li>
+    <li><b>3</b><h3>Tokens stream, IOUs follow</h3><p>Every 16 tokens the agent signs a cumulative commitment for the new total. The gateway verifies it and keeps streaming, never more than 48 tokens ahead.</p><span class="chain">Off-chain, unlimited</span></li>
+    <li><b>4</b><h3>Settle</h3><p>The gateway closes the channel with the highest commitment. The provider gets exactly what was served; the rest goes back to your wallet.</p><span class="chain">On-chain: close</span></li>
+  </ol>
+  <div class="wire">
+    <div>
+      <h3 style="margin-bottom:12px">What a commitment is</h3>
+      <p style="color:var(--soft)">An XDR map of four keys, signed with the channel's commitment key: the running total in base units, the channel contract address, the domain tag <code>chancmmt</code> and the network ID. Each new one replaces the last, so the gateway only has to store the highest.</p>
+      <p style="color:var(--soft)">Because the amount is cumulative, a lost or replayed message can't make the agent pay twice, and the gateway can settle at any moment with one signature.</p>
+    </div>
+<pre><code>// stream frame sent by the gateway
+{ "type": "token", "i": 129, "text": " channel" }
+
+// payment frame sent back by the agent
+{ "type": "commitment",
+  "channel": "CDTOLL…7QX2",
+  "amount": "2600",        // 0.0026 USDC, 7 decimals
+  "tokens": 130,
+  "sig": "9f3c…e21a" }
+
+// gateway rule
+if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
+  </div>
+</div></section>
+
+<style>
+.guard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:40px}
+.rules{border-top:2px solid var(--line)}
+.rules div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid var(--hair)}
+.rules dt{font-weight:600}
+.rules dd{margin:0;color:var(--soft);font-size:15.5px}
+.whatif h3{margin-bottom:14px}
+.whatif div{padding:14px 0;border-bottom:1px solid var(--hair)}
+.whatif strong{display:block;font-weight:600}
+.whatif span{color:var(--soft);font-size:15.5px}
+@media(max-width:800px){.guard{grid-template-columns:minmax(0,1fr)}.rules div{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section id="guardrails"><div class="wrap">
+  <h2>The agent holds a key. You hold the limits.</h2>
+  <p class="lede">The wallet is an OpenZeppelin smart account managed with Smart Account Kit. Your passkey is the admin. The agent's key is a second signer whose context rule carries these policies, checked by the contract on every authorization.</p>
+  <div class="guard">
+    <dl class="rules" style="margin:0">
+      <div><dt>Daily budget</dt><dd>Spending-limit policy on the USDC contract. Channel deposits count against it; anything over the day's limit fails on-chain.</dd></div>
+      <div><dt>Approved providers</dt><dd>The agent's rule only covers the channel factory, and the gateway only accepts channels whose recipient is on your list.</dd></div>
+      <div><dt>Deposit cap</dt><dd>One channel can hold at most a set amount, so a single bad session can't use a whole day's budget.</dd></div>
+      <div><dt>Session expiry</dt><dd>The agent's rule has an expiry ledger. After it, the key does nothing until you renew it.</dd></div>
+      <div><dt>Kill switch</dt><dd>One passkey tap removes the agent signer. Open channels can still be closed and refunded.</dd></div>
+    </dl>
+    <div class="whatif">
+      <h3>What happens if…</h3>
+      <div><strong>the agent loops and keeps asking?</strong><span>It hits the daily budget. The next channel open is rejected by the wallet contract, not by a server you have to trust.</span></div>
+      <div><strong>the agent's key is stolen?</strong><span>The thief inherits the same budget, the same provider list and the same expiry. You revoke the signer with your passkey.</span></div>
+      <div><strong>the gateway disappears mid-stream?</strong><span>Your wallet calls close_start and, after the waiting period, refund. Unspent deposit comes back.</span></div>
+      <div><strong>the agent stops paying?</strong><span>The gateway pauses within 48 tokens and settles what was signed. The provider's worst case is a few tenths of a cent.</span></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#architecture .fig{margin-top:40px;background:var(--plane);padding:clamp(12px,2vw,24px);border-radius:3px}
+#architecture svg{width:100%;height:auto;display:block}
+#architecture svg text{font-family:"Hanken Grotesk",sans-serif;fill:var(--ink)}
+#architecture .box{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+#architecture .ar{stroke:var(--ink);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+#architecture .off{stroke-dasharray:5 5}
+#architecture .lab{font-size:13px;fill:var(--soft)}
+.legend2{display:flex;flex-wrap:wrap;gap:20px;margin-top:14px;font-size:14px;color:var(--soft)}
+</style>
+<section id="architecture"><div class="wrap">
+  <h2>Three contracts, one gateway, one SDK.</h2>
+  <p class="lede">Solid lines are Stellar transactions. Dashed lines are off-chain messages over a WebSocket. The dashboard reads contract events with RPC getEvents, so every receipt links to a transaction a judge can open.</p>
+  <div class="fig">
+  <svg viewBox="0 0 1000 440" role="img" aria-label="Architecture: human passkey controls the smart account; agent SDK signs through it to open a channel via the factory; gateway streams tokens from the model and receives commitments; gateway closes the channel; dashboard indexes events">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="fill:var(--ink)"/></marker></defs>
+    <rect class="box" x="20" y="30" width="190" height="70"/><text x="38" y="60" font-size="17" font-weight="600">You (passkey)</text><text x="38" y="84" class="lab">sets budget, list, expiry</text>
+    <rect class="box" x="20" y="180" width="190" height="90"/><text x="38" y="210" font-size="17" font-weight="600">Agent + SDK</text><text x="38" y="234" class="lab">signs IOUs with the</text><text x="38" y="252" class="lab">commitment key</text>
+    <rect class="box" x="300" y="30" width="230" height="110" style="stroke-width:2.5"/><text x="318" y="60" font-size="17" font-weight="600">Smart account</text><text x="318" y="84" class="lab">OpenZeppelin contract</text><text x="318" y="104" class="lab">spending-limit policy</text><text x="318" y="124" class="lab">agent rule with expiry</text>
+    <rect class="box" x="300" y="300" width="230" height="110"/><text x="318" y="330" font-size="17" font-weight="600">Channel factory</text><text x="318" y="354" class="lab">deploys one-way channels</text><text x="318" y="374" class="lab">USDC deposit, refund timer</text>
+    <rect class="box" x="620" y="180" width="170" height="90"/><text x="638" y="210" font-size="17" font-weight="600">Gateway</text><text x="638" y="234" class="lab">verifies IOUs,</text><text x="638" y="252" class="lab">meters the stream</text>
+    <rect class="box" x="840" y="30" width="140" height="70"/><text x="858" y="60" font-size="17" font-weight="600">Model</text><text x="858" y="84" class="lab">any LLM, streamed</text>
+    <rect class="box" x="840" y="320" width="140" height="70"/><text x="858" y="350" font-size="17" font-weight="600">Dashboard</text><text x="858" y="374" class="lab">receipts, spend</text>
+    <path class="ar" d="M210 65 H296"/><text x="222" y="56" class="lab">admin</text>
+    <path class="ar" d="M150 180 L330 142"/><text x="196" y="150" class="lab">auth</text>
+    <path class="ar" d="M415 140 V296"/><text x="424" y="222" class="lab">open + deposit</text>
+    <path class="ar off" d="M210 210 H616"/><text x="300" y="200" class="lab">IOU every 16 tokens</text>
+    <path class="ar off" d="M620 246 H214"/><text x="300" y="266" class="lab">token stream</text>
+    <path class="ar" d="M700 270 L534 340"/><text x="610" y="320" class="lab">close</text>
+    <path class="ar off" d="M790 200 L860 104"/><path class="ar off" d="M876 100 L782 196"/>
+    <path class="ar" d="M534 380 H836"/><text x="640" y="400" class="lab">events</text>
+  </svg>
+  </div>
+  <div class="legend2"><span>Solid: on-chain</span><span>Dashed: off-chain</span><span>Heavy outline: where the limits live</span></div>
+</div></section>
+
+<style>
+.stack2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--hair);border:1px solid var(--hair);margin-top:40px}
+.stack2 div{background:var(--bg);padding:20px}
+.stack2 h3{font-size:17px;margin-bottom:6px}
+.stack2 p{font-size:15px;color:var(--soft);margin:0}
+.stack2 small{display:block;margin-top:10px;font-size:13px;color:var(--soft)}
+@media(max-width:900px){.stack2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.stack2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="stack"><div class="wrap">
+  <h2>Made from what Stellar shipped in 2026.</h2>
+  <p class="lede">Full Orbit asks for projects that use the year's new tracks. Tollstream connects five of them into one product instead of demoing each on its own.</p>
+  <div class="stack2" id="stackList"></div>
+</div></section>
+
+<style>
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:40px}
+.who div{border-top:2px solid var(--line);padding-top:16px}
+.who h3{margin-bottom:10px}
+.who p{color:var(--soft);font-size:16px}
+.who em{font-style:normal;display:block;font-size:15px;border-left:2px solid var(--hair);padding-left:12px;margin-top:12px}
+@media(max-width:800px){.who{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="who"><div class="wrap">
+  <h2>Who would actually use it.</h2>
+  <div class="who">
+    <div><h3>Agent builders</h3><p>Teams running autonomous agents that call several models a day and need a hard ceiling that isn't a prompt.</p><em>A research agent gets 3 USDC a day across two approved model providers. Its owner never shares an API key with it.</em></div>
+    <div><h3>Inference providers</h3><p>GPU resellers and small model hosts who want to sell to agents without accounts, invoices or chargebacks.</p><em>A host running an open-weights model puts it behind the gateway and is paid per token in USDC, settled on close.</em></div>
+    <div><h3>Wallets and apps</h3><p>Products that want to offer pay-as-you-go AI to users with a passkey, no card and no subscription.</p><em>A writing app lets a user top up 1 USDC and pay only for the words the model actually writes.</em></div>
+  </div>
+</div></section>
+
+<style>
+.dev{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,48px);margin-top:36px;align-items:start}
+.codebox{position:relative}
+.codebox pre{background:#0d0d0c;color:#ecebe6;padding:20px;font-size:13.5px;line-height:1.6;margin:0;border-radius:3px}
+.codebox button{position:absolute;top:10px;right:10px;color:#ecebe6;border-color:#ecebe6;min-height:36px;font-size:14px;background:#0d0d0c}
+.dev ul{padding-left:18px;margin:0;color:var(--soft)}
+.dev li{margin-bottom:10px}
+@media(max-width:900px){.dev{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="build"><div class="wrap">
+  <h2>Ten lines for an agent to pay per token.</h2>
+  <div class="dev">
+    <div>
+      <p class="lede" style="margin-top:0">The SDK wraps channel open, commitment signing and close. The repo also ships a CLI so a judge can run the whole flow from a terminal.</p>
+      <ul>
+        <li><b>contracts/</b> Rust Soroban: channel factory and channel, built on the one-way-channel design, with tests.</li>
+        <li><b>gateway/</b> Node 22 server: WebSocket stream, commitment verification, credit window, settlement.</li>
+        <li><b>sdk/</b> TypeScript client used by the agent, the CLI and the web app.</li>
+        <li><b>web/</b> Passkey wallet setup, policy editor, live meter and receipts dashboard.</li>
+      </ul>
+    </div>
+    <div class="codebox">
+      <button id="copy">Copy</button>
+<pre id="code"><code>import { Tollstream } from "@tollstream/sdk";
+
+const ts = await Tollstream.connect({
+  wallet: process.env.SMART_ACCOUNT,   // C... address
+  agentKey: process.env.AGENT_SECRET,  // limited signer
+  gateway: "wss://gateway.example/v1",
+});
+
+const session = await ts.open({ deposit: "0.50" });   // on-chain
+for await (const t of session.stream("Summarise SEP-41")) {
+  process.stdout.write(t.text);         // IOUs signed for you
+}
+const receipt = await session.close();  // on-chain, exact amount
+console.log(receipt.paid, receipt.refunded, receipt.txHash);</code></pre>
+      <p class="sim" style="margin-top:8px">Planned SDK interface. Package name and gateway URL are placeholders until the repo is published.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.status{margin-top:36px;border-top:2px solid var(--line)}
+.status div{display:grid;grid-template-columns:minmax(0,14em) minmax(0,8em) minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--hair);font-size:15.5px}
+.status b{font-weight:600}
+.status span{color:var(--soft)}
+.pill{display:inline-block;padding:2px 10px;border:1.5px solid var(--line);font-size:13px;border-radius:2px;width:max-content}
+@media(max-width:640px){.status div{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section id="status"><div class="wrap">
+  <h2>What runs today, and what's still coming.</h2>
+  <p class="lede">The judges score what they can verify. This list is updated with contract IDs and transaction hashes as each part lands on testnet; anything not marked live is not done yet.</p>
+  <div class="status" id="statusList"></div>
+</div></section>
+
+<style>
+footer{background:var(--plane);padding:40px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between;font-size:15px}
+footer p{margin:0;color:var(--soft)}
+</style>
+<footer><div class="wrap">
+  <p><b style="color:var(--ink)">Tollstream</b>, an entry for Stellar Hacks: Full Orbit 2026. Open source under MIT.</p>
+  <p>Runs on Stellar testnet. Unaudited, do not use with real funds.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+const stack=[
+ ["MPP sessions","One-way payment channels with cumulative ed25519 commitments, via @stellar/mpp and the one-way-channel contract.","Agent payments"],
+ ["Smart Account Kit","Passkey smart account with a spending-limit policy and a context rule for the agent signer.","Smart accounts and passkeys"],
+ ["OpenZeppelin Relayer","Sponsored fees so the agent wallet needs no XLM to open or close a channel.","Smoother building"],
+ ["Millisecond timestamps","Protocol 30 timestamps let the gateway price by the second as well as by the token.","Protocol 30 Bell"],
+ ["RPC getEvents","Channel open and close events feed the receipts dashboard without a separate indexer.","Better data"],
+ ["USDC on testnet","Every price and deposit is in USDC through its Stellar Asset Contract.","New dollars"]
+];
+$('stackList').innerHTML=stack.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p><small>From the 2026 mixtape: ${s[2]}</small></div>`).join('');
+
+const status=[
+ ["Channel contracts","Planned","Factory and channel, unit tests, deployed to testnet. Contract IDs go here."],
+ ["Gateway","Planned","Streams tokens, verifies commitments, pauses at the credit window, settles on close."],
+ ["Agent SDK and CLI","Planned","open, stream, close, plus a one-command demo."],
+ ["Smart account guardrails","Planned","Passkey wallet, daily spending limit, agent rule with expiry, revoke."],
+ ["Receipts dashboard","Planned","Live meter and a list of channels with links to each transaction."],
+ ["Model backend","Planned","A built-in mock model for judges with no API key; an optional real LLM behind an environment variable."]
+];
+$('statusList').innerHTML=status.map(s=>`<div><b>${s[0]}</b><span class="pill">${s[1]}</span><span>${s[2]}</span></div>`).join('');
+
+$('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('code').innerText);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1600)});
+
+/* metering demo */
+const text="A payment channel locks a small deposit once, on-chain. After that, every payment is just a signed message that says how much is owed in total so far. Nobody has to wait for a block or pay a fee for each message, so paying a fraction of a cent every few words costs nothing extra. Only two transactions ever touch the ledger: the one that opens the channel and the one that closes it and pays out the final total. That is what makes metering by the token practical.";
+const toks=text.match(/\S+\s*/g);
+const PRICE=200, EVERY=16, WINDOW=48, DEP=5000000, BUDGET=50000000; // base units, 7 decimals
+let s={i:0,paid:0,sigs:0,paying:true,timer:null,done:false,closed:false};
+const fmt=u=>(u/1e7).toFixed(6);
+const log=(m)=>{const d=document.createElement('div');d.innerHTML=`<s>${(performance.now()/1000).toFixed(1)}s</s><span></span>`;d.lastChild.textContent=m;$('log').prepend(d)};
+const draw=()=>{
+  $('rTok').textContent=s.i;$('rPaid').textContent=s.paid;
+  $('rAmt').textContent=(s.paid*PRICE/1e7).toFixed(5);$('rSig').textContent=s.sigs;
+  const used=s.closed?s.paid*PRICE:DEP*(s.started?1:0);
+  $('bUsed').textContent=(used/1e7).toFixed(4);
+  $('bFill').style.width=Math.min(100,used/BUDGET*100)+'%';
+};
+const sign=()=>{const n=Math.min(toks.length,s.i);if(n>s.paid){s.paid=n;s.sigs++;log(`Agent signed IOU #${s.sigs}: ${fmt(n*PRICE)} USDC for ${n} tokens`)}};
+const tick=()=>{
+  if(s.i>=toks.length){if(s.paying)sign();finish();return}
+  if(s.i>=s.paid+WINDOW){$('state').textContent='Paused: waiting for payment';$('gate').innerHTML='<span class="gate">Stream paused until the next IOU</span>';return}
+  $('gate').textContent='';
+  $('out').textContent+=toks[s.i++];
+  if(s.paying&&s.i%EVERY===0)sign();
+  $('state').textContent=s.paying?'Streaming':'Streaming on credit';
+  draw();
+};
+const finish=()=>{clearInterval(s.timer);s.done=true;$('state').textContent='Answer complete';$('bPay').disabled=true;draw()};
+$('bRun').addEventListener('click',()=>{
+  clearInterval(s.timer);
+  s={i:0,paid:0,sigs:0,paying:true,timer:null,done:false,closed:false,started:true};
+  $('out').textContent='';$('gate').textContent='';$('log').innerHTML='';
+  log('Channel opened on-chain with a 0.50 USDC deposit. Wallet policy approved it.');
+  $('bRun').textContent='Restart';$('bPay').disabled=false;$('bPay').textContent='Stop paying';$('bClose').disabled=false;
+  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  s.timer=setInterval(tick,fast?10:70);draw();
+});
+$('bPay').addEventListener('click',()=>{
+  s.paying=!s.paying;
+  $('bPay').textContent=s.paying?'Stop paying':'Resume paying';
+  log(s.paying?'Agent resumed signing.':'Agent stopped signing IOUs.');
+  if(s.paying)sign();
+});
+$('bClose').addEventListener('click',()=>{
+  clearInterval(s.timer);if(s.paying)sign();s.closed=true;
+  const paid=s.paid*PRICE;
+  const unpaid=s.i-s.paid;
+  log(`Channel closed on-chain. Provider paid ${fmt(paid)} USDC, ${fmt(DEP-paid)} USDC refunded to your wallet.`+(unpaid>0?` ${unpaid} tokens were served on credit and never paid.`:''));
+  $('state').textContent=`Settled: 2 on-chain transactions, ${s.sigs} off-chain IOUs`;
+  $('bPay').disabled=true;$('bClose').disabled=true;draw();
+});
+draw();
+}
+</script>
+</body>
+</html>

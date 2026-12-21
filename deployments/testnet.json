@@ -1,0 +1,37 @@
+{
+  "network": "testnet",
+  "note": "Unaudited. Testnet only. Public data only; secrets live in the git-ignored .env.",
+  "token": {
+    "code": "TUSD",
+    "issuer": "GDFENFA4V7K5NSE4VWMPLM7WDCJBWPUNCCGLXMF3PTGRWKHVDGGYB5X7",
+    "contractId": "CBFMQEV265JKRNRVWAQUGTRQXIKRXKY5LATZ2HTYFAOIIEQ2WFHUTBLK"
+  },
+  "factory": {
+    "contractId": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+    "channelWasmHash": "ecd91c3e1eb5a8272502b2deab1f0d0b260a5fe6717314ee9891afe365798120"
+  },
+  "accounts": {
+    "provider": "GAL5PQKEARBWERK2NDVRYBZ3ZSDXGGXVRFTZZSD2MPR2UNTPC4TWNIJD",
+    "agent": "GB32AXK3S5YXAYJHBJH24W76UMTP27VGNVSAQF4F2TH73OMQZMN46OG2",
+    "commitmentKey": "GAS25KVQI6EYKNUTNUFC5TVEBXKH5526CNNWBRMBN6NYTB2WDHIPRM7J"
+  },
+  "bootstrapTxs": {
+    "trustlines": "6b74b3862a7c659db8edf3cdf6b3002fe4614e621bbbdf0d253248cec917982e",
+    "mintToAgent": "a8637863d3fd418bb5b3cc25c981e5c3473ba5d9ccb02f588f8b6323536f5362",
+    "deployToken": "d01b22d541dec91cfc405b8d3977fc6e4831c07b79b1ce242a10426dc95e249f",
+    "uploadChannelWasm": "0daaf117d404501b6acb4690be4e1453baa4b47f95e8d74f97e4d8c758c29e92",
+    "uploadFactoryWasm": "8eed6a356ddd036ed4fa026db7d5d495e26151dc59bcf75d3f2b568c2d37eb34",
+    "deployFactory": "a2c89d20408779cee96159a7ed88bbb470e46143bc25b113744621dfa571c830"
+  },
+  "demo": {
+    "coreLoop": {
+      "channelId": "CDY4JJBGDBO5LU4UEOLMJ7WUQVHSWHBDYM7IBIN2RAB537BKCEYBY3N2",
+      "openTx": "c9e0dc9f789b707bc50191d75d723cc2d747652f5fbdfd7d579d8e7b7d23ff64",
+      "closeTx": "278015777162e936a8ceabdce6cc1e90131f0afcb2e2a5a95299e1229e1a56d6",
+      "tokensServed": 300,
+      "ious": 19,
+      "paidBaseUnits": "30000",
+      "at": "2026-12-21T00:32:40.027Z"
+    }
+  }
+}
