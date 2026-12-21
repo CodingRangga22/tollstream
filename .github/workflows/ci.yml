@@ -11,8 +11,8 @@ jobs:
         with:
           targets: wasm32v1-none
       - uses: Swatinem/rust-cache@v2
-      - run: cargo install --locked stellar-cli
-      - run: stellar contract build
+      # The factory tests import the channel wasm, so build it first (no stellar-cli needed).
+      - run: cargo build --release --target wasm32v1-none -p channel -p channel-factory
       - run: cargo test
   node:
     runs-on: ubuntu-latest
