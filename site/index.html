@@ -96,7 +96,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
       <div><b id="rSig">0</b><span>signed IOUs</span></div>
     </div>
     <div class="budget">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Today's budget, set by you: <b id="bUsed">0.0000</b> of 5.00 TUSD (test dollar)</span><span>Channel deposit 0.50 TUSD</span></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Daily limit (the installed policy, 3.00 TUSD per about 24 h): <b id="bUsed">0.0000</b> used of 3.00 TUSD (test dollar)</span><span>Channel deposit 0.50 TUSD</span></div>
       <div class="bar"><i id="bFill"></i><em style="left:10%" title="Channel deposit"></em></div>
     </div>
     <div class="ctrls">
@@ -105,7 +105,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
       <button id="bClose" disabled>Close and settle</button>
     </div>
     <div class="log" id="log"></div>
-    <p class="sim">Simulated in your browser at 0.00002 TUSD (test dollar) per token ($20 per million). The real gateway uses the same price and signs and verifies the same commitments on Stellar testnet. TUSD is a test token issued by the bootstrap script, not TUSD and not real money.</p>
+    <p class="sim">Simulated in your browser at 0.00002 TUSD (test dollar) per token ($20 per million). The real gateway uses the same price and signs and verifies the same commitments on Stellar testnet. TUSD is a test token issued by the bootstrap script, not USDC and not real money.</p>
   </div>
 </div></section>
 
@@ -131,7 +131,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
       <tr><td>Subscription or API key</td><td>Month</td><td>Card on file, no ceiling</td><td>None, but needs a human account</td><td>Bill grows until someone notices</td></tr>
       <tr><td>Prepaid credits</td><td>Credit pack</td><td>Whole pack, held by provider</td><td>None, but needs a human account</td><td>Pack drains</td></tr>
       <tr><td>x402 or MPP charge</td><td>Request, priced before the answer exists</td><td>Nothing</td><td>1,000</td><td>Each request is a fresh payment</td></tr>
-      <tr class="us"><td>Tollstream</td><td>Token, paid while it streams</td><td>One small channel deposit, refundable</td><td>2 (open and close)</td><td>Stopped by the smart-account budget on-chain</td></tr>
+      <tr class="us"><td>Tollstream</td><td>Token, paid while it streams</td><td>One small channel deposit, refundable</td><td>2 (open and close)</td><td>Stopped by the on-chain allowlist and per-channel cap</td></tr>
     </tbody>
   </table>
   <div class="three">
@@ -159,7 +159,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
   <p class="lede">Tollstream is built on the session intent of MPP on Stellar and the one-way-channel contract. Everything between open and close happens off-chain, signed with ed25519 and checked by the gateway.</p>
   <ol class="steps" style="padding:0">
     <li><b>1</b><h3>You set the rules</h3><p>Create an OpenZeppelin smart account (the testnet demo uses Ed25519 keys; a passkey admin is planned, not built). Add the agent as a signer, limited by a provider allowlist, a per-channel deposit cap, a daily spending policy and an expiry.</p><span class="chain">One-time setup</span></li>
-    <li><b>2</b><h3>The agent opens a channel</h3><p>It deposits a small amount, say 0.50 TUSD, into a channel with the provider. The wallet policy checks the deposit against today's budget.</p><span class="chain">On-chain: open</span></li>
+    <li><b>2</b><h3>The agent opens a channel</h3><p>It deposits a small amount, say 0.50 TUSD, into a channel with the provider. The wallet policy checks the provider against the allowlist and the deposit against the per-channel cap.</p><span class="chain">On-chain: open</span></li>
     <li><b>3</b><h3>Tokens stream, IOUs follow</h3><p>Every 16 tokens the agent signs a cumulative commitment for the new total. The gateway verifies it and keeps streaming, never more than 48 tokens ahead.</p><span class="chain">Off-chain, unlimited</span></li>
     <li><b>4</b><h3>Settle</h3><p>The gateway closes the channel with the highest commitment. The provider gets exactly what was served; the rest goes back to your wallet.</p><span class="chain">On-chain: close</span></li>
   </ol>
@@ -229,7 +229,7 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
 </style>
 <section id="architecture"><div class="wrap">
   <h2>Three contracts, one gateway, one SDK.</h2>
-  <p class="lede">Solid lines are Stellar transactions. Dashed lines are off-chain messages over a WebSocket. The dashboard reads contract events with RPC getEvents, so every receipt links to a transaction a judge can open.</p>
+  <p class="lede">Solid lines are Stellar transactions. Dashed lines are off-chain messages over a WebSocket. Every receipt in the web app links to a transaction anyone can open on testnet.</p>
   <div class="fig">
   <svg viewBox="0 0 1000 440" role="img" aria-label="Architecture: human admin key controls the smart account; agent SDK signs through it to open a channel via the factory; gateway streams tokens from the model and receives commitments; gateway closes the channel; dashboard indexes events">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="fill:var(--ink)"/></marker></defs>
@@ -264,7 +264,7 @@ if (served &gt; paidTokens + CREDIT_WINDOW) pause()</code></pre>
 </style>
 <section id="stack"><div class="wrap">
   <h2>Made from what Stellar shipped in 2026.</h2>
-  <p class="lede">Full Orbit asks for projects that use the year's new tracks. Tollstream connects five of them into one product instead of demoing each on its own.</p>
+  <p class="lede">Full Orbit asks for projects that use the year's new tracks. Tollstream uses some of them and plans others; each card below says which.</p>
   <div class="stack2" id="stackList"></div>
 </div></section>
 
@@ -356,11 +356,11 @@ footer p{margin:0;color:var(--soft)}
 const $=id=>document.getElementById(id);
 
 const stack=[
- ["MPP sessions","One-way payment channels with cumulative ed25519 commitments, via @stellar/mpp and the one-way-channel contract.","Agent payments"],
+ ["MPP sessions (pattern, not the SDK)","The MPP session pattern on the one-way-channel contract (vendored from stellar-experimental/one-way-channel, in contracts/channel). Commitments are signed directly with stellar-sdk 17 (sdk/src/commitment.ts). The @stellar/mpp package is not used.","Agent payments"],
  ["Smart Account Kit","OpenZeppelin smart account with a spending-limit policy, our provider-policy and context rules for the agent signer. Passkeys are not built.","Smart accounts and passkeys"],
- ["OpenZeppelin Relayer","Sponsored fees so the agent wallet needs no XLM to open or close a channel.","Smoother building"],
- ["Millisecond timestamps","Protocol 30 timestamps let the gateway price by the second as well as by the token.","Protocol 30 Bell"],
- ["RPC getEvents","Channel open and close events feed the receipts dashboard without a separate indexer.","Better data"],
+ ["OpenZeppelin Relayer (planned, not built)","No relayer is integrated. In the smart-account demo the transaction source and fee payer is the demo issuer account (sdk/src/account-channel.ts), the smart account itself holds TUSD only. Relayer-sponsored fees are a plan.","Smoother building"],
+ ["Millisecond timestamps (planned, not built)","Pricing is per token only, 200 base units per token (gateway/src/index.ts). Per-second pricing with Protocol 30 timestamps is not implemented.","Protocol 30 Bell"],
+ ["RPC getEvents (watcher only)","The gateway's close watcher polls getEvents to settle channels the payer started closing (gateway/src/chain-port.ts; unit-tested with a fake chain, not run live). The web app does not call getEvents: it reads static JSON recorded from the demo.","Better data"],
  ["TUSD on testnet","Every price and deposit is in TUSD, a test dollar issued by the bootstrap script, through its Stellar Asset Contract.","New dollars"]
 ];
 $('stackList').innerHTML=stack.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p><small>From the 2026 mixtape: ${s[2]}</small></div>`).join('');
@@ -370,7 +370,7 @@ const status=[
  ["Gateway","Live","Streamed 300 tokens with a visible pause, settled on close: open <a href=\"https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589\">d095afde…f589</a>, close <a href=\"https://stellar.expert/explorer/testnet/tx/a53181aae221e64d2b0729d2b29c8f0fd76a39ef7719d77552510ec07ae67c76\">a53181aa…7c76</a>. Settle-on-close_start is unit-tested only, not yet run live."],
  ["Agent SDK and CLI","Live","pnpm bootstrap, pnpm setup:account, pnpm demo and pnpm demo:guardrails run the full flow. Not published to npm yet."],
  ["Smart account guardrails","Live (CLI)","OZ smart account <a href=\"https://stellar.expert/explorer/testnet/contract/CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C\">CA5E3OBA…QH5C</a> with provider-policy <a href=\"https://stellar.expert/explorer/testnet/contract/CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E\">CDJWSU5M…AK4E</a>. Rejected on-chain: <a href=\"https://stellar.expert/explorer/testnet/tx/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6\">provider not allowed</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c\">over the cap</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950\">arbitrary transfer</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a\">transfer to a random address</a>. Passkey wallet and policy editor are not built yet."],
- ["Web app","Live (replay)","Static app in web/ with a live meter, a guardrails view and a receipts list. The meter replays a real testnet session recorded from pnpm demo:guardrails (spent through the smart account); Live mode works only against a gateway on your own machine. Not deployed yet. No passkey wallet."],
+ ["Web app","Live (replay)","Static app in web/ with a live meter, a guardrails view and a receipts list. The meter replays a real testnet session recorded from pnpm demo:guardrails (spent through the smart account); Live mode works only against a gateway on your own machine. Open it at <a href=\"https://tollstream.ranswebthree.workers.dev/app/\">tollstream.ranswebthree.workers.dev/app/</a>. No passkey wallet."],
  ["Model backend","Live (mock only)","Deterministic mock model, no API key. A real LLM behind an environment variable is not built."]
 ];
 $('statusList').innerHTML=status.map(s=>`<div><b>${s[0]}</b><span class="pill">${s[1]}</span><span>${s[2]}</span></div>`).join('');
@@ -380,7 +380,7 @@ $('copy').addEventListener('click',async e=>{try{await navigator.clipboard.write
 /* metering demo */
 const text="A payment channel locks a small deposit once, on-chain. After that, every payment is just a signed message that says how much is owed in total so far. Nobody has to wait for a block or pay a fee for each message, so paying a fraction of a cent every few words costs nothing extra. Only two transactions ever touch the ledger: the one that opens the channel and the one that closes it and pays out the final total. That is what makes metering by the token practical.";
 const toks=text.match(/\S+\s*/g);
-const PRICE=200, EVERY=16, WINDOW=48, DEP=5000000, BUDGET=50000000; // base units, 7 decimals
+const PRICE=200, EVERY=16, WINDOW=48, DEP=5000000, BUDGET=30000000; // base units, 7 decimals
 let s={i:0,paid:0,sigs:0,paying:true,timer:null,done:false,closed:false};
 const fmt=u=>(u/1e7).toFixed(6);
 const log=(m)=>{const d=document.createElement('div');d.innerHTML=`<s>${(performance.now()/1000).toFixed(1)}s</s><span></span>`;d.lastChild.textContent=m;$('log').prepend(d)};

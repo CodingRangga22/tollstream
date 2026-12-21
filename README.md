@@ -1,5 +1,12 @@
 # Tollstream
 
+## Lihat tanpa memasang apa pun
+
+Buka **https://tollstream.ranswebthree.workers.dev** (landing) dan **https://tollstream.ranswebthree.workers.dev/app/** (aplikasi). Aplikasi itu memutar ulang (replay) sesi testnet yang direkam dari `pnpm demo:guardrails`; ini bukan sesi live. Anda juga bisa membuka tautan transaksi dan kontrak di stellar.expert dan Horizon. Testnet saja, belum diaudit, model hanya mock, TUSD adalah dolar uji.
+
+*In English: open the link above to see a replay of a recorded testnet session and check the evidence, with nothing to install. It is a recording, not live.*
+
+
 Pay-per-token AI inference over Stellar one-way payment channels, spent from an OpenZeppelin smart account whose agent key is limited by on-chain policies.
 
 > **Unaudited. Testnet only. Test tokens only.** Built for *Stellar Hacks: Full Orbit*. Nothing here touches mainnet.
@@ -128,9 +135,9 @@ Or step by step:
 
 It repeats the same caveats everywhere: testnet only, unaudited, mock model, TUSD is a test dollar, no passkey wallet (not built).
 
-**Replay vs live.** *Replay* (default, plays once on first open unless your system asks for reduced motion) plays `deployments/session-guardrails.json`, a recording of a real `pnpm demo:guardrails` run on testnet spent through the policy-limited smart account (timestamps, tokens, IOUs, pause, resume, close). It is labelled as a replay and is not live. The plain-account session recorded by `pnpm demo` (`deployments/session.json`) appears in Receipts. *Live* is enabled only while the page can open a WebSocket to a gateway on your own machine (`ws://localhost:8787/observe`), and it is read-only: the page holds no keys and cannot sign or spend. To see it, run `pnpm web:dev` (open the printed URL, which ends in `/app/`) and, in another terminal, `pnpm demo` or `pnpm demo:guardrails` (their embedded gateway listens on 8787); the page detects it and Live becomes available, and the replay controls are hidden while Live is shown.
+**Replay vs live.** *Replay* (default, plays once on first open unless your system asks for reduced motion) plays `deployments/session-guardrails.json`, a recording of a real `pnpm demo:guardrails` run on testnet spent through the policy-limited smart account (timestamps, tokens, IOUs, pause, resume, close). It is labelled as a replay and is not live. The plain-account session recorded by `pnpm demo` (`deployments/session.json`) appears in Receipts. *Live* is available only when the page can open a WebSocket to a gateway on your own machine (`ws://localhost:8787/observe`), and it is read-only: the page holds no keys and cannot sign or spend. To see it, run `pnpm web:dev` (open the printed URL, which ends in `/app/`) and, in another terminal, `pnpm demo` or `pnpm demo:guardrails` (their embedded gateway listens on 8787); press **Live**: the page then tries to open a socket to the gateway (it does not probe before you press it), shows Live only if that works, and otherwise says that no gateway was found and stays on the replay. The replay controls are hidden while Live is shown.
 
-*Verified, 2026-12-21:* with the page open and no gateway, the Live button was disabled. After `pnpm demo:guardrails` started it became enabled, and clicking it showed the real session moving (tokens, IOUs, credit window and the final settlement with a link to the close tx) in headless Chrome at desktop (1280) and phone (390) width, with the replay controls hidden. Verified on Windows with Chrome only; Firefox and Safari may block a `ws://localhost` connection from a page served over https.
+*Verified, 2026-12-21 (Windows, headless Chrome only):* (1) a real `pnpm demo:guardrails` run streamed through Live at desktop (1280) and phone (390) width, with the replay controls hidden, up to the final settlement; (2) after that the Live button was changed to probe only when pressed, and re-checked with no gateway (the page says none was found and stays on the replay, with a clean console on load) and with a local gateway started by `pnpm exec tsx cli/src/index.ts gateway` (Live shown, waiting for a session). The second change was not re-run with a full streaming session. Firefox and Safari may block a `ws://localhost` connection from a page served over https.
 
 ```bash
 pnpm web:data     # rebuild web/public/data/*.json from deployments/ (committed, so a deploy needs no Rust or Stellar CLI)
@@ -138,7 +145,7 @@ pnpm web:dev      # local dev server (http://localhost:5173/app/)
 pnpm web:build    # static build: dist/ = landing page (/), dist/app/ = web app (/app/)
 ```
 
-**Cloudflare Pages** (not deployed yet): framework preset none, build command `pnpm web:build`, output directory `dist`, root directory = repository root, build variables: none. The landing page `site/index.html` is served at `/` and the web app at `/app/`.
+**Deployment (Cloudflare Workers static assets, live at the URL above).** `pnpm web:build` assembles `dist/` (landing at `/`, web app at `/app/`). Build command: `pnpm web:build`. Deploy command: `npx wrangler deploy --assets=dist --name=tollstream --compatibility-date=2026-12-01`. Build variable: `NODE_VERSION=24`. It auto-deploys from `main`. The site has no secrets and needs no other variables.
 
 **Testnet resets.** Stellar's testnet is reset from time to time. After a reset the contracts and transactions linked here stop resolving on stellar.expert and Horizon. The evidence is kept in the repository: `deployments/testnet.json` (IDs and hashes), `deployments/rejections.json` (decoded events of the failed transactions) and the session recordings `deployments/session.json` and `deployments/session-guardrails.json`. Re-running `pnpm demo:all` recreates everything on the new testnet.
 

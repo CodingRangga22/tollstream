@@ -29,7 +29,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
     <p class="lede">The agent pays per token while the answer streams. Every ${session.tokensPerIou} tokens it signs an IOU for the running total. The gateway never runs more than ${session.creditWindow} tokens ahead of the last IOU, so if payment stops, the stream stops.</p>
     <div class="modes" role="group" aria-label="Meter mode">
       <button id="m-replay" class="on" aria-pressed="true">Replay</button>
-      <button id="m-live" aria-pressed="false" disabled>Live</button>
+      <button id="m-live" aria-pressed="false">Live</button>
       <span class="modenote" id="modenote"></span>
     </div>
     <div class="meter">
@@ -66,6 +66,8 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
   let playing = !autoplayed && !reduceMotion();
   autoplayed = true;
   pos = Math.min(savedPos, sessionLength(session));
+  // Not auto-playing (reduced motion, or a return visit): show the finished meter with Play, never an empty "Ready" box.
+  if (!playing && pos === 0) pos = sessionLength(session);
   let speed = 1;
   let last = performance.now();
   let raf = 0;
@@ -78,6 +80,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
   let liveServed = 0;
   let liveChannel = "";
   let liveHasSession = false;
+  let liveNote = "";
   let liveStart = performance.now();
 
   const paint = (st: MeterState, ious: IouLine[], t: number): void => {
@@ -122,7 +125,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
   };
 
   const tick = (now: number): void => {
-    const dt = now - last;
+    const dt = Math.min(now - last, 100); // a tab that was hidden resumes smoothly instead of jumping to the end
     last = now;
     if (mode === "replay") {
       if (playing) {
@@ -146,17 +149,19 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
     $("m-live").classList.toggle("on", m === "live");
     $("m-live").setAttribute("aria-pressed", String(m === "live"));
     setBadge();
-    $("modenote").textContent = m === "live" ? (liveHasSession ? "" : "Connected to the local gateway. Waiting for a session: run pnpm demo in a terminal.") : liveAvailable ? "A local gateway was detected: Live is available." : "Live needs a gateway on this machine (ws://localhost:8787). None detected, so only Replay is available.";
+    $("modenote").textContent = m === "live"
+      ? (liveHasSession ? "" : "Connected to the local gateway. Waiting for a session: run pnpm demo in a terminal.")
+      : liveNote || "Live is optional and needs a gateway on this machine (ws://localhost:8787). Press Live to look for one.";
   };
 
-  // Live detection: Live is only enabled while a real socket to the local gateway is open.
+  // No socket is opened until the user presses Live; Live mode is shown only while a real socket is open.
   let liveAvailable = false;
-  let retry = 0;
+  let connecting = false;
   const connect = (): void => {
     let sock: WebSocket;
     try { sock = new WebSocket(LIVE_URL); } catch { return; }
     ws = sock;
-    sock.onopen = () => { liveAvailable = true; ($("m-live") as HTMLButtonElement).disabled = false; setMode(mode); };
+    sock.onopen = () => { liveAvailable = true; connecting = false; liveNote = ""; setMode("live"); };
     sock.onmessage = (e: MessageEvent<string>) => {
       const m = JSON.parse(e.data) as MeterEvent | { type: "session"; channel: string; deposit: string } | { type: "ready"; pricePerToken: string; creditWindow: number; tokensPerIou: number } | { type: "error"; code: string; message: string };
       const base = { depositBaseUnits: String(liveState.deposit), pricePerToken: String(liveState.price), creditWindow: liveState.creditWindow, tokensPerIou: liveState.tokensPerIou };
@@ -176,17 +181,25 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
       }
     };
     sock.onclose = () => {
+      liveNote = liveAvailable
+        ? "The local gateway disconnected, so this is the replay again."
+        : "No gateway found at ws://localhost:8787. Start one with pnpm demo, then press Live again.";
       liveAvailable = false;
-      ($("m-live") as HTMLButtonElement).disabled = true;
-      if (mode === "live") setMode("replay");
-      else setMode(mode);
-      retry = window.setTimeout(connect, 4000);
+      connecting = false;
+      setMode("replay");
     };
     sock.onerror = () => sock.close();
   };
 
   $("m-replay").addEventListener("click", () => setMode("replay"));
-  $("m-live").addEventListener("click", () => { if (liveAvailable) setMode("live"); });
+  $("m-live").addEventListener("click", () => {
+    if (liveAvailable) return setMode("live");
+    if (connecting) return;
+    connecting = true;
+    liveNote = "Looking for a gateway on ws://localhost:8787 ...";
+    setMode(mode);
+    connect();
+  });
   $("play").addEventListener("click", () => {
     if (pos >= sessionLength(session)) pos = 0;
     playing = !playing;
@@ -198,12 +211,10 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
 
   $("play").textContent = playing ? "Pause" : pos >= sessionLength(session) ? "Replay again" : "Play";
   setMode("replay");
-  connect();
   raf = requestAnimationFrame(tick);
 
   return () => {
     cancelAnimationFrame(raf);
-    clearTimeout(retry);
     savedPos = pos;
     if (ws) { ws.onclose = null; ws.close(); }
   };
