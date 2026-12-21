@@ -44,3 +44,27 @@ export function loadEnv(): Env {
     factoryId: need(vars, "FACTORY_CONTRACT_ID"),
   };
 }
+
+export interface AccountEnv extends Env {
+  accountId: string;
+  adminSignerSecret: string;
+  agentSigner: Keypair;
+  providerPolicyId: string;
+  spendingLimitPolicyId: string;
+  rules: { open: number; token: number; default: number };
+}
+
+/** Env plus the smart account created by `pnpm setup:account`. */
+export function loadAccountEnv(): AccountEnv {
+  const vars = { ...loadDotEnv(), ...process.env };
+  const num = (k: string): number => Number(need(vars, k));
+  return {
+    ...loadEnv(),
+    accountId: need(vars, "ACCOUNT_ID"),
+    adminSignerSecret: need(vars, "ADMIN_SIGNER_SECRET"),
+    agentSigner: Keypair.fromSecret(need(vars, "AGENT_SIGNER_SECRET")),
+    providerPolicyId: need(vars, "PROVIDER_POLICY_ID"),
+    spendingLimitPolicyId: need(vars, "SPENDING_LIMIT_POLICY_ID"),
+    rules: { open: num("RULE_OPEN"), token: num("RULE_TOKEN"), default: num("RULE_DEFAULT") },
+  };
+}

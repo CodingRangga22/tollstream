@@ -103,7 +103,7 @@ nav .wrap{display:flex;align-items:center;gap:24px;min-height:60px}
       <button id="bClose" disabled>Close and settle</button>
     </div>
     <div class="log" id="log"></div>
-    <p class="sim">Simulated in your browser at 0.00002 USDC per token ($20 per million). The real gateway signs and verifies the same commitments on Stellar testnet.</p>
+    <p class="sim">Simulated in your browser at 0.00002 USDC per token ($20 per million). The real gateway uses the same price and signs and verifies the same commitments on Stellar testnet, where the demo token is TUSD, a test dollar issued by the bootstrap script.</p>
   </div>
 </div></section>
 
@@ -335,7 +335,7 @@ console.log(receipt.paid, receipt.refunded, receipt.txHash);</code></pre>
 </style>
 <section id="status"><div class="wrap">
   <h2>What runs today, and what's still coming.</h2>
-  <p class="lede">The judges score what they can verify. This list is updated with contract IDs and transaction hashes as each part lands on testnet; anything not marked live is not done yet.</p>
+  <p class="lede">The judges score what they can verify. Each Live row links to a contract or transaction on Stellar testnet (unaudited, test tokens only); anything not marked Live is not done yet.</p>
   <div class="status" id="statusList"></div>
 </div></section>
 
@@ -364,12 +364,12 @@ const stack=[
 $('stackList').innerHTML=stack.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p><small>From the 2026 mixtape: ${s[2]}</small></div>`).join('');
 
 const status=[
- ["Channel contracts","Planned","Factory and channel, unit tests, deployed to testnet. Contract IDs go here."],
- ["Gateway","Planned","Streams tokens, verifies commitments, pauses at the credit window, settles on close."],
- ["Agent SDK and CLI","Planned","open, stream, close, plus a one-command demo."],
- ["Smart account guardrails","Planned","Passkey wallet, daily spending limit, agent rule with expiry, revoke."],
+ ["Channel contracts","Live","Factory <a href=\"https://stellar.expert/explorer/testnet/contract/CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN\">CDWHVAOP…HQBN</a> (deploy tx <a href=\"https://stellar.expert/explorer/testnet/tx/a2c89d20408779cee96159a7ed88bbb470e46143bc25b113744621dfa571c830\">a2c89d20…c830</a>); channel contract vendored from stellar-experimental/one-way-channel, 28 cargo tests. Unaudited."],
+ ["Gateway","Live","Streamed 300 tokens with a visible pause, settled on close: open <a href=\"https://stellar.expert/explorer/testnet/tx/6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586\">6e4aab45…a586</a>, close <a href=\"https://stellar.expert/explorer/testnet/tx/02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa\">02ccac17…b4fa</a>. Settle-on-close_start is unit-tested only, not yet run live."],
+ ["Agent SDK and CLI","Live","pnpm bootstrap, pnpm setup:account, pnpm demo and pnpm demo:guardrails run the full flow. Not published to npm yet."],
+ ["Smart account guardrails","Live (CLI)","OZ smart account <a href=\"https://stellar.expert/explorer/testnet/contract/CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C\">CA5E3OBA…QH5C</a> with provider-policy <a href=\"https://stellar.expert/explorer/testnet/contract/CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E\">CDJWSU5M…AK4E</a>. Rejected on-chain: <a href=\"https://stellar.expert/explorer/testnet/tx/dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6\">provider not allowed</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c\">over the cap</a>, <a href=\"https://stellar.expert/explorer/testnet/tx/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950\">arbitrary transfer</a>. Passkey wallet and policy editor are not built yet."],
  ["Receipts dashboard","Planned","Live meter and a list of channels with links to each transaction."],
- ["Model backend","Planned","A built-in mock model for judges with no API key; an optional real LLM behind an environment variable."]
+ ["Model backend","Live (mock only)","Deterministic mock model, no API key. A real LLM behind an environment variable is not built."]
 ];
 $('statusList').innerHTML=status.map(s=>`<div><b>${s[0]}</b><span class="pill">${s[1]}</span><span>${s[2]}</span></div>`).join('');
 

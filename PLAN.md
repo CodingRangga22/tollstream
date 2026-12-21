@@ -143,3 +143,22 @@ real check is the deliberately rejected `open` in milestone 2.
 Done: vendored contracts (`cargo test`: 26 + 2 pass), `pnpm bootstrap`, `pnpm demo`, gateway, SDK, CLI, 24 vitest tests
 (including byte parity with the deployed contract's `prepare_commitment`), CI workflow (not yet run on GitHub: nothing is pushed).
 Not done: README, AGENTS.md, site Status update, real GitHub Actions run.
+
+## 10. Milestone 2 status (2026-12-21)
+
+Done on testnet (IDs and hashes in `deployments/testnet.json`):
+- `contracts/provider-policy` (22 cargo tests incl. every reject path) deployed; OZ v0.8.0 account + spending-limit policy
+  deployed from the kit's uploaded wasm hashes; agent and admin are Ed25519 signers behind the kit's Ed25519 verifier.
+- Rules: 1 `CallContract(factory)`, 2 `CallContract(token)` (spending limit 3 TUSD/day + provider-policy), 3 `Default`
+  (constructor context). R4 decision from section 8 worked: no fallback to a plain G-account was needed.
+- Three real failed transactions with the policy's own error codes (4304 provider, 4305 cap, 4308 arbitrary transfer),
+  and one approved open + stream + settle through the same agent key.
+- Price: gateway and site both use 200 base units per token (0.00002, $20 per million).
+
+Caveats to carry into the README:
+- The daily spending limit is installed and counted but no rejected transaction demonstrates it yet.
+- Admin and agent signing use the kit's digest helpers plus its internal auth-payload writer (loaded by path), because the
+  public headless helper refuses account mutations by design.
+- Rejected transactions reuse the footprint of a valid simulation (RPC simulation refuses them), which is why they land as FAILED.
+- Settle-on-`close_start` is covered by unit tests with a fake chain only; the `close` event topic was confirmed live.
+- Passkey wallet, policy editor and web app (milestone 3) are not started.

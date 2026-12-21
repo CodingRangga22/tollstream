@@ -55,16 +55,19 @@ export class StellarChainPort implements ChainPort {
   async closeEvents(channelIds: string[], cursor: number | undefined) {
     if (channelIds.length === 0) return { channels: [], cursor: cursor ?? 0 };
     const latest = (await this.srv.getLatestLedger()).sequence;
-    const startLedger = cursor ?? Math.max(latest - 1000, 1);
-    const res = await this.srv.getEvents({
-      startLedger,
-      filters: [{ type: "contract", contractIds: channelIds.slice(0, 5) }],
-      limit: 200,
-    });
+    const startLedger = cursor && cursor > 0 ? cursor : Math.max(latest - 1000, 1);
     const closing = new Set<string>();
-    for (const ev of res.events) {
-      const first = ev.topic[0] ? (scValToNative(ev.topic[0]) as unknown) : undefined;
-      if (first === "close" && ev.contractId) closing.add(ev.contractId.toString());
+    // RPC accepts at most 5 contract ids per filter.
+    for (let i = 0; i < channelIds.length; i += 5) {
+      const res = await this.srv.getEvents({
+        startLedger,
+        filters: [{ type: "contract", contractIds: channelIds.slice(i, i + 5) }],
+        limit: 200,
+      });
+      for (const ev of res.events) {
+        const first = ev.topic[0] ? (scValToNative(ev.topic[0]) as unknown) : undefined;
+        if (first === "close" && ev.contractId) closing.add(ev.contractId.toString());
+      }
     }
     return { channels: [...closing], cursor: latest + 1 };
   }

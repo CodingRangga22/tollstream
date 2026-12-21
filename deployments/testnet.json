@@ -32,6 +32,78 @@
       "ious": 19,
       "paidBaseUnits": "30000",
       "at": "2026-12-21T00:32:40.027Z"
+    },
+    "rejections": [
+      {
+        "name": "provider outside the allowlist",
+        "attempt": "open(to=GDWT7O3DHTTSVJV454TCXP7IUG4TDB6QBDWFGQCVJEQ7BZRH5HEA3PYD, 5000000)",
+        "txHash": "dabd326df2be73a0e2b41d5a903c462af7e602fa517b4e9cf3123b76ff64e0f6",
+        "status": "FAILED",
+        "contractErrors": [
+          "4304"
+        ],
+        "reason": "provider is not on the approved list (code 4304)"
+      },
+      {
+        "name": "deposit above the per-channel cap",
+        "attempt": "open(to=provider, 20000000)",
+        "txHash": "8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c",
+        "status": "FAILED",
+        "contractErrors": [
+          "4305"
+        ],
+        "reason": "deposit is above the per-channel cap (code 4305)"
+      },
+      {
+        "name": "arbitrary transfer by the agent key",
+        "attempt": "token.transfer(account -> provider, 1)",
+        "txHash": "1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950",
+        "status": "FAILED",
+        "contractErrors": [
+          "4308"
+        ],
+        "reason": "transfer is not the deposit of an approved open (code 4308)"
+      }
+    ],
+    "guardrails": {
+      "accountId": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+      "channelId": "CACTVXJUIKXGIZXHPCPTLX7NHVXSESBZJQ6GLQSHIHOMG2747LLSXUAL",
+      "openTx": "6e4aab4537d6865c292569f016fdbb91c3536a62904dabfb5373089ff2b7a586",
+      "closeTx": "02ccac1775e5193cfd62a7861e2f570c2d2bc6b41c816c06b3bff7b5609db4fa",
+      "tokensServed": 300,
+      "ious": 19,
+      "paidBaseUnits": "60000",
+      "at": "2026-12-21T01:26:29.050Z"
+    }
+  },
+  "smartAccount": {
+    "accountId": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+    "accountWasmHash": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+    "ed25519Verifier": "CAAVTMCBXEIBPR64EAASKFXERVPYFZA2JYP5A3BG6PESWEFUJX5IHKN4",
+    "providerPolicy": "CDJWSU5MCWHDQ4R5LWVOJH3LJVOUAUQJKZQAL2BHOIPGPD2X4P5SAK4E",
+    "spendingLimitPolicy": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
+    "adminSigner": "GBBZW3IDBSALMCQ4SLZFH3EDIQGQQR7UBHSRVKZ566HCDRAPEZ7QF4RD",
+    "agentSigner": "GDPMCB54IVC54UIZG75YWK4UJEIMSHTN4K4NUZNCX3PXC33J6X2CCARV",
+    "rules": {
+      "open": 1,
+      "token": 2,
+      "default": 3
+    },
+    "limits": {
+      "dailyLimit": "30000000",
+      "periodLedgers": 17280,
+      "perChannelCap": "10000000",
+      "validUntilLedger": 6479421
+    },
+    "setupTxs": {
+      "uploadPolicy": "8b8186b91b002d00228b78d5ab5532606545273544fffee1350fb6f4a0542d01",
+      "deployPolicy": "64ea8eea558f71196ab9bc5d4e9289cbab9b7f87f24b777de5d1921b6f9aa292",
+      "deploySpendingLimit": "5b0c7eb5fad4bb69e4421040a74530372aeb65f3f51102088f476702b04fbc8a",
+      "deployAccount": "ee173d56388c16dc7f1dd60e4c67d96b5a42d74f79de8892d95f3fad0437b876",
+      "fundAccount": "dca6da1ff6974fd58f2e46fcb3314238cc5cbbc964c725ea152a079ffaa80be6",
+      "addRule_agent-open": "9decec88478aab674150621fc3dea41499a5f31e85c73baabffd960c5da88217",
+      "addRule_agent-deposit": "29b6f4ecb6952637291e5d6427e7b7dfa1f6e1dbfdd2b93bd33cefef73555c2a",
+      "addRule_agent-constructor": "d4e3851d178524ec239a7ed43e03bab73daafaae474e2598616620b168747fc1"
     }
   }
 }

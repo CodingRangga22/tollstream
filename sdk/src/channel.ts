@@ -27,11 +27,13 @@ export async function openChannel(cfg: ChainConfig, p: OpenParams): Promise<Open
   return { channelId: Address.fromScVal(res.returnValue).toString(), txHash: res.hash };
 }
 
-/** The factory.open invocation, reusable when a smart account is the funder. */
-export function openOperation(p: Omit<OpenParams, "funder"> & { funderAddress?: string; funder?: Keypair }): xdr.Operation {
+export type OpenArgsParams = Omit<OpenParams, "funder"> & { funderAddress?: string; funder?: Keypair };
+
+/** Arguments of `factory.open`, reusable when a smart account is the funder. */
+export function openArgs(p: OpenArgsParams): xdr.ScVal[] {
   const from = p.funderAddress ?? p.funder?.publicKey();
-  if (!from) throw new Error("openOperation needs funder or funderAddress");
-  return invoke(p.factoryId, "open", [
+  if (!from) throw new Error("openArgs needs funder or funderAddress");
+  return [
     bytes(randomBytes(32)),
     addr(p.tokenId),
     addr(from),
@@ -39,7 +41,11 @@ export function openOperation(p: Omit<OpenParams, "funder"> & { funderAddress?: 
     addr(p.providerPublicKey),
     i128(p.amount),
     u32(p.refundWaitingPeriod),
-  ]);
+  ];
+}
+
+export function openOperation(p: OpenArgsParams): xdr.Operation {
+  return invoke(p.factoryId, "open", openArgs(p));
 }
 
 /** Provider settles the highest commitment and closes the channel (refund goes to the funder). */
