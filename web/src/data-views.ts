@@ -27,17 +27,16 @@ export async function renderGuardrails(main: HTMLElement): Promise<() => void> {
   main.innerHTML = `
     <h1>Guardrails</h1>
     <p class="lede">The agent spends from an OpenZeppelin smart account. Its agent key is limited by a policy contract we wrote (<code>provider-policy</code>). Each limit below is marked by what has actually been shown on testnet.</p>
-    <div class="grid">${g.limits.map((l) => `
-      <div class="card"><h3>${esc(l.label)}</h3>
-        ${l.proven ? pill("check", "Proven on-chain", true) : pill("circle", "Installed, not yet proven", false)}
-        <p>${esc(l.detail)}</p>
-        ${l.proven ? "" : `<p>No rejected transaction exists for this limit yet, so it is not claimed as proven.</p>`}
+    <div class="gtab">${g.limits.map((l) => `
+      <div class="grow"><h3>${esc(l.label)}</h3>
+        <p>${esc(l.detail)}${l.proven ? "" : " No rejected transaction exists for this limit yet, so it is not claimed as proven."}</p>
+        ${l.proven ? pill("check", "Proven on-chain", true) : pill("circle", "Installed, not proven", false)}
       </div>`).join("")}</div>
     ${approved ? `<p>For contrast, the approved path works: the same smart account opened and closed a channel with the allowed provider (${link(approved.openUrl, "open tx")}, ${link(approved.closeUrl, "close tx")}).</p>` : ""}
     <div class="sec"><h2>Rejected transactions</h2>
     <p class="lede">Each one was submitted to testnet and failed. The first error in each is a contract error thrown inside <code>provider-policy</code> (the same code appears again in the smart account, plus a system-level escalation in the factory). Failed transactions link to Horizon.</p>
     ${g.rejections.map((x) => `
-      <article class="card rej">
+      <article class="rej">
         <div class="rhead">${pill("x", `Rejected, error ${x.errorCode}`, true)}<h3>${esc(x.name)}</h3></div>
         <p>${esc(x.meaning)}.</p>
         <div class="links">

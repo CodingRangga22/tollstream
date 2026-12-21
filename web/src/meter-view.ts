@@ -25,10 +25,10 @@ function status(st: MeterState): { text: string; warn: boolean } {
 export async function renderMeter(main: HTMLElement): Promise<() => void> {
   const session = await getJson<SessionFile>("session.json");
   main.innerHTML = `
-    <h1>Live meter</h1>
+    <h1>Meter</h1>
     <p class="lede">The agent pays per token while the answer streams. Every ${session.tokensPerIou} tokens it signs an IOU for the running total. The gateway never runs more than ${session.creditWindow} tokens ahead of the last IOU, so if payment stops, the stream stops.</p>
     <div class="modes" role="group" aria-label="Meter mode">
-      <button id="m-replay" class="on" aria-pressed="true">Replay</button>
+      <button id="m-replay" class="primary" aria-pressed="true">Replay</button>
       <button id="m-live" aria-pressed="false">Live</button>
       <span class="modenote" id="modenote"></span>
     </div>
@@ -44,13 +44,13 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
         <div><b id="r-bal">0</b><span id="r-bal-l">channel balance, TUSD</span></div>
       </div>
       <div class="win"><span id="win-l"></span><div class="bar" aria-hidden="true"><i id="win-bar"></i></div></div>
-      <div class="ctrls" id="ctrls">
-        <button id="play" class="primary">Pause</button><button id="restart">Restart</button>
-        <label>Speed <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
-        <input id="scrub" type="range" min="0" max="${sessionLength(session)}" value="0" step="1" aria-label="Replay position">
-        <span class="time" id="time"></span>
-      </div>
       <div class="log" id="log" aria-label="IOU log"></div>
+    </div>
+    <div class="ctrls" id="ctrls">
+      <button id="play" class="primary">Pause</button><button id="restart">Restart</button>
+      <label>Speed <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      <input id="scrub" type="range" min="0" max="${sessionLength(session)}" value="0" step="1" aria-label="Replay position">
+      <span class="time" id="time"></span>
     </div>
     <div class="links" id="links"></div>
     <p class="fine" id="fine"></p>`;
@@ -94,6 +94,7 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
     const stEl = $("status");
     stEl.textContent = s.text;
     stEl.classList.toggle("warn", s.warn);
+    stEl.dataset["s"] = st.closed ? "done" : s.warn ? "pause" : st.served === 0 ? "idle" : "run";
     $("settle").innerHTML = st.closed ? `Close tx: ${link(EXPERT_TX + st.closed.txHash, short(st.closed.txHash, 10))}` : "";
     $("r-tok").textContent = String(st.served);
     $("r-iou").textContent = String(st.ious);
@@ -144,9 +145,9 @@ export async function renderMeter(main: HTMLElement): Promise<() => void> {
   const setMode = (m: Mode): void => {
     mode = m;
     rendered = "";
-    $("m-replay").classList.toggle("on", m === "replay");
+    $("m-replay").classList.toggle("primary", m === "replay");
     $("m-replay").setAttribute("aria-pressed", String(m === "replay"));
-    $("m-live").classList.toggle("on", m === "live");
+    $("m-live").classList.toggle("primary", m === "live");
     $("m-live").setAttribute("aria-pressed", String(m === "live"));
     setBadge();
     $("modenote").textContent = m === "live"

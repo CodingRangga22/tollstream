@@ -3,28 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Tollstream: meter, guardrails and receipts (testnet)</title>
 <meta name="description" content="Pay-per-token AI inference over Stellar payment channels. Replay a real testnet session and check the on-chain evidence. Testnet only, unaudited.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header>
+<header class="top">
   <div class="wrap bar-top">
-    <a class="brand" href="#/meter"><i aria-hidden="true"></i>Tollstream</a>
-    <nav aria-label="Views">
-      <a href="#/meter" data-route="meter">Live meter</a>
+    <a class="brand" href="#/meter" aria-label="Tollstream, meter"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="1" y="1" width="62" height="62" fill="#0a0a0a"/><rect x="14" y="14" width="36" height="10" fill="#fff"/><rect x="27" y="29" width="10" height="10" fill="#fff"/><rect x="27" y="43" width="10" height="7" fill="#fff"/><rect x="27" y="54" width="10" height="4" fill="#fff"/></svg>Tollstream</a>
+    <nav class="main" aria-label="Views">
+      <a href="#/meter" data-route="meter">Meter</a>
       <a href="#/guardrails" data-route="guardrails">Guardrails</a>
       <a href="#/receipts" data-route="receipts">Receipts</a>
       <a href="../" class="about">About</a>
     </nav>
+    <a class="btn" href="https://github.com/CodingRangga22/tollstream" target="_blank" rel="noopener">Read the code <span class="arr">→</span></a>
   </div>
-  <div class="notice" role="note"><div class="wrap">Testnet only, unaudited. Mock model, no real LLM. TUSD is a test dollar, not USDC. No real funds.</div></div>
 </header>
+<div class="notice" role="note"><div class="wrap">Testnet only, unaudited. Mock model, no real LLM. TUSD is a test dollar, not USDC. No real funds.</div></div>
 <main id="main" class="wrap" tabindex="-1"></main>
 <footer><div class="wrap">
-  <p>Tollstream is a hackathon prototype. Everything shown comes from real Stellar testnet transactions recorded by <code>pnpm demo</code> and <code>pnpm demo:guardrails</code>; nothing on this page moves money. Passkey wallet is not built. <a href="https://github.com/CodingRangga22/tollstream">Source and README</a>.</p>
+  <div class="col"><strong>Tollstream</strong>, an entry for Stellar Hacks: Full Orbit. Open source under MIT. Runs on Stellar testnet, unaudited. Do not use with real funds.</div>
+  <nav aria-label="Footer">
+    <a href="#/meter">Meter</a>
+    <a href="#/guardrails">Guardrails</a>
+    <a href="#/receipts">Receipts</a>
+    <a href="https://github.com/CodingRangga22/tollstream" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/CodingRangga22/tollstream#readme" target="_blank" rel="noopener">README</a>
+  </nav>
 </div></footer>
 <script type="module" src="/src/main.ts"></script>
 </body>

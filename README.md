@@ -129,7 +129,7 @@ Or step by step:
 
 `web/` is a small static app (Vite + TypeScript, no backend, no keys, no environment variables) with three views:
 
-- **Live meter.** Tokens flowing, an IOU signed every 16 tokens, the 48-token credit window, channel balance, signed total, the pause at token 96 and the settlement.
+- **Meter.** Tokens flowing, an IOU signed every 16 tokens, the 48-token credit window, channel balance, signed total, the pause at token 96 and the settlement.
 - **Guardrails.** Each limit marked *proven on-chain* (allowlist, per-channel cap, no direct transfer, with the rejected transactions) or *installed, not yet proven* (daily limit, expiry).
 - **Receipts.** Sessions with stellar.expert links for the successful transactions, Horizon links for the failed ones, and the contract IDs.
 
