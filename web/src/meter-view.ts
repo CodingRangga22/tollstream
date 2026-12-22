@@ -13,7 +13,7 @@ type Mode = "replay" | "live";
 
 interface SessionFile extends Session {
   openTxUrl: string; closeTxUrl: string; channelUrl: string;
-  provider?: string; model?: string; date?: string; prompt?: string;
+  provider?: string; model?: string; date?: string; prompt?: string; kind?: string; messages?: { role: string; text: string }[];
 }
 interface Source { id: string; label: string; file: string; command: string; spender: string }
 
@@ -58,7 +58,7 @@ async function mount(main: HTMLElement, sources: Source[], src: Source, pick: (i
     </div>
     <div class="meter">
       <div class="mhead"><span id="badge"></span><span id="chan"></span></div>
-      <p class="q">${real ? `Prompt (fixed on the server): "${esc(session.prompt ?? "")}" (real model: ${esc(session.model ?? "")})` : `Prompt: "Explain pay-per-token payments." (mock model, canned text)`}</p>
+      <p class="q">${session.kind === "chat" ? `Chat of ${(session.messages ?? []).filter((m) => m.role === "user").length} messages in one channel (real model: ${esc(session.model ?? "")}). Open the Agent tab to read the conversation.` : real ? `Prompt (fixed on the server): "${esc(session.prompt ?? "")}" (real model: ${esc(session.model ?? "")})` : `Prompt: "Explain pay-per-token payments." (mock model, canned text)`}</p>
       <div class="chat" id="chat" aria-live="off"><span id="text"></span></div>
       <div class="statusrow"><div class="status" id="status" role="status"></div><div class="settle" id="settle"></div></div>
       <div class="readout">

@@ -1,0 +1,44 @@
+{
+  "kind": "chat",
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "date": "2026-12-22T13:43:35.194Z",
+  "network": "testnet",
+  "accountId": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+  "channelId": "CBUJUZREYBY3GTH6XBCTFACD46BWC4SF5QMVVZQPAJXDBWKKLUGYZN3A",
+  "openTx": {
+    "hash": "0ff2f908aeeab0052f80de4cef9632104ecc4b3beac0d6ad599d2f51e7c758ab",
+    "ledger": 6384665,
+    "createdAt": "2026-12-22T13:43:02Z",
+    "successful": true
+  },
+  "closeTx": {
+    "hash": "55e4433846a876abd2a2111a925bcd7db7b4886621d2243bc3cf6643337be43b",
+    "ledger": 6384671,
+    "createdAt": "2026-12-22T13:43:32Z",
+    "successful": true
+  },
+  "depositBaseUnits": "1000000",
+  "unitsServed": 411,
+  "iousSigned": 28,
+  "paidBaseUnits": "82200",
+  "refundBaseUnits": "917800",
+  "messages": 3,
+  "checks": {
+    "oneOpen": true,
+    "oneClose": true,
+    "answers": 3,
+    "iousStrictlyIncreasing": true,
+    "lastIouEqualsSettled": true,
+    "settledEqualsUnitsTimesPrice": true,
+    "paidPlusRefundEqualsDeposit": true,
+    "openSuccessful": true,
+    "closeSuccessful": true
+  },
+  "rateLimitHeaders": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "97",
+    "x-ratelimit-remaining-tokens": "7360"
+  }
+}

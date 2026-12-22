@@ -151,8 +151,40 @@ export const badge = (m: Message): string => `${m.units} tokens · ${tusd(m.paid
 
 export interface Timed { t: number; action: ChatAction }
 
+export interface RecordedMessage { role: "user" | "assistant"; text: string; t?: number; units?: number }
+/** A recorded chat: several messages in one channel. `messages[].t` is when each user message was sent (ms). */
+export type ChatSession = Session & { kind: "chat"; messages: RecordedMessage[] };
+export const isChatSession = (s: Session): s is ChatSession => (s as { kind?: string }).kind === "chat" && Array.isArray((s as { messages?: unknown }).messages);
+
+function chatSessionToActions(s: ChatSession): Timed[] {
+  const users = s.messages.filter((m) => m.role === "user");
+  const first = users[0]?.text ?? "Chat";
+  const price = Number(s.pricePerToken);
+  const out: Timed[] = [
+    { t: 0, action: { type: "conversation", id: s.channelId, title: first.slice(0, 30), deposit: s.depositBaseUnits, pricePerToken: s.pricePerToken, creditWindow: s.creditWindow, tokensPerIou: s.tokensPerIou } },
+    { t: 0, action: { type: "opened", id: s.channelId, channel: s.channelId, txHash: s.openTx } },
+    ...users.map((u): Timed => ({ t: u.t ?? 0, action: { type: "user", text: u.text } })),
+  ];
+  let served = 0, ious = 0, answerStart = 0, units = 0;
+  for (const ev of s.events) {
+    switch (ev.type) {
+      case "token": units += 1; out.push({ t: ev.t, action: { type: "token", id: s.channelId, index: units - answerStart, text: ev.text } }); break;
+      case "iou_request": served = ev.served; break;
+      case "iou_ok": ious += 1; out.push({ t: ev.t, action: { type: "iou", id: s.channelId, amount: ev.amount, units: served, ious } }); break;
+      case "paused": out.push({ t: ev.t, action: { type: "paused", id: s.channelId } }); break;
+      case "resumed": out.push({ t: ev.t, action: { type: "status", id: s.channelId, state: "streaming" } }); break;
+      case "done": out.push({ t: ev.t, action: { type: "answer_done", id: s.channelId, units: units - answerStart, paidBase: String((units - answerStart) * price), stopped: false } }); answerStart = units; break;
+      case "closed": out.push({ t: ev.t, action: { type: "closed", id: s.channelId, amount: ev.amount, txHash: ev.txHash, reason: "ended" } }); break;
+      case "client_withhold": break;
+    }
+  }
+  // Stable sort: at equal times the user message comes before the answer it triggers.
+  return out.map((x, i) => ({ x, i })).sort((a, b) => a.x.t - b.x.t || a.i - b.i).map((e) => e.x);
+}
+
 /** A recorded session as timed chat actions: the same reducer renders it. `userText` is the prompt that was sent. */
 export function recordingToActions(s: Session, userText: string): Timed[] {
+  if (isChatSession(s)) return chatSessionToActions(s);
   const out: Timed[] = [
     { t: 0, action: { type: "user", text: userText } },
     { t: 0, action: { type: "conversation", id: s.channelId, title: userText.slice(0, 30), deposit: s.depositBaseUnits, pricePerToken: s.pricePerToken, creditWindow: s.creditWindow, tokensPerIou: s.tokensPerIou } },

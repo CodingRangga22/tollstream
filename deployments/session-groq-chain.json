@@ -1,0 +1,28 @@
+{
+  "provider": "groq",
+  "model": "openai/gpt-oss-20b",
+  "date": "2026-12-22T12:05:16.076Z",
+  "network": "testnet",
+  "accountId": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+  "channelId": "CCRFWMV2S3ODXWZRPHECGDX6I6OPW7IAGUXDPFRFSI7JRZW6MCA5HCEU",
+  "openTx": {
+    "hash": "77ab0b4d1ed902d75a962146ce975f490fe33fa53cbc26acd17b4f2db683225b",
+    "ledger": 6383487,
+    "createdAt": "2026-12-22T12:04:52Z",
+    "successful": true
+  },
+  "closeTx": {
+    "hash": "5887252938c5a4725311e764ae2530b8f30b47c367e748b6a3da528ba3229ac2",
+    "ledger": 6383491,
+    "createdAt": "2026-12-22T12:05:12Z",
+    "successful": true
+  },
+  "unitsServed": 285,
+  "paidBaseUnits": "57000",
+  "rateLimitHeaders": {
+    "x-ratelimit-limit-requests": "100",
+    "x-ratelimit-limit-tokens": "8000",
+    "x-ratelimit-remaining-requests": "99",
+    "x-ratelimit-remaining-tokens": "7701"
+  }
+}

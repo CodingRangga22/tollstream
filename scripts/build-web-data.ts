@@ -106,7 +106,34 @@ if (existsSync("deployments/session-groq.json") && existsSync("deployments/sessi
   });
   sources.push({ id: "groq", label: "Groq (recorded)", file: "session-groq.json", command: "pnpm demo:groq", spender: String(g["spender"] ?? "policy-limited smart account") });
 }
+if (existsSync("deployments/session-chat.json") && existsSync("deployments/session-chat-chain.json")) {
+  const g = read<Record<string, unknown>>("deployments/session-chat.json");
+  const chain = read<{ openTx: { hash: string }; closeTx: { hash: string }; channelId: string }>("deployments/session-chat-chain.json");
+  write("session-chat.json", {
+    ...g,
+    openTxUrl: `${EXPERT}/tx/${chain.openTx.hash}`,
+    closeTxUrl: `${EXPERT}/tx/${chain.closeTx.hash}`,
+    channelUrl: `${EXPERT}/contract/${chain.channelId}`,
+  });
+  sources.push({ id: "chat", label: "Chat (recorded)", file: "session-chat.json", command: "pnpm exec tsx scripts/record-chat.ts", spender: "policy-limited smart account" });
+}
 write("sources.json", sources);
+
+/** Receipts rows for the recorded real-model sessions: counts come from the recordings, hashes and amounts from the chain files. */
+interface ChainFile { date: string; channelId: string; openTx: { hash: string }; closeTx: { hash: string }; unitsServed: number; paidBaseUnits: string; refundBaseUnits?: string; depositBaseUnits?: string; model: string }
+const extraSessions = [
+  { file: "session-groq", label: "Real model (Groq), one answer, from the smart account" },
+  { file: "session-chat", label: "Real model (Groq), chat of three messages in one channel, from the smart account" },
+].flatMap(({ file, label }) => {
+  if (!existsSync(`deployments/${file}.json`) || !existsSync(`deployments/${file}-chain.json`)) return [];
+  const rec = read<{ events: { type: string }[] }>(`deployments/${file}.json`);
+  const c = read<ChainFile>(`deployments/${file}-chain.json`);
+  return [{
+    label: `${label} (${c.model})`, spender: "smart account" as const, at: c.date, channelId: c.channelId, tokens: c.unitsServed,
+    ious: rec.events.filter((e) => e.type === "iou_ok").length, paidBaseUnits: c.paidBaseUnits, paidTusd: (Number(c.paidBaseUnits) / 1e7).toFixed(7),
+    openTx: c.openTx.hash, closeTx: c.closeTx.hash, openUrl: `${EXPERT}/tx/${c.openTx.hash}`, closeUrl: `${EXPERT}/tx/${c.closeTx.hash}`,
+  }];
+});
 
 const sessions = [
   { label: "Session spent from the policy-limited smart account (the one replayed in the meter)", ...t.demo.guardrails, spender: "smart account" as const },
@@ -117,5 +144,5 @@ const sessions = [
   openTx: s.openTx, closeTx: s.closeTx,
   openUrl: `${EXPERT}/tx/${s.openTx}`, closeUrl: `${EXPERT}/tx/${s.closeTx}`,
 }));
-write("receipts.json", { network: "testnet", sessions });
+write("receipts.json", { network: "testnet", sessions: [...sessions, ...extraSessions] });
 console.log(`wrote ${OUT}/{session,deployments,guardrails,receipts}.json`);

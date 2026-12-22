@@ -1,0 +1,1958 @@
+{
+ "note": "Recording of a real testnet session with a real model (Groq), replayed by the web app. Not live.",
+ "network": "testnet",
+ "recordedAt": "2026-12-22T12:05:16.082Z",
+ "channelId": "CCRFWMV2S3ODXWZRPHECGDX6I6OPW7IAGUXDPFRFSI7JRZW6MCA5HCEU",
+ "openTx": "77ab0b4d1ed902d75a962146ce975f490fe33fa53cbc26acd17b4f2db683225b",
+ "closeTx": "5887252938c5a4725311e764ae2530b8f30b47c367e748b6a3da528ba3229ac2",
+ "depositBaseUnits": "500000",
+ "pricePerToken": "200",
+ "creditWindow": 48,
+ "tokensPerIou": 16,
+ "provider": "groq",
+ "model": "openai/gpt-oss-20b",
+ "date": "2026-12-22T12:05:16.076Z",
+ "prompt": "Explain how pay-per-token payments over payment channels work, in plain language.",
+ "unit": "one text chunk (stream delta), not a tokenizer token",
+ "events": [
+  {
+   "t": 1091,
+   "type": "token",
+   "index": 1,
+   "text": "Pay"
+  },
+  {
+   "t": 1111,
+   "type": "token",
+   "index": 2,
+   "text": "‑"
+  },
+  {
+   "t": 1132,
+   "type": "token",
+   "index": 3,
+   "text": "per"
+  },
+  {
+   "t": 1152,
+   "type": "token",
+   "index": 4,
+   "text": "‑"
+  },
+  {
+   "t": 1173,
+   "type": "token",
+   "index": 5,
+   "text": "token"
+  },
+  {
+   "t": 1194,
+   "type": "token",
+   "index": 6,
+   "text": " payment"
+  },
+  {
+   "t": 1215,
+   "type": "token",
+   "index": 7,
+   "text": " channels"
+  },
+  {
+   "t": 1235,
+   "type": "token",
+   "index": 8,
+   "text": " let"
+  },
+  {
+   "t": 1256,
+   "type": "token",
+   "index": 9,
+   "text": " you"
+  },
+  {
+   "t": 1277,
+   "type": "token",
+   "index": 10,
+   "text": " pay"
+  },
+  {
+   "t": 1298,
+   "type": "token",
+   "index": 11,
+   "text": " for"
+  },
+  {
+   "t": 1320,
+   "type": "token",
+   "index": 12,
+   "text": " each"
+  },
+  {
+   "t": 1341,
+   "type": "token",
+   "index": 13,
+   "text": " token"
+  },
+  {
+   "t": 1362,
+   "type": "token",
+   "index": 14,
+   "text": " you"
+  },
+  {
+   "t": 1383,
+   "type": "token",
+   "index": 15,
+   "text": " send"
+  },
+  {
+   "t": 1408,
+   "type": "token",
+   "index": 16,
+   "text": " without"
+  },
+  {
+   "t": 1408,
+   "type": "iou_request",
+   "amount": "3200",
+   "served": 16
+  },
+  {
+   "t": 1618,
+   "type": "iou_ok",
+   "amount": "3200"
+  },
+  {
+   "t": 1618,
+   "type": "token",
+   "index": 17,
+   "text": " paying"
+  },
+  {
+   "t": 1644,
+   "type": "token",
+   "index": 18,
+   "text": " the"
+  },
+  {
+   "t": 1675,
+   "type": "token",
+   "index": 19,
+   "text": " network"
+  },
+  {
+   "t": 1706,
+   "type": "token",
+   "index": 20,
+   "text": " every"
+  },
+  {
+   "t": 1738,
+   "type": "token",
+   "index": 21,
+   "text": " time"
+  },
+  {
+   "t": 1769,
+   "type": "token",
+   "index": 22,
+   "text": "."
+  },
+  {
+   "t": 1801,
+   "type": "token",
+   "index": 23,
+   "text": " Think"
+  },
+  {
+   "t": 1832,
+   "type": "token",
+   "index": 24,
+   "text": " of"
+  },
+  {
+   "t": 1863,
+   "type": "token",
+   "index": 25,
+   "text": " it"
+  },
+  {
+   "t": 1893,
+   "type": "token",
+   "index": 26,
+   "text": " like"
+  },
+  {
+   "t": 1924,
+   "type": "token",
+   "index": 27,
+   "text": " a"
+  },
+  {
+   "t": 1956,
+   "type": "token",
+   "index": 28,
+   "text": " prepaid"
+  },
+  {
+   "t": 1987,
+   "type": "token",
+   "index": 29,
+   "text": " card"
+  },
+  {
+   "t": 2018,
+   "type": "token",
+   "index": 30,
+   "text": " that"
+  },
+  {
+   "t": 2049,
+   "type": "token",
+   "index": 31,
+   "text": " you"
+  },
+  {
+   "t": 2081,
+   "type": "token",
+   "index": 32,
+   "text": " load"
+  },
+  {
+   "t": 2081,
+   "type": "iou_request",
+   "amount": "6400",
+   "served": 32
+  },
+  {
+   "t": 2210,
+   "type": "iou_ok",
+   "amount": "6400"
+  },
+  {
+   "t": 2210,
+   "type": "token",
+   "index": 33,
+   "text": " once"
+  },
+  {
+   "t": 2237,
+   "type": "token",
+   "index": 34,
+   "text": " and"
+  },
+  {
+   "t": 2268,
+   "type": "token",
+   "index": 35,
+   "text": " then"
+  },
+  {
+   "t": 2300,
+   "type": "token",
+   "index": 36,
+   "text": " spend"
+  },
+  {
+   "t": 2331,
+   "type": "token",
+   "index": 37,
+   "text": " in"
+  },
+  {
+   "t": 2363,
+   "type": "token",
+   "index": 38,
+   "text": " small"
+  },
+  {
+   "t": 2395,
+   "type": "token",
+   "index": 39,
+   "text": " increments"
+  },
+  {
+   "t": 2427,
+   "type": "token",
+   "index": 40,
+   "text": ".\n\n"
+  },
+  {
+   "t": 2458,
+   "type": "token",
+   "index": 41,
+   "text": "**"
+  },
+  {
+   "t": 2490,
+   "type": "token",
+   "index": 42,
+   "text": "1"
+  },
+  {
+   "t": 2521,
+   "type": "token",
+   "index": 43,
+   "text": "."
+  },
+  {
+   "t": 2552,
+   "type": "token",
+   "index": 44,
+   "text": " Open"
+  },
+  {
+   "t": 2583,
+   "type": "token",
+   "index": 45,
+   "text": " a"
+  },
+  {
+   "t": 2615,
+   "type": "token",
+   "index": 46,
+   "text": " channel"
+  },
+  {
+   "t": 2646,
+   "type": "token",
+   "index": 47,
+   "text": "**"
+  },
+  {
+   "t": 2677,
+   "type": "token",
+   "index": 48,
+   "text": "  \n"
+  },
+  {
+   "t": 2677,
+   "type": "iou_request",
+   "amount": "9600",
+   "served": 48
+  },
+  {
+   "t": 2741,
+   "type": "iou_ok",
+   "amount": "9600"
+  },
+  {
+   "t": 2741,
+   "type": "token",
+   "index": 49,
+   "text": "You"
+  },
+  {
+   "t": 2773,
+   "type": "token",
+   "index": 50,
+   "text": " and"
+  },
+  {
+   "t": 2802,
+   "type": "token",
+   "index": 51,
+   "text": " the"
+  },
+  {
+   "t": 2833,
+   "type": "token",
+   "index": 52,
+   "text": " recipient"
+  },
+  {
+   "t": 2865,
+   "type": "token",
+   "index": 53,
+   "text": " create"
+  },
+  {
+   "t": 2896,
+   "type": "token",
+   "index": 54,
+   "text": " a"
+  },
+  {
+   "t": 2928,
+   "type": "token",
+   "index": 55,
+   "text": " channel"
+  },
+  {
+   "t": 2960,
+   "type": "token",
+   "index": 56,
+   "text": " on"
+  },
+  {
+   "t": 2992,
+   "type": "token",
+   "index": 57,
+   "text": " the"
+  },
+  {
+   "t": 3024,
+   "type": "token",
+   "index": 58,
+   "text": " blockchain"
+  },
+  {
+   "t": 3056,
+   "type": "token",
+   "index": 59,
+   "text": "."
+  },
+  {
+   "t": 3088,
+   "type": "token",
+   "index": 60,
+   "text": " You"
+  },
+  {
+   "t": 3120,
+   "type": "token",
+   "index": 61,
+   "text": " lock"
+  },
+  {
+   "t": 3151,
+   "type": "token",
+   "index": 62,
+   "text": " a"
+  },
+  {
+   "t": 3183,
+   "type": "token",
+   "index": 63,
+   "text": " certain"
+  },
+  {
+   "t": 3215,
+   "type": "token",
+   "index": 64,
+   "text": " amount"
+  },
+  {
+   "t": 3215,
+   "type": "iou_request",
+   "amount": "12800",
+   "served": 64
+  },
+  {
+   "t": 3215,
+   "type": "client_withhold",
+   "served": 64,
+   "forMs": 4000
+  },
+  {
+   "t": 3246,
+   "type": "token",
+   "index": 65,
+   "text": " of"
+  },
+  {
+   "t": 3277,
+   "type": "token",
+   "index": 66,
+   "text": " cryptocurrency"
+  },
+  {
+   "t": 3308,
+   "type": "token",
+   "index": 67,
+   "text": " into"
+  },
+  {
+   "t": 3340,
+   "type": "token",
+   "index": 68,
+   "text": " a"
+  },
+  {
+   "t": 3371,
+   "type": "token",
+   "index": 69,
+   "text": " smart"
+  },
+  {
+   "t": 3403,
+   "type": "token",
+   "index": 70,
+   "text": " contract"
+  },
+  {
+   "t": 3434,
+   "type": "token",
+   "index": 71,
+   "text": " that"
+  },
+  {
+   "t": 3465,
+   "type": "token",
+   "index": 72,
+   "text": " both"
+  },
+  {
+   "t": 3496,
+   "type": "token",
+   "index": 73,
+   "text": " of"
+  },
+  {
+   "t": 3526,
+   "type": "token",
+   "index": 74,
+   "text": " you"
+  },
+  {
+   "t": 3557,
+   "type": "token",
+   "index": 75,
+   "text": " control"
+  },
+  {
+   "t": 3585,
+   "type": "token",
+   "index": 76,
+   "text": "."
+  },
+  {
+   "t": 3643,
+   "type": "token",
+   "index": 77,
+   "text": " This"
+  },
+  {
+   "t": 3668,
+   "type": "token",
+   "index": 78,
+   "text": " lock"
+  },
+  {
+   "t": 3699,
+   "type": "token",
+   "index": 79,
+   "text": " is"
+  },
+  {
+   "t": 3730,
+   "type": "token",
+   "index": 80,
+   "text": " a"
+  },
+  {
+   "t": 3730,
+   "type": "iou_request",
+   "amount": "16000",
+   "served": 80
+  },
+  {
+   "t": 3762,
+   "type": "token",
+   "index": 81,
+   "text": " one"
+  },
+  {
+   "t": 3793,
+   "type": "token",
+   "index": 82,
+   "text": "‑"
+  },
+  {
+   "t": 3824,
+   "type": "token",
+   "index": 83,
+   "text": "time"
+  },
+  {
+   "t": 3855,
+   "type": "token",
+   "index": 84,
+   "text": " transaction"
+  },
+  {
+   "t": 3887,
+   "type": "token",
+   "index": 85,
+   "text": " that"
+  },
+  {
+   "t": 3918,
+   "type": "token",
+   "index": 86,
+   "text": " records"
+  },
+  {
+   "t": 3949,
+   "type": "token",
+   "index": 87,
+   "text": " the"
+  },
+  {
+   "t": 3981,
+   "type": "token",
+   "index": 88,
+   "text": " channel"
+  },
+  {
+   "t": 4013,
+   "type": "token",
+   "index": 89,
+   "text": "’s"
+  },
+  {
+   "t": 4044,
+   "type": "token",
+   "index": 90,
+   "text": " existence"
+  },
+  {
+   "t": 4075,
+   "type": "token",
+   "index": 91,
+   "text": " and"
+  },
+  {
+   "t": 4107,
+   "type": "token",
+   "index": 92,
+   "text": " the"
+  },
+  {
+   "t": 4137,
+   "type": "token",
+   "index": 93,
+   "text": " initial"
+  },
+  {
+   "t": 4168,
+   "type": "token",
+   "index": 94,
+   "text": " balances"
+  },
+  {
+   "t": 4200,
+   "type": "token",
+   "index": 95,
+   "text": ".\n\n"
+  },
+  {
+   "t": 4231,
+   "type": "token",
+   "index": 96,
+   "text": "**"
+  },
+  {
+   "t": 4231,
+   "type": "iou_request",
+   "amount": "19200",
+   "served": 96
+  },
+  {
+   "t": 4263,
+   "type": "paused",
+   "served": 96,
+   "owed": "19200"
+  },
+  {
+   "t": 7545,
+   "type": "iou_ok",
+   "amount": "12800"
+  },
+  {
+   "t": 7545,
+   "type": "iou_ok",
+   "amount": "16000"
+  },
+  {
+   "t": 7545,
+   "type": "iou_ok",
+   "amount": "19200"
+  },
+  {
+   "t": 7545,
+   "type": "resumed"
+  },
+  {
+   "t": 7545,
+   "type": "token",
+   "index": 97,
+   "text": "2"
+  },
+  {
+   "t": 7574,
+   "type": "token",
+   "index": 98,
+   "text": "."
+  },
+  {
+   "t": 7606,
+   "type": "token",
+   "index": 99,
+   "text": " Keep"
+  },
+  {
+   "t": 7636,
+   "type": "token",
+   "index": 100,
+   "text": " an"
+  },
+  {
+   "t": 7667,
+   "type": "token",
+   "index": 101,
+   "text": " off"
+  },
+  {
+   "t": 7698,
+   "type": "token",
+   "index": 102,
+   "text": "‑"
+  },
+  {
+   "t": 7729,
+   "type": "token",
+   "index": 103,
+   "text": "chain"
+  },
+  {
+   "t": 7761,
+   "type": "token",
+   "index": 104,
+   "text": " ledger"
+  },
+  {
+   "t": 7792,
+   "type": "token",
+   "index": 105,
+   "text": "**"
+  },
+  {
+   "t": 7822,
+   "type": "token",
+   "index": 106,
+   "text": "  \n"
+  },
+  {
+   "t": 7854,
+   "type": "token",
+   "index": 107,
+   "text": "Inside"
+  },
+  {
+   "t": 7885,
+   "type": "token",
+   "index": 108,
+   "text": " the"
+  },
+  {
+   "t": 7917,
+   "type": "token",
+   "index": 109,
+   "text": " channel"
+  },
+  {
+   "t": 7948,
+   "type": "token",
+   "index": 110,
+   "text": " you"
+  },
+  {
+   "t": 7979,
+   "type": "token",
+   "index": 111,
+   "text": " and"
+  },
+  {
+   "t": 8010,
+   "type": "token",
+   "index": 112,
+   "text": " the"
+  },
+  {
+   "t": 8010,
+   "type": "iou_request",
+   "amount": "22400",
+   "served": 112
+  },
+  {
+   "t": 8152,
+   "type": "iou_ok",
+   "amount": "22400"
+  },
+  {
+   "t": 8152,
+   "type": "token",
+   "index": 113,
+   "text": " recipient"
+  },
+  {
+   "t": 8183,
+   "type": "token",
+   "index": 114,
+   "text": " exchange"
+  },
+  {
+   "t": 8215,
+   "type": "token",
+   "index": 115,
+   "text": " signed"
+  },
+  {
+   "t": 8246,
+   "type": "token",
+   "index": 116,
+   "text": " messages"
+  },
+  {
+   "t": 8277,
+   "type": "token",
+   "index": 117,
+   "text": " that"
+  },
+  {
+   "t": 8308,
+   "type": "token",
+   "index": 118,
+   "text": " say"
+  },
+  {
+   "t": 8339,
+   "type": "token",
+   "index": 119,
+   "text": " “"
+  },
+  {
+   "t": 8371,
+   "type": "token",
+   "index": 120,
+   "text": "I"
+  },
+  {
+   "t": 8402,
+   "type": "token",
+   "index": 121,
+   "text": " now"
+  },
+  {
+   "t": 8434,
+   "type": "token",
+   "index": 122,
+   "text": " owe"
+  },
+  {
+   "t": 8466,
+   "type": "token",
+   "index": 123,
+   "text": " you"
+  },
+  {
+   "t": 8498,
+   "type": "token",
+   "index": 124,
+   "text": " X"
+  },
+  {
+   "t": 8528,
+   "type": "token",
+   "index": 125,
+   "text": " tokens"
+  },
+  {
+   "t": 8560,
+   "type": "token",
+   "index": 126,
+   "text": ".”"
+  },
+  {
+   "t": 8592,
+   "type": "token",
+   "index": 127,
+   "text": " Each"
+  },
+  {
+   "t": 8624,
+   "type": "token",
+   "index": 128,
+   "text": " message"
+  },
+  {
+   "t": 8624,
+   "type": "iou_request",
+   "amount": "25600",
+   "served": 128
+  },
+  {
+   "t": 8829,
+   "type": "iou_ok",
+   "amount": "25600"
+  },
+  {
+   "t": 8829,
+   "type": "token",
+   "index": 129,
+   "text": " updates"
+  },
+  {
+   "t": 8861,
+   "type": "token",
+   "index": 130,
+   "text": " the"
+  },
+  {
+   "t": 8893,
+   "type": "token",
+   "index": 131,
+   "text": " balances"
+  },
+  {
+   "t": 8925,
+   "type": "token",
+   "index": 132,
+   "text": "."
+  },
+  {
+   "t": 8957,
+   "type": "token",
+   "index": 133,
+   "text": " Because"
+  },
+  {
+   "t": 8988,
+   "type": "token",
+   "index": 134,
+   "text": " these"
+  },
+  {
+   "t": 9020,
+   "type": "token",
+   "index": 135,
+   "text": " messages"
+  },
+  {
+   "t": 9051,
+   "type": "token",
+   "index": 136,
+   "text": " are"
+  },
+  {
+   "t": 9082,
+   "type": "token",
+   "index": 137,
+   "text": " signed"
+  },
+  {
+   "t": 9114,
+   "type": "token",
+   "index": 138,
+   "text": ","
+  },
+  {
+   "t": 9146,
+   "type": "token",
+   "index": 139,
+   "text": " both"
+  },
+  {
+   "t": 9177,
+   "type": "token",
+   "index": 140,
+   "text": " parties"
+  },
+  {
+   "t": 9209,
+   "type": "token",
+   "index": 141,
+   "text": " know"
+  },
+  {
+   "t": 9241,
+   "type": "token",
+   "index": 142,
+   "text": " who"
+  },
+  {
+   "t": 9273,
+   "type": "token",
+   "index": 143,
+   "text": " owns"
+  },
+  {
+   "t": 9304,
+   "type": "token",
+   "index": 144,
+   "text": " what"
+  },
+  {
+   "t": 9304,
+   "type": "iou_request",
+   "amount": "28800",
+   "served": 144
+  },
+  {
+   "t": 9535,
+   "type": "iou_ok",
+   "amount": "28800"
+  },
+  {
+   "t": 9535,
+   "type": "token",
+   "index": 145,
+   "text": " without"
+  },
+  {
+   "t": 9571,
+   "type": "token",
+   "index": 146,
+   "text": " anyone"
+  },
+  {
+   "t": 9602,
+   "type": "token",
+   "index": 147,
+   "text": " else"
+  },
+  {
+   "t": 9634,
+   "type": "token",
+   "index": 148,
+   "text": " seeing"
+  },
+  {
+   "t": 9666,
+   "type": "token",
+   "index": 149,
+   "text": " the"
+  },
+  {
+   "t": 9697,
+   "type": "token",
+   "index": 150,
+   "text": " details"
+  },
+  {
+   "t": 9729,
+   "type": "token",
+   "index": 151,
+   "text": " on"
+  },
+  {
+   "t": 9761,
+   "type": "token",
+   "index": 152,
+   "text": " the"
+  },
+  {
+   "t": 9791,
+   "type": "token",
+   "index": 153,
+   "text": " public"
+  },
+  {
+   "t": 9822,
+   "type": "token",
+   "index": 154,
+   "text": " chain"
+  },
+  {
+   "t": 9853,
+   "type": "token",
+   "index": 155,
+   "text": ".\n\n"
+  },
+  {
+   "t": 9884,
+   "type": "token",
+   "index": 156,
+   "text": "**"
+  },
+  {
+   "t": 9916,
+   "type": "token",
+   "index": 157,
+   "text": "3"
+  },
+  {
+   "t": 9947,
+   "type": "token",
+   "index": 158,
+   "text": "."
+  },
+  {
+   "t": 9978,
+   "type": "token",
+   "index": 159,
+   "text": " Pay"
+  },
+  {
+   "t": 10009,
+   "type": "token",
+   "index": 160,
+   "text": " per"
+  },
+  {
+   "t": 10009,
+   "type": "iou_request",
+   "amount": "32000",
+   "served": 160
+  },
+  {
+   "t": 10162,
+   "type": "iou_ok",
+   "amount": "32000"
+  },
+  {
+   "t": 10162,
+   "type": "token",
+   "index": 161,
+   "text": " token"
+  },
+  {
+   "t": 10183,
+   "type": "token",
+   "index": 162,
+   "text": "**"
+  },
+  {
+   "t": 10215,
+   "type": "token",
+   "index": 163,
+   "text": "  \n"
+  },
+  {
+   "t": 10246,
+   "type": "token",
+   "index": 164,
+   "text": "When"
+  },
+  {
+   "t": 10277,
+   "type": "token",
+   "index": 165,
+   "text": " you"
+  },
+  {
+   "t": 10308,
+   "type": "token",
+   "index": 166,
+   "text": " want"
+  },
+  {
+   "t": 10340,
+   "type": "token",
+   "index": 167,
+   "text": " to"
+  },
+  {
+   "t": 10371,
+   "type": "token",
+   "index": 168,
+   "text": " send"
+  },
+  {
+   "t": 10403,
+   "type": "token",
+   "index": 169,
+   "text": " a"
+  },
+  {
+   "t": 10435,
+   "type": "token",
+   "index": 170,
+   "text": " token"
+  },
+  {
+   "t": 10467,
+   "type": "token",
+   "index": 171,
+   "text": ","
+  },
+  {
+   "t": 10498,
+   "type": "token",
+   "index": 172,
+   "text": " you"
+  },
+  {
+   "t": 10530,
+   "type": "token",
+   "index": 173,
+   "text": " simply"
+  },
+  {
+   "t": 10562,
+   "type": "token",
+   "index": 174,
+   "text": " sign"
+  },
+  {
+   "t": 10594,
+   "type": "token",
+   "index": 175,
+   "text": " a"
+  },
+  {
+   "t": 10626,
+   "type": "token",
+   "index": 176,
+   "text": " new"
+  },
+  {
+   "t": 10626,
+   "type": "iou_request",
+   "amount": "35200",
+   "served": 176
+  },
+  {
+   "t": 10805,
+   "type": "iou_ok",
+   "amount": "35200"
+  },
+  {
+   "t": 10805,
+   "type": "token",
+   "index": 177,
+   "text": " balance"
+  },
+  {
+   "t": 10829,
+   "type": "token",
+   "index": 178,
+   "text": " message"
+  },
+  {
+   "t": 10861,
+   "type": "token",
+   "index": 179,
+   "text": " that"
+  },
+  {
+   "t": 10893,
+   "type": "token",
+   "index": 180,
+   "text": " deduct"
+  },
+  {
+   "t": 10924,
+   "type": "token",
+   "index": 181,
+   "text": "s"
+  },
+  {
+   "t": 10956,
+   "type": "token",
+   "index": 182,
+   "text": " one"
+  },
+  {
+   "t": 10988,
+   "type": "token",
+   "index": 183,
+   "text": " token"
+  },
+  {
+   "t": 11019,
+   "type": "token",
+   "index": 184,
+   "text": " from"
+  },
+  {
+   "t": 11051,
+   "type": "token",
+   "index": 185,
+   "text": " your"
+  },
+  {
+   "t": 11083,
+   "type": "token",
+   "index": 186,
+   "text": " side"
+  },
+  {
+   "t": 11114,
+   "type": "token",
+   "index": 187,
+   "text": " and"
+  },
+  {
+   "t": 11145,
+   "type": "token",
+   "index": 188,
+   "text": " adds"
+  },
+  {
+   "t": 11176,
+   "type": "token",
+   "index": 189,
+   "text": " it"
+  },
+  {
+   "t": 11208,
+   "type": "token",
+   "index": 190,
+   "text": " to"
+  },
+  {
+   "t": 11240,
+   "type": "token",
+   "index": 191,
+   "text": " the"
+  },
+  {
+   "t": 11272,
+   "type": "token",
+   "index": 192,
+   "text": " recipient"
+  },
+  {
+   "t": 11272,
+   "type": "iou_request",
+   "amount": "38400",
+   "served": 192
+  },
+  {
+   "t": 11389,
+   "type": "iou_ok",
+   "amount": "38400"
+  },
+  {
+   "t": 11389,
+   "type": "token",
+   "index": 193,
+   "text": "’s"
+  },
+  {
+   "t": 11414,
+   "type": "token",
+   "index": 194,
+   "text": " side"
+  },
+  {
+   "t": 11445,
+   "type": "token",
+   "index": 195,
+   "text": "."
+  },
+  {
+   "t": 11476,
+   "type": "token",
+   "index": 196,
+   "text": " The"
+  },
+  {
+   "t": 11507,
+   "type": "token",
+   "index": 197,
+   "text": " recipient"
+  },
+  {
+   "t": 11538,
+   "type": "token",
+   "index": 198,
+   "text": " can"
+  },
+  {
+   "t": 11569,
+   "type": "token",
+   "index": 199,
+   "text": " verify"
+  },
+  {
+   "t": 11601,
+   "type": "token",
+   "index": 200,
+   "text": " the"
+  },
+  {
+   "t": 11633,
+   "type": "token",
+   "index": 201,
+   "text": " signature"
+  },
+  {
+   "t": 11664,
+   "type": "token",
+   "index": 202,
+   "text": " and"
+  },
+  {
+   "t": 11695,
+   "type": "token",
+   "index": 203,
+   "text": " immediately"
+  },
+  {
+   "t": 11727,
+   "type": "token",
+   "index": 204,
+   "text": " use"
+  },
+  {
+   "t": 11758,
+   "type": "token",
+   "index": 205,
+   "text": " the"
+  },
+  {
+   "t": 11789,
+   "type": "token",
+   "index": 206,
+   "text": " token"
+  },
+  {
+   "t": 11820,
+   "type": "token",
+   "index": 207,
+   "text": ","
+  },
+  {
+   "t": 11851,
+   "type": "token",
+   "index": 208,
+   "text": " all"
+  },
+  {
+   "t": 11851,
+   "type": "iou_request",
+   "amount": "41600",
+   "served": 208
+  },
+  {
+   "t": 12080,
+   "type": "iou_ok",
+   "amount": "41600"
+  },
+  {
+   "t": 12080,
+   "type": "token",
+   "index": 209,
+   "text": " without"
+  },
+  {
+   "t": 12101,
+   "type": "token",
+   "index": 210,
+   "text": " touching"
+  },
+  {
+   "t": 12132,
+   "type": "token",
+   "index": 211,
+   "text": " the"
+  },
+  {
+   "t": 12164,
+   "type": "token",
+   "index": 212,
+   "text": " blockchain"
+  },
+  {
+   "t": 12195,
+   "type": "token",
+   "index": 213,
+   "text": "."
+  },
+  {
+   "t": 12226,
+   "type": "token",
+   "index": 214,
+   "text": " This"
+  },
+  {
+   "t": 12257,
+   "type": "token",
+   "index": 215,
+   "text": " is"
+  },
+  {
+   "t": 12288,
+   "type": "token",
+   "index": 216,
+   "text": " the"
+  },
+  {
+   "t": 12319,
+   "type": "token",
+   "index": 217,
+   "text": " “"
+  },
+  {
+   "t": 12351,
+   "type": "token",
+   "index": 218,
+   "text": "pay"
+  },
+  {
+   "t": 12381,
+   "type": "token",
+   "index": 219,
+   "text": "‑"
+  },
+  {
+   "t": 12413,
+   "type": "token",
+   "index": 220,
+   "text": "per"
+  },
+  {
+   "t": 12445,
+   "type": "token",
+   "index": 221,
+   "text": "‑"
+  },
+  {
+   "t": 12476,
+   "type": "token",
+   "index": 222,
+   "text": "token"
+  },
+  {
+   "t": 12508,
+   "type": "token",
+   "index": 223,
+   "text": "”"
+  },
+  {
+   "t": 12539,
+   "type": "token",
+   "index": 224,
+   "text": " part"
+  },
+  {
+   "t": 12539,
+   "type": "iou_request",
+   "amount": "44800",
+   "served": 224
+  },
+  {
+   "t": 12653,
+   "type": "iou_ok",
+   "amount": "44800"
+  },
+  {
+   "t": 12653,
+   "type": "token",
+   "index": 225,
+   "text": ":"
+  },
+  {
+   "t": 12681,
+   "type": "token",
+   "index": 226,
+   "text": " the"
+  },
+  {
+   "t": 12713,
+   "type": "token",
+   "index": 227,
+   "text": " cost"
+  },
+  {
+   "t": 12745,
+   "type": "token",
+   "index": 228,
+   "text": " is"
+  },
+  {
+   "t": 12778,
+   "type": "token",
+   "index": 229,
+   "text": " the"
+  },
+  {
+   "t": 12799,
+   "type": "token",
+   "index": 230,
+   "text": " one"
+  },
+  {
+   "t": 12826,
+   "type": "token",
+   "index": 231,
+   "text": "‑"
+  },
+  {
+   "t": 12844,
+   "type": "token",
+   "index": 232,
+   "text": "time"
+  },
+  {
+   "t": 12872,
+   "type": "token",
+   "index": 233,
+   "text": " channel"
+  },
+  {
+   "t": 12903,
+   "type": "token",
+   "index": 234,
+   "text": " opening"
+  },
+  {
+   "t": 12934,
+   "type": "token",
+   "index": 235,
+   "text": " fee"
+  },
+  {
+   "t": 12966,
+   "type": "token",
+   "index": 236,
+   "text": " plus"
+  },
+  {
+   "t": 12997,
+   "type": "token",
+   "index": 237,
+   "text": " a"
+  },
+  {
+   "t": 13028,
+   "type": "token",
+   "index": 238,
+   "text": " tiny"
+  },
+  {
+   "t": 13060,
+   "type": "token",
+   "index": 239,
+   "text": " fee"
+  },
+  {
+   "t": 13090,
+   "type": "token",
+   "index": 240,
+   "text": " for"
+  },
+  {
+   "t": 13090,
+   "type": "iou_request",
+   "amount": "48000",
+   "served": 240
+  },
+  {
+   "t": 13187,
+   "type": "iou_ok",
+   "amount": "48000"
+  },
+  {
+   "t": 13187,
+   "type": "token",
+   "index": 241,
+   "text": " the"
+  },
+  {
+   "t": 13214,
+   "type": "token",
+   "index": 242,
+   "text": " final"
+  },
+  {
+   "t": 13245,
+   "type": "token",
+   "index": 243,
+   "text": " settlement"
+  },
+  {
+   "t": 13278,
+   "type": "token",
+   "index": 244,
+   "text": ","
+  },
+  {
+   "t": 13309,
+   "type": "token",
+   "index": 245,
+   "text": " not"
+  },
+  {
+   "t": 13340,
+   "type": "token",
+   "index": 246,
+   "text": " a"
+  },
+  {
+   "t": 13371,
+   "type": "token",
+   "index": 247,
+   "text": " fee"
+  },
+  {
+   "t": 13402,
+   "type": "token",
+   "index": 248,
+   "text": " for"
+  },
+  {
+   "t": 13433,
+   "type": "token",
+   "index": 249,
+   "text": " each"
+  },
+  {
+   "t": 13464,
+   "type": "token",
+   "index": 250,
+   "text": " token"
+  },
+  {
+   "t": 13496,
+   "type": "token",
+   "index": 251,
+   "text": ".\n\n"
+  },
+  {
+   "t": 13527,
+   "type": "token",
+   "index": 252,
+   "text": "**"
+  },
+  {
+   "t": 13558,
+   "type": "token",
+   "index": 253,
+   "text": "4"
+  },
+  {
+   "t": 13589,
+   "type": "token",
+   "index": 254,
+   "text": "."
+  },
+  {
+   "t": 13620,
+   "type": "token",
+   "index": 255,
+   "text": " Close"
+  },
+  {
+   "t": 13646,
+   "type": "token",
+   "index": 256,
+   "text": " the"
+  },
+  {
+   "t": 13646,
+   "type": "iou_request",
+   "amount": "51200",
+   "served": 256
+  },
+  {
+   "t": 13804,
+   "type": "iou_ok",
+   "amount": "51200"
+  },
+  {
+   "t": 13804,
+   "type": "token",
+   "index": 257,
+   "text": " channel"
+  },
+  {
+   "t": 13838,
+   "type": "token",
+   "index": 258,
+   "text": "**"
+  },
+  {
+   "t": 13873,
+   "type": "token",
+   "index": 259,
+   "text": "  \n"
+  },
+  {
+   "t": 13901,
+   "type": "token",
+   "index": 260,
+   "text": "When"
+  },
+  {
+   "t": 13938,
+   "type": "token",
+   "index": 261,
+   "text": " you"
+  },
+  {
+   "t": 13963,
+   "type": "token",
+   "index": 262,
+   "text": "’re"
+  },
+  {
+   "t": 13995,
+   "type": "token",
+   "index": 263,
+   "text": " done"
+  },
+  {
+   "t": 14027,
+   "type": "token",
+   "index": 264,
+   "text": ","
+  },
+  {
+   "t": 14059,
+   "type": "token",
+   "index": 265,
+   "text": " either"
+  },
+  {
+   "t": 14090,
+   "type": "token",
+   "index": 266,
+   "text": " side"
+  },
+  {
+   "t": 14121,
+   "type": "token",
+   "index": 267,
+   "text": " can"
+  },
+  {
+   "t": 14152,
+   "type": "token",
+   "index": 268,
+   "text": " broadcast"
+  },
+  {
+   "t": 14183,
+   "type": "token",
+   "index": 269,
+   "text": " the"
+  },
+  {
+   "t": 14214,
+   "type": "token",
+   "index": 270,
+   "text": " latest"
+  },
+  {
+   "t": 14234,
+   "type": "token",
+   "index": 271,
+   "text": " signed"
+  },
+  {
+   "t": 14259,
+   "type": "token",
+   "index": 272,
+   "text": " balance"
+  },
+  {
+   "t": 14259,
+   "type": "iou_request",
+   "amount": "54400",
+   "served": 272
+  },
+  {
+   "t": 14397,
+   "type": "iou_ok",
+   "amount": "54400"
+  },
+  {
+   "t": 14397,
+   "type": "token",
+   "index": 273,
+   "text": " to"
+  },
+  {
+   "t": 14430,
+   "type": "token",
+   "index": 274,
+   "text": " the"
+  },
+  {
+   "t": 14462,
+   "type": "token",
+   "index": 275,
+   "text": " blockchain"
+  },
+  {
+   "t": 14494,
+   "type": "token",
+   "index": 276,
+   "text": "."
+  },
+  {
+   "t": 14524,
+   "type": "token",
+   "index": 277,
+   "text": " The"
+  },
+  {
+   "t": 14556,
+   "type": "token",
+   "index": 278,
+   "text": " smart"
+  },
+  {
+   "t": 14588,
+   "type": "token",
+   "index": 279,
+   "text": " contract"
+  },
+  {
+   "t": 14620,
+   "type": "token",
+   "index": 280,
+   "text": " then"
+  },
+  {
+   "t": 14651,
+   "type": "token",
+   "index": 281,
+   "text": " distributes"
+  },
+  {
+   "t": 14683,
+   "type": "token",
+   "index": 282,
+   "text": " the"
+  },
+  {
+   "t": 14714,
+   "type": "token",
+   "index": 283,
+   "text": " locked"
+  },
+  {
+   "t": 14745,
+   "type": "token",
+   "index": 284,
+   "text": " funds"
+  },
+  {
+   "t": 14776,
+   "type": "token",
+   "index": 285,
+   "text": " according"
+  },
+  {
+   "t": 14809,
+   "type": "iou_request",
+   "amount": "57000",
+   "served": 285
+  },
+  {
+   "t": 14809,
+   "type": "done",
+   "served": 285,
+   "owed": "57000"
+  },
+  {
+   "t": 14958,
+   "type": "iou_ok",
+   "amount": "57000"
+  },
+  {
+   "t": 20450,
+   "type": "closed",
+   "amount": "57000",
+   "txHash": "5887252938c5a4725311e764ae2530b8f30b47c367e748b6a3da528ba3229ac2"
+  }
+ ],
+ "openTxUrl": "https://stellar.expert/explorer/testnet/tx/77ab0b4d1ed902d75a962146ce975f490fe33fa53cbc26acd17b4f2db683225b",
+ "closeTxUrl": "https://stellar.expert/explorer/testnet/tx/5887252938c5a4725311e764ae2530b8f30b47c367e748b6a3da528ba3229ac2",
+ "channelUrl": "https://stellar.expert/explorer/testnet/contract/CCRFWMV2S3ODXWZRPHECGDX6I6OPW7IAGUXDPFRFSI7JRZW6MCA5HCEU"
+}

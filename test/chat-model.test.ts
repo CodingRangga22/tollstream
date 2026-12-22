@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_CHARS, badge, balanceTile, bannerLine, chatMode, clampInput, emptyChat, groupHistory, inChannel, isLocalHostname, parseConversations,
-  recordingLength, recordingToActions, reduceChat, statusText, viewAt, windowLeft, type ChatView,
+  isChatSession, recordingLength, recordingToActions, reduceChat, statusText, viewAt, windowLeft, type ChatView,
 } from "../web/src/chat-model.js";
 import type { AgentStatus, ChatServerMessage } from "../sdk/src/chat-protocol.js";
 import type { Session } from "../web/src/replay.js";
@@ -119,5 +119,33 @@ describe("meter tile after settlement and the banner line", () => {
     expect(bannerLine({ kind: "recording", provider: "groq", model: "openai/gpt-oss-20b" })).toContain("Real model (Groq), recorded session, not live");
     expect(bannerLine({ kind: "local", provider: "groq", model: "openai/gpt-oss-20b", chain: "testnet" })).toContain("Real model (Groq: openai/gpt-oss-20b), live");
     expect(bannerLine({ kind: "local", provider: "mock", model: null, chain: "fake" })).toContain("Mock model, no real LLM · simulated chain");
+  });
+});
+
+describe("recorded chat (several messages, one channel)", () => {
+  const chat = {
+    kind: "chat" as const, channelId: "CHAN", openTx: "OPEN", closeTx: "CLOSE", recordedAt: "x", depositBaseUnits: "1000000", pricePerToken: "200", creditWindow: 48, tokensPerIou: 2,
+    messages: [{ role: "user" as const, text: "first question", t: 0 }, { role: "assistant" as const, text: "a b ", units: 2 }, { role: "user" as const, text: "second question", t: 100 }, { role: "assistant" as const, text: "c ", units: 1 }],
+    events: [
+      { t: 10, type: "token" as const, index: 1, text: "a " }, { t: 20, type: "token" as const, index: 2, text: "b " }, { t: 21, type: "iou_request" as const, amount: "400", served: 2 }, { t: 22, type: "iou_ok" as const, amount: "400" }, { t: 30, type: "done" as const, served: 2, owed: "400" },
+      { t: 110, type: "token" as const, index: 3, text: "c " }, { t: 111, type: "iou_request" as const, amount: "600", served: 3 }, { t: 112, type: "iou_ok" as const, amount: "600" }, { t: 120, type: "done" as const, served: 3, owed: "600" },
+      { t: 200, type: "closed" as const, amount: "600", txHash: "CLOSE" },
+    ],
+  };
+  const timed = recordingToActions(chat, "ignored");
+  it("is recognised and shows two questions, two answers and cumulative totals", () => {
+    expect(isChatSession(chat)).toBe(true);
+    const end = viewAt(timed, recordingLength(timed));
+    expect(end.messages.map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant"]);
+    expect(end.messages[1]).toMatchObject({ text: "a b ", units: 2, paidBase: 400 });
+    expect(end.messages[3]).toMatchObject({ text: "c ", units: 1, paidBase: 200 });
+    expect(end.meter).toMatchObject({ units: 3, ious: 2, signed: 600, closedAmount: 600 });
+    expect(end.status).toBe("settled");
+  });
+  it("places the second question before the answer it triggers, and keeps one open transaction", () => {
+    const mid = viewAt(timed, 105);
+    expect(mid.messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(timed.filter((x) => x.action.type === "opened")).toHaveLength(1);
+    expect(timed.map((x) => x.t)).toEqual([...timed.map((x) => x.t)].sort((a, b) => a - b));
   });
 });

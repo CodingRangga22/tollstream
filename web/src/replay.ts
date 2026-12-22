@@ -56,7 +56,7 @@ export function initialState(s: Pick<Session, "depositBaseUnits" | "pricePerToke
 
 export function apply(st: MeterState, ev: MeterEvent): MeterState {
   switch (ev.type) {
-    case "token": return { ...st, served: ev.index, text: st.text + ev.text, paused: false };
+    case "token": return { ...st, served: ev.index, text: st.text + ev.text, paused: false, done: false };
     case "iou_request": return st;
     case "iou_ok": return { ...st, ious: st.ious + 1, signed: Number(ev.amount), withholding: false };
     case "client_withhold": return { ...st, withholding: true };

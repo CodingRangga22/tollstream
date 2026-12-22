@@ -5,5 +5,19 @@
   "file": "session.json",
   "command": "pnpm demo:guardrails",
   "spender": "policy-limited smart account"
+ },
+ {
+  "id": "groq",
+  "label": "Groq (recorded)",
+  "file": "session-groq.json",
+  "command": "pnpm demo:groq",
+  "spender": "policy-limited smart account"
+ },
+ {
+  "id": "chat",
+  "label": "Chat (recorded)",
+  "file": "session-chat.json",
+  "command": "pnpm exec tsx scripts/record-chat.ts",
+  "spender": "policy-limited smart account"
  }
 ]

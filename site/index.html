@@ -272,7 +272,7 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
       <a class="btn" href="app/">Try the replay <span class="arr">→</span></a>
       <a class="btn ghost" href="https://github.com/CodingRangga22/tollstream" target="_blank" rel="noopener">Read the code <span class="arr">→</span></a>
     </div>
-    <p class="fine">Testnet only · unaudited · TUSD is a test dollar, not USDC · the model is a mock</p>
+    <p class="fine">Testnet only · unaudited · TUSD is a test dollar, not USDC · this replay uses the default mock model; two other recordings use a real model</p>
   </div>
 </section>
 
@@ -283,7 +283,7 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
     <article class="tile" id="receipts">
       <div class="tx-head">
         <h3 style="font:600 22px/1.2 var(--sans);letter-spacing:-.02em">Receipts</h3>
-        <p id="verifyNote">All on Stellar testnet, 2026-12-21 (UTC). <b>Checking against Horizon…</b></p>
+        <p id="verifyNote">All on Stellar testnet, 2026-12-21 and 2026-12-22 (UTC). <b>Checking against Horizon…</b></p>
       </div>
       <div class="txr h" aria-hidden="true"><span>Signature</span><span>UTC</span><span>Instruction</span><span>Result</span></div>
       <div class="txr" data-tx="d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589" data-ok="1">
@@ -321,14 +321,34 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
         <span class="tm">06:53:26</span><code class="ins">open · daily limit used up</code>
         <span class="res bad">REJECTED 3221<small class="ver" data-s="snap">snapshot</small></span>
       </div>
-      <p class="why">Five of these seven failed on purpose. They are the agent key trying things its limits forbid, and the contract refusing. Each failed transaction links to Horizon.</p>
+      <div class="txr" data-tx="77ab0b4d1ed902d75a962146ce975f490fe33fa53cbc26acd17b4f2db683225b" data-ok="1">
+        <a class="sig" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/77ab0b4d1ed902d75a962146ce975f490fe33fa53cbc26acd17b4f2db683225b">77ab0b4d…b683225b</a>
+        <span class="tm">12:04:52</span><code class="ins">open · 0.05 TUSD · real model (Groq)</code>
+        <span class="res ok">SUCCESS<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <div class="txr" data-tx="5887252938c5a4725311e764ae2530b8f30b47c367e748b6a3da528ba3229ac2" data-ok="1">
+        <a class="sig" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/5887252938c5a4725311e764ae2530b8f30b47c367e748b6a3da528ba3229ac2">58872529…a3229ac2</a>
+        <span class="tm">12:05:12</span><code class="ins">close · pay 0.0057, refund 0.0443</code>
+        <span class="res ok">SUCCESS<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <div class="txr" data-tx="0ff2f908aeeab0052f80de4cef9632104ecc4b3beac0d6ad599d2f51e7c758ab" data-ok="1">
+        <a class="sig" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/0ff2f908aeeab0052f80de4cef9632104ecc4b3beac0d6ad599d2f51e7c758ab">0ff2f908…e7c758ab</a>
+        <span class="tm">13:43:02</span><code class="ins">open · 0.1 TUSD · chat, real model</code>
+        <span class="res ok">SUCCESS<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <div class="txr" data-tx="55e4433846a876abd2a2111a925bcd7db7b4886621d2243bc3cf6643337be43b" data-ok="1">
+        <a class="sig" target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/55e4433846a876abd2a2111a925bcd7db7b4886621d2243bc3cf6643337be43b">55e44338…337be43b</a>
+        <span class="tm">13:43:32</span><code class="ins">close · 3 messages, pay 0.00822, refund 0.09178</code>
+        <span class="res ok">SUCCESS<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <p class="why">Five of these eleven failed on purpose. They are the agent key trying things its limits forbid, and the contract refusing. Each failed transaction links to Horizon.</p>
       <div class="foot"><span>Receipts</span><a href="app/#/receipts">All receipts and contracts →</a></div>
     </article>
 
     <!-- Meter -->
     <article class="tile dark" id="meter">
       <div class="bar"><i></i><i></i><i></i><span>Replay of a recorded testnet session · 2× speed</span></div>
-      <div class="stream" aria-label="Answer streamed by the mock model"><p class="out live" id="out"></p></div>
+      <div class="stream" aria-label="Answer streamed by the model in the replay (mock)"><p class="out live" id="out"></p></div>
       <div class="state" data-k="state" data-s="idle" aria-live="polite">Ready</div>
       <div class="readout">
         <div><b data-k="tok">0</b><small>tokens served</small></div>
@@ -447,13 +467,13 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
           <li><b>Gateway.</b> WebSocket stream, IOU verification, a 48-token credit window, settlement on close.</li>
           <li><b>SDK and CLI.</b> <code class="ins">pnpm demo</code>, <code class="ins">pnpm demo:guardrails</code>, <code class="ins">pnpm demo:all</code>. Not published to npm.</li>
           <li><b>Smart account guardrails.</b> OpenZeppelin smart account plus our provider-policy. Four limits proven above; rule expiry is not.</li>
-          <li><b>Web app.</b> A replay of a real recorded session, the guardrails view and the receipts list.</li>
+          <li><b>Web app.</b> A replay of real recorded sessions (mock, real model, recorded chat), the guardrails view and the receipts list.</li>
         </ul>
       </section>
       <section class="dk">
         <h3>Not built, mocked or not proven</h3>
         <ul>
-          <li><b>The model is a mock.</b> A deterministic canned text, no API key and no real LLM.</li>
+          <li><b>The default model is a mock.</b> A deterministic canned text, no API key. Two recorded testnet sessions (one answer, and one chat of 3 messages in one channel) used a real model (Groq, <code class="ins">openai/gpt-oss-20b</code>); the chat was driven by a script over the chat WebSocket, not by clicking in the browser. The public site never calls any model.</li>
           <li><b>No passkey wallet</b> and no policy editor. Admin and agent are Ed25519 keys.</li>
           <li><b>Rule expiry</b> is installed but has no rejected transaction yet.</li>
           <li><b>Gateway disappears.</b> The close-start and refund path, and the gateway's event watcher, are unit-tested with a fake chain and not run live.</li>

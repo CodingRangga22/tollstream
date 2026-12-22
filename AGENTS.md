@@ -16,12 +16,12 @@ Step by step: `pnpm bootstrap`, `pnpm setup:account`, `pnpm demo`, `pnpm demo:gu
 ## Check it
 
 ```bash
-pnpm lint && pnpm test          # tsc, eslint, 75 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
+pnpm lint && pnpm test          # tsc, eslint, 77 vitest tests (parity test reads testnet; SKIP_NETWORK_TESTS=1 skips it)
 cargo test                      # channel and factory
 (cd contracts/provider-policy && cargo test)   # policy reject paths
 ```
 
-Local chat (in development, not recorded on testnet): `pnpm dev:agent`, then `http://localhost:5173/app/#/agent`; `CHAT_CHAIN=fake` runs it without any transaction. See README "Chat lokal". The public site only replays recordings.
+Local chat (recorded once on testnet, 2026-12-22, driven by `scripts/record-chat.ts`; see README "Chat lokal"): `pnpm dev:agent`, then `http://localhost:5173/app/#/agent`; `CHAT_CHAIN=fake` runs it without any transaction. See README "Chat lokal". The public site only replays recordings.
 
 Evidence for the on-chain rejections: `deployments/rejections.json` (decoded diagnostic events) and the README section "Rejections, on-chain".
 

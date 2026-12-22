@@ -185,7 +185,7 @@ export async function renderAgent(main: HTMLElement): Promise<() => void> {
     el.textContent = "";
     for (const r of recordings) {
       const cur = shown.kind === "recording" && shown.rec.src.id === r.src.id;
-      el.append(recEl(`<button type="button" class="hi" data-rec="${esc(r.src.id)}"${cur ? ' aria-current="true"' : ""}><span class="t">${esc(r.src.label)} replay</span><span class="s">${r.tokens} tokens · ${tusd(r.paid)} TUSD · recorded${r.session.provider === "groq" ? ", real model" : ", mock model"}</span></button>`));
+      el.append(recEl(`<button type="button" class="hi" data-rec="${esc(r.src.id)}"${cur ? ' aria-current="true"' : ""}><span class="t">${esc(r.src.label)}${r.src.label.includes("recorded") ? "" : " replay"}</span><span class="s">${r.tokens} tokens · ${tusd(r.paid)} TUSD · recorded${r.session.provider === "groq" ? ", real model" : ", mock model"}</span></button>`));
     }
   }
 
