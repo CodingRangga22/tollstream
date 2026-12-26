@@ -1,5 +1,9 @@
 # Tollstream
 
+- Demo video: https://www.youtube.com/watch?v=r84MEdWTs_A
+- Live site (replays recorded sessions): https://tollstream.ranswebthree.workers.dev
+- Testnet only. Unaudited. No token and no official contract address (CA): Tollstream has no token.
+
 ## Lihat tanpa memasang apa pun
 
 Buka **https://tollstream.ranswebthree.workers.dev** (landing) dan **https://tollstream.ranswebthree.workers.dev/app/** (aplikasi). Aplikasi itu memutar ulang (replay) sesi testnet yang direkam dari `pnpm demo:guardrails`; ini bukan sesi live. Anda juga bisa membuka tautan transaksi dan kontrak di stellar.expert dan Horizon. Testnet saja, belum diaudit, model default adalah mock (dua sesi rekaman memakai model asli, ditandai jelas), TUSD adalah dolar uji.
