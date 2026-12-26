@@ -3,6 +3,9 @@ import {
   type IouLine, type MeterEvent, type MeterState, type Session,
 } from "./replay.js";
 import { esc, getJson, link, pill, short } from "./util.js";
+import { isLocalHostname } from "./chat-model.js";
+
+const PUBLIC_OFF = "Off on the public site by design (shared key and shared limit). Run pnpm dev:agent.";
 
 const EXPERT_TX = "https://stellar.expert/explorer/testnet/tx/";
 let autoplayed = false;
@@ -218,6 +221,11 @@ async function mount(main: HTMLElement, sources: Source[], src: Source, pick: (i
 
   main.querySelectorAll<HTMLButtonElement>("button[data-src]").forEach((b) => b.addEventListener("click", () => { if (b.dataset["src"] !== src.id) void pick(b.dataset["src"] ?? src.id); }));
   $("m-replay").addEventListener("click", () => setMode("replay"));
+  if (!isLocalHostname(location.hostname)) {
+    const lb = $("m-live") as HTMLButtonElement;
+    lb.disabled = true; lb.title = PUBLIC_OFF; lb.setAttribute("aria-describedby", "modenote");
+    liveNote = PUBLIC_OFF; setMode(mode);
+  }
   $("m-live").addEventListener("click", () => {
     if (liveAvailable) return setMode("live");
     if (connecting) return;

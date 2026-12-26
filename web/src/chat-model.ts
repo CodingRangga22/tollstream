@@ -8,7 +8,7 @@ import type { Session } from "./replay.js";
 export const MAX_CHARS = 500;
 export const GATEWAY_HTTP = "http://localhost:8787";
 export const GATEWAY_WS = "ws://localhost:8787/chat";
-export const PUBLIC_NOTICE = "Live chat needs a local gateway. Run pnpm dev:agent. This page replays recorded sessions.";
+export const PUBLIC_NOTICE = "Off on the public site by design (shared key and shared limit). Run pnpm dev:agent.";
 export const TOKEN_UNITS = 10_000_000;
 export const tusd = (base: number | string | bigint): string => (Number(base) / TOKEN_UNITS).toFixed(7);
 
