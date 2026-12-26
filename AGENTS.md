@@ -21,7 +21,7 @@ cargo test                      # channel and factory
 (cd contracts/provider-policy && cargo test)   # policy reject paths
 ```
 
-Local chat (recorded once on testnet, 2026-12-22, driven by `scripts/record-chat.ts`; see README "Chat lokal"): `pnpm dev:agent`, then `http://localhost:5173/app/#/agent`; `CHAT_CHAIN=fake` runs it without any transaction. See README "Chat lokal". The public site only replays recordings.
+Local chat (recorded once on testnet, 2026-12-22, driven by `scripts/record-chat.ts`; see README "Local chat"): `pnpm dev:agent`, then `http://localhost:5173/app/#/agent`; `CHAT_CHAIN=fake` runs it without any transaction. See README "Local chat". The public site only replays recordings.
 
 Evidence for the on-chain rejections: `deployments/rejections.json` (decoded diagnostic events) and the README section "Rejections, on-chain".
 

@@ -4,11 +4,9 @@
 - Live site (replays recorded sessions): https://tollstream.ranswebthree.workers.dev
 - Testnet only. Unaudited. No token and no official contract address (CA): Tollstream has no token.
 
-## Lihat tanpa memasang apa pun
+## See it without installing anything
 
-Buka **https://tollstream.ranswebthree.workers.dev** (landing) dan **https://tollstream.ranswebthree.workers.dev/app/** (aplikasi). Aplikasi itu memutar ulang (replay) sesi testnet yang direkam dari `pnpm demo:guardrails`; ini bukan sesi live. Anda juga bisa membuka tautan transaksi dan kontrak di stellar.expert dan Horizon. Testnet saja, belum diaudit, model default adalah mock (dua sesi rekaman memakai model asli, ditandai jelas), TUSD adalah dolar uji.
-
-*In English: open the link above to see a replay of a recorded testnet session and check the evidence, with nothing to install. It is a recording, not live.*
+Open **https://tollstream.ranswebthree.workers.dev** (landing page) and **https://tollstream.ranswebthree.workers.dev/app/** (web app). The app replays a testnet session recorded from `pnpm demo:guardrails`; it is not a live session. You can also open the transaction and contract links on stellar.expert and Horizon. Testnet only, unaudited. The default model is a mock (two recorded sessions use a real model and are clearly labelled). TUSD is a test dollar.
 
 
 Pay-per-token AI inference over Stellar one-way payment channels, spent from an OpenZeppelin smart account whose agent key is limited by on-chain policies.
@@ -150,7 +148,7 @@ It repeats the same caveats everywhere: testnet only, unaudited, default mock mo
 ```bash
 pnpm web:data     # rebuild web/public/data/*.json from deployments/ (committed, so a deploy needs no Rust or Stellar CLI)
 pnpm web:dev      # local dev server (http://localhost:5173/app/)
-pnpm dev:agent    # gateway with local chat + web dev server (see "Chat lokal")
+pnpm dev:agent    # gateway with local chat + web dev server (see "Local chat")
 pnpm web:build    # static build: dist/ = landing page (/), dist/app/ = web app (/app/)
 ```
 
@@ -158,9 +156,9 @@ pnpm web:build    # static build: dist/ = landing page (/), dist/app/ = web app 
 
 **Testnet resets.** Stellar's testnet is reset from time to time. After a reset the contracts and transactions linked here stop resolving on stellar.expert and Horizon. The evidence is kept in the repository: `deployments/testnet.json` (IDs and hashes), `deployments/rejections.json` (decoded events of the failed transactions) and the session recordings `deployments/session.json` and `deployments/session-guardrails.json`. Re-running `pnpm demo:all` recreates everything on the new testnet.
 
-## Jalankan dengan model asli (opsional)
+## Run with a real model (optional)
 
-*Run with a real model (optional).* The default is the mock. You can point the gateway at Groq instead; this costs nothing on the free tier but needs your own key.
+The default is the mock. You can point the gateway at Groq instead; this costs nothing on the free tier but needs your own key.
 
 1. Create a key at <https://console.groq.com> and put it in the git-ignored `.env`: `GROQ_API_KEY=...` (the key is only ever read by the gateway process; it is never logged, sent to a browser, written to `deployments/*.json` or committed).
 2. Pick a model that Groq lists as active (`GET https://api.groq.com/openai/v1/models` with your key). The default is `openai/gpt-oss-20b`, which was listed as active on 2026-12-21; override with `GROQ_MODEL`.
@@ -170,7 +168,7 @@ Details. The prompt is fixed on the server (a client cannot send free text to Gr
 
 Free-tier limits, which can change: Groq's rate-limit page lists `openai/gpt-oss-20b` at 10 requests per minute, 100 requests per day, 8,000 tokens per minute and 200,000 tokens per day (the page calls these the base limits and does not say which plan, so check your own account). A real response on 2026-12-21 carried `x-ratelimit-limit-requests: 100` and `x-ratelimit-limit-tokens: 8000`.
 
-## Chat lokal (Agent tab, in development)
+## Local chat (Agent tab, in development)
 
 The **Agent** tab (`/app/#/agent`) is a three-pane chat: history on the left, the conversation in the middle, the payment meter on the right. It works in two modes:
 
@@ -241,7 +239,7 @@ What this does **not** prove: it does not test rule expiry, and it does not prov
 ## What is mocked / known limitations
 
 - **Mock model by default.** Unless you opt in to Groq (next section), the "LLM" is a deterministic canned text: no API key and no real model. CI, the tests and the public site use only the mock. The public site only replays recordings and never calls any model API. Live chat and the rejection demos are off on this public site by design: they would spend one shared testnet account, one shared Groq key and one shared daily limit. Run `pnpm dev:agent` to try them with your own keys.
-- **Real-model sessions: one answer and one chat, each recorded once.** On 2026-12-22 (after the daily window reset) `pnpm demo:groq` ran once on testnet with `openai/gpt-oss-20b`, and one chat of 3 messages ran once in a single channel (see "Chat lokal"). Each was run exactly once, with small deposits (0.05 and 0.1 TUSD); the Groq rate-limit numbers are only the response headers we saw (100 requests, 8000 tokens), not a measured quota.
+- **Real-model sessions: one answer and one chat, each recorded once.** On 2026-12-22 (after the daily window reset) `pnpm demo:groq` ran once on testnet with `openai/gpt-oss-20b`, and one chat of 3 messages ran once in a single channel (see "Local chat"). Each was run exactly once, with small deposits (0.05 and 0.1 TUSD); the Groq rate-limit numbers are only the response headers we saw (100 requests, 8000 tokens), not a measured quota.
 - **The recorded chat was driven by a script, not by clicking.** `scripts/record-chat.ts` talks to the same `/chat` WebSocket the Agent tab uses, so the gateway, channel and IOU path are the real ones, but the browser UI has not been used on a real-chain conversation. Live chat in the browser is tested against a fake chain only.
 - **A priced unit is a stream chunk.** What the payer is charged for is one text chunk (one stream delta) from the model, not a tokenizer token. The price stays 200 base units (0.00002 TUSD) per unit, an IOU is asked every 16 units and the credit window is 48 units. With the mock one word is one unit.
 - **TUSD, not USDC.** The bootstrap script issues its own test dollar "TUSD" and its contract, because testnet USDC cannot be obtained by a script. The site and the README label it "TUSD (test dollar)".
