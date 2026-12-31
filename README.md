@@ -1,12 +1,12 @@
 # Tollstream
 
 - Demo video: https://www.youtube.com/watch?v=r84MEdWTs_A
-- Live site (replays recorded sessions): https://tollstream.ranswebthree.workers.dev
+- Live site (replays recorded sessions): https://tollstream.xyz
 - Testnet only. Unaudited. No token and no official contract address (CA): Tollstream has no token.
 
 ## See it without installing anything
 
-Open **https://tollstream.ranswebthree.workers.dev** (landing page) and **https://tollstream.ranswebthree.workers.dev/app/** (web app). The app replays a testnet session recorded from `pnpm demo:guardrails`; it is not a live session. You can also open the transaction and contract links on stellar.expert and Horizon. Testnet only, unaudited. The default model is a mock (two recorded sessions use a real model and are clearly labelled). TUSD is a test dollar.
+Open **https://tollstream.xyz** (landing page) and **https://tollstream.xyz/app/** (web app). The app replays a testnet session recorded from `pnpm demo:guardrails`; it is not a live session. You can also open the transaction and contract links on stellar.expert and Horizon. Testnet only, unaudited. The default model is a mock (two recorded sessions use a real model and are clearly labelled). TUSD is a test dollar.
 
 
 Pay-per-token AI inference over Stellar one-way payment channels, spent from an OpenZeppelin smart account whose agent key is limited by on-chain policies.
