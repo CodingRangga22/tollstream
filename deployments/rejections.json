@@ -768,6 +768,145 @@
         ]
       },
       "simulationNote": "simulation at submit time, same arguments; footprint and resources copied from the successful open d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589"
+    },
+    {
+      "name": "agent rule expired",
+      "attempt": "open(to=provider, 500000) after the agent's rules expired",
+      "txHash": "4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19",
+      "status": "FAILED",
+      "ledger": 6538269,
+      "errors": [
+        {
+          "eventIndex": 2,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 3002
+        },
+        {
+          "eventIndex": 3,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 3002
+        },
+        {
+          "eventIndex": 5,
+          "thrownIn": "channel factory",
+          "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+          "errorType": "system",
+          "errorCode": 6
+        },
+        {
+          "eventIndex": 6,
+          "thrownIn": "channel factory",
+          "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+          "errorType": "system",
+          "errorCode": 6
+        }
+      ],
+      "firstError": {
+        "eventIndex": 2,
+        "thrownIn": "smart account",
+        "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+        "errorType": "contract",
+        "errorCode": 3002
+      },
+      "callSequence": [
+        "fn_call open",
+        "fn_call __check_auth"
+      ],
+      "systemLevelErrors": [
+        "system:6"
+      ],
+      "footprint": {
+        "readOnlyCount": 22,
+        "readWriteCount": 6,
+        "keyTypes": {
+          "account": 1,
+          "contractData": 21,
+          "contractCode": 6
+        },
+        "containsTrustlineKey": false,
+        "contractsTouched": [
+          "ed25519 verifier",
+          "smart account",
+          "TUSD token (SAC)",
+          "spending-limit policy",
+          "provider-policy",
+          "channel factory",
+          "unknown contract"
+        ],
+        "unknownContractsInFootprint": [
+          "CC6WOMJHN7UVENV5WTMWM4BB7HDVCXIVZDIPWRHXOGBWH526M7ZUJEJN"
+        ]
+      },
+      "allEventsCount": 28,
+      "horizonSuccessful": false,
+      "horizonLedger": 6538269,
+      "createdAtUtc": "2026-12-31T11:03:27Z",
+      "resultXdr": "AAAAAAAATXD/////AAAAAQAAAAAAAAAY/////gAAAAA=",
+      "expiry": {
+        "ruleIds": [
+          1,
+          2,
+          3
+        ],
+        "validUntilOnChain": [
+          6479421,
+          6479421,
+          6479421
+        ],
+        "refusedAtLedger": 6538269
+      },
+      "restoreTx": "7940de8633e2c674db7dc048f1beb68c6df5a7303507df978545a6570fdc6b0f",
+      "simulation": {
+        "accepted": false,
+        "simulateTransactionError": "HostError: Error(Auth, InvalidAction)",
+        "errors": [
+          {
+            "eventIndex": 2,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 3002
+          },
+          {
+            "eventIndex": 3,
+            "thrownIn": "smart account",
+            "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+            "errorType": "contract",
+            "errorCode": 3002
+          },
+          {
+            "eventIndex": 5,
+            "thrownIn": "channel factory",
+            "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+            "errorType": "system",
+            "errorCode": 6
+          },
+          {
+            "eventIndex": 6,
+            "thrownIn": "channel factory",
+            "contract": "CDWHVAOPWUY7MQP3X4LCEY6RD3IBGSPZIRMMRYIYQFPYDZQTJFVKHQBN",
+            "errorType": "system",
+            "errorCode": 6
+          }
+        ],
+        "firstError": {
+          "eventIndex": 2,
+          "thrownIn": "smart account",
+          "contract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+          "errorType": "contract",
+          "errorCode": 3002
+        },
+        "callSequence": [
+          "fn_call open",
+          "fn_call __check_auth"
+        ]
+      },
+      "simulationNote": "simulation at submit time, same arguments; footprint and resources copied from the successful open d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589"
     }
   ]
 }

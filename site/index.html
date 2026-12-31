@@ -7,7 +7,7 @@
 <meta name="description" content="Tollstream is an inference gateway on Stellar testnet. An agent pays per token over a one-way payment channel and spends from a smart account with on-chain limits. Entry for Stellar Hacks: Full Orbit.">
 <meta property="og:title" content="Tollstream: pay for AI by the token">
 <meta property="og:description" content="An agent pays per token over a Stellar payment channel. Two on-chain transactions per session. Testnet, unaudited.">
-<meta property="og:image" content="https://tollstream.ranswebthree.workers.dev/og-image.png">
+<meta property="og:image" content="https://tollstream.xyz/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -283,7 +283,7 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
     <article class="tile" id="receipts">
       <div class="tx-head">
         <h3 style="font:600 22px/1.2 var(--sans);letter-spacing:-.02em">Receipts</h3>
-        <p id="verifyNote">All on Stellar testnet, 2026-12-21 and 2026-12-22 (UTC). <b>Checking against Horizon…</b></p>
+        <p id="verifyNote">All on Stellar testnet, 2026-12-21, 12-22 and 12-31 (UTC). <b>Checking against Horizon…</b></p>
       </div>
       <div class="txr h" aria-hidden="true"><span>Signature</span><span>UTC</span><span>Instruction</span><span>Result</span></div>
       <div class="txr" data-tx="d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589" data-ok="1">
@@ -341,7 +341,12 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
         <span class="tm">13:43:32</span><code class="ins">close · 3 messages, pay 0.00822, refund 0.09178</code>
         <span class="res ok">SUCCESS<small class="ver" data-s="snap">snapshot</small></span>
       </div>
-      <p class="why">Five of these eleven failed on purpose. They are the agent key trying things its limits forbid, and the contract refusing. Each failed transaction links to Horizon.</p>
+      <div class="txr" data-tx="4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19" data-ok="0">
+        <a class="sig" target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19">4ef7c9b8…85d96f19</a>
+        <span class="tm">11:03:27</span><code class="ins">open · after the rules expired · Dec 31</code>
+        <span class="res bad">REJECTED 3002<small class="ver" data-s="snap">snapshot</small></span>
+      </div>
+      <p class="why">Six of these twelve failed on purpose. They are the agent key trying things its limits forbid, and the contract refusing. Each failed transaction links to Horizon.</p>
       <div class="foot"><span>Receipts</span><a href="app/#/receipts">All receipts and contracts →</a></div>
     </article>
 
@@ -375,7 +380,7 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
         <div class="ln"><span class="no">✗</span><span>transfer from the agent key to a random contract address<small>rejected 4308 · same rule</small></span></div>
         <div class="ln"><span class="yes">✓</span><span>open a channel with the approved provider, 0.5 TUSD<small>accepted · <a target="_blank" rel="noopener" href="https://stellar.expert/explorer/testnet/tx/d095afded8e1d33fdcb85738664b385844e3eac07b13a8bab9d141ceff72f589">d095afde…ff72f589</a></small></span></div>
         <div class="ln"><span class="no">✗</span><span>open a channel, valid in every way, after the 3 TUSD per 24 h limit is used up<small>rejected 3221 · spending limit exceeded · <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/d7249a1b415b7323fbc1d398a61f3d8f25dead7e85c3a0ef017324342ee8ce2e">failed transaction</a></small></span></div>
-        <div class="ln"><span class="dim">·</span><span class="dim">rule expiry, ledger 6479421: installed, not yet proven</span></div>
+        <div class="ln"><span class="no">✗</span><span>open a channel after the agent's rules expired (ledger 6479421)<small>rejected 3002 · no valid rule · <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19">failed transaction</a></small></span></div>
       </div>
       <div class="foot"><span>Guardrails</span><a href="app/#/guardrails">Rejected transactions, decoded →</a></div>
     </article>
@@ -451,7 +456,7 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
       <div class="grow"><h3>Per-channel deposit cap</h3><p>One channel can hold at most 1 TUSD in this setup. An open of 2 TUSD was rejected with error 4305: <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/8abc70049737a18080eaccbc41fb7b84b31e5f0affa25790fb4620901e933c0c">failed transaction</a>.</p><span class="pill proven">✓ Proven on-chain</span></div>
       <div class="grow"><h3>No direct transfers</h3><p>The agent key cannot move TUSD except as the deposit of an approved open. Rejected with error 4308, to the provider and to a random address: <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/1a83a28b54c1ed3914f18bdf09a130b0dc7431e68f5a459a8e3ddb3b7e858950">one</a>, <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/65c3c71e253530772e5898df674542fe318f9f702628192655e4cada48c9f17a">two</a>.</p><span class="pill proven">✓ Proven on-chain</span></div>
       <div class="grow"><h3>Daily spending limit</h3><p>OpenZeppelin spending-limit policy, 3 TUSD per 17,280 ledgers (about 24 hours). Once the window was used up, an open to the approved provider under the cap was refused with error 3221 (<code class="ins">SpendingLimitExceeded</code>): <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/d7249a1b415b7323fbc1d398a61f3d8f25dead7e85c3a0ef017324342ee8ce2e">failed transaction</a>.</p><span class="pill proven">✓ Proven on-chain</span></div>
-      <div class="grow"><h3>Rule expiry</h3><p>The agent's rule is valid until ledger 6479421. Installed. Not yet shown by a rejected transaction.</p><span class="pill not">◌ Installed, not proven</span></div>
+      <div class="grow"><h3>Rule expiry</h3><p>The agent's rules were valid until ledger 6479421. After that, an open to the approved provider under the cap was refused at ledger 6538269 with error 3002 (<code class="ins">UnvalidatedContext</code>): <a target="_blank" rel="noopener" href="https://horizon-testnet.stellar.org/transactions/4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19">failed transaction</a>.</p><span class="pill proven">✓ Proven on-chain</span></div>
     </div>
   </div>
 </section>
@@ -466,7 +471,7 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
           <li><b>Channel contracts.</b> A factory and the one-way channel, vendored from stellar-experimental/one-way-channel (Apache-2.0), with cargo tests.</li>
           <li><b>Gateway.</b> WebSocket stream, IOU verification, a 48-token credit window, settlement on close.</li>
           <li><b>SDK and CLI.</b> <code class="ins">pnpm demo</code>, <code class="ins">pnpm demo:guardrails</code>, <code class="ins">pnpm demo:all</code>. Not published to npm.</li>
-          <li><b>Smart account guardrails.</b> OpenZeppelin smart account plus our provider-policy. Four limits proven above; rule expiry is not.</li>
+          <li><b>Smart account guardrails.</b> OpenZeppelin smart account plus our provider-policy. All five limits above are proven by rejected transactions.</li>
           <li><b>Web app.</b> A replay of real recorded sessions (mock, real model, recorded chat), the guardrails view and the receipts list.</li>
         </ul>
       </section>
@@ -475,7 +480,6 @@ footer nav a{text-decoration:none;color:var(--ink)}footer nav a:hover{text-decor
         <ul>
           <li><b>The default model is a mock.</b> A deterministic canned text, no API key. Two recorded testnet sessions (one answer, and one chat of 3 messages in one channel) used a real model (Groq, <code class="ins">openai/gpt-oss-20b</code>); the chat was driven by a script over the chat WebSocket, not by clicking in the browser. The public site never calls any model.</li>
           <li><b>No passkey wallet</b> and no policy editor. Admin and agent are Ed25519 keys.</li>
-          <li><b>Rule expiry</b> is installed but has no rejected transaction yet.</li>
           <li><b>Gateway disappears.</b> The close-start and refund path, and the gateway's event watcher, are unit-tested with a fake chain and not run live.</li>
           <li><b>Planned, not built:</b> OpenZeppelin Relayer sponsorship and time-based pricing with millisecond timestamps. <code class="ins">@stellar/mpp</code> is not used; IOUs are signed directly with stellar-sdk.</li>
           <li><b>Testnet resets</b> from time to time. The evidence is kept in <code class="ins">deployments/*.json</code> in the repo.</li>
@@ -569,10 +573,10 @@ if(cp)cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeT
       else{st.textContent='differs from snapshot';st.dataset.s='bad'}
     }catch(e){st.textContent='snapshot'}
   }));
-  if(match===rows.length)note.innerHTML='All on Stellar testnet, 2026-12-21 (UTC). <b>'+match+' of '+rows.length+' just checked against Horizon.</b>';
-  else if(!reached&&!gone)note.innerHTML='All on Stellar testnet, 2026-12-21 (UTC). <b>Snapshot shown: Horizon was not reachable from this browser.</b>';
-  else if(gone===rows.length)note.innerHTML='All on Stellar testnet, 2026-12-21 (UTC). <b>Snapshot shown: Stellar testnet may have been reset since 2026-12-21.</b>';
-  else note.innerHTML='All on Stellar testnet, 2026-12-21 (UTC). <b>'+match+' of '+rows.length+' verified live; the others show the snapshot.</b>';
+  if(match===rows.length)note.innerHTML='All on Stellar testnet, 2026-12-21, 12-22 and 12-31 (UTC). <b>'+match+' of '+rows.length+' just checked against Horizon.</b>';
+  else if(!reached&&!gone)note.innerHTML='All on Stellar testnet, 2026-12-21, 12-22 and 12-31 (UTC). <b>Snapshot shown: Horizon was not reachable from this browser.</b>';
+  else if(gone===rows.length)note.innerHTML='All on Stellar testnet, 2026-12-21, 12-22 and 12-31 (UTC). <b>Snapshot shown: Stellar testnet may have been reset since 2026-12-21.</b>';
+  else note.innerHTML='All on Stellar testnet, 2026-12-21, 12-22 and 12-31 (UTC). <b>'+match+' of '+rows.length+' verified live; the others show the snapshot.</b>';
 })();
 
 /* meter: replays the recorded session that the web app also uses */

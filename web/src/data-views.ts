@@ -35,7 +35,7 @@ export async function renderGuardrails(main: HTMLElement): Promise<() => void> {
     ${approved ? `<p>For contrast, the approved path works: the same smart account opened and closed a channel with the allowed provider (${link(approved.openUrl, "open tx")}, ${link(approved.closeUrl, "close tx")}).</p>` : ""}
     <p class="lede" id="why-off">Live chat and the rejection demos are off on this public site by design: they would spend one shared testnet account, one shared Groq key and one shared daily limit. Run <code>pnpm dev:agent</code> to try them with your own keys.</p>
     <div class="sec"><h2>Rejected transactions</h2>
-    <p class="lede">Each one was submitted to testnet and failed. The first error in each is a contract error thrown inside a policy contract: <code>provider-policy</code>, or OpenZeppelin's spending-limit policy for the daily limit (the same code appears again in the smart account, plus a system-level escalation in the factory). Failed transactions link to Horizon.</p>
+    <p class="lede">Each one was submitted to testnet and failed. The first error in each is a contract error thrown inside a policy contract: <code>provider-policy</code>, or OpenZeppelin's spending-limit policy for the daily limit (the same code appears again in the smart account, plus a system-level escalation in the factory).${g.rejections.some((x) => x.errorCode === 3002) ? " The expired rule is refused by the smart account itself, before any policy runs." : ""} Failed transactions link to Horizon.</p>
     ${g.rejections.map((x) => `
       <article class="rej">
         <div class="rhead">${pill("x", `Rejected, error ${x.errorCode}`, true)}<h3>${esc(x.name)}</h3></div>

@@ -135,6 +135,7 @@ export class PolicyRejection extends TollstreamError {
 const CONTRACT_ERROR = /Error\(Contract, #(\d+)\)|"type":"contract","code":(\d+)/;
 
 const ERROR_NAMES: Record<string, string> = {
+  "3002": "the selected context rule does not validate (expired, or wrong target)",
   "4300": "provider-policy not installed on this rule",
   "4302": "no authenticated signer",
   "4303": "function not allowed by the agent's rules",

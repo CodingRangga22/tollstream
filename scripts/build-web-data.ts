@@ -36,7 +36,10 @@ const t = read<Testnet>("deployments/testnet.json");
 const rej = read<Rejections>("deployments/rejections.json");
 const session = read<Record<string, unknown>>("deployments/session-guardrails.json");
 
+const expired = rej.cases.find((c) => c.name === "agent rule expired");
+
 const MEANING: Record<number, string> = {
+  3002: `the same kind of open the agent could make before is refused, because its rules expired at ledger ${t.smartAccount.limits.validUntilLedger}`,
   4304: "provider is not on the approved list",
   4305: "deposit is above the per-channel cap",
   4308: "transfer is not the deposit of an approved open",
@@ -72,7 +75,7 @@ write("guardrails.json", {
     { id: "cap", label: "Per-channel deposit cap", detail: `Deposits above ${Number(t.smartAccount.limits.perChannelCap) / 1e7} TUSD are refused (error 4305).`, proven: true },
     { id: "transfer", label: "No direct transfers", detail: "The agent key cannot move TUSD except as the deposit of an approved open (error 4308).", proven: true },
     { id: "daily", label: "Daily spending limit", detail: `${Number(t.smartAccount.limits.dailyLimit) / 1e7} TUSD per ${t.smartAccount.limits.periodLedgers} ledgers (about 24 h), OpenZeppelin spending-limit policy. An open that would exceed it is refused (error 3221).`, proven: true },
-    { id: "expiry", label: "Rule expiry", detail: `Agent rule valid until ledger ${t.smartAccount.limits.validUntilLedger}.`, proven: false },
+    { id: "expiry", label: "Rule expiry", detail: `Agent rule valid until ledger ${t.smartAccount.limits.validUntilLedger}.${expired ? ` An open at ledger ${expired.ledger} was refused (error 3002).` : ""}`, proven: expired !== undefined },
   ],
   rejections: rej.cases.map((c) => ({
     name: c.name,

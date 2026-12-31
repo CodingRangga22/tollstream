@@ -6,11 +6,13 @@
  * Writes deployments/rejections.json. With `--submit-new` it also submits the attempts listed in NEW_CASES.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { StrKey, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
+import {
+  Account, Contract, Operation, SorobanDataBuilder, StrKey, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr,
+} from "@stellar/stellar-sdk";
 import { txLink } from "../sdk/src/chain.js";
 import { loadAccountEnv } from "../sdk/src/env.js";
 import { openCall, rejectionAttempts, validOpenDonor } from "../sdk/src/account-channel.js";
-import { prepareAccountCall, submitExpectedFailure } from "../sdk/src/smart-account.js";
+import { prepareAccountCall, sendAndWait, submitExpectedFailure } from "../sdk/src/smart-account.js";
 
 const env = loadAccountEnv();
 const srv = new rpc.Server(env.chain.rpcUrl);
@@ -158,12 +160,100 @@ async function dailyLimitCase(): Promise<unknown> {
   };
 }
 
+/**
+ * Contract instances and code that nobody touches for about 7 days are archived on testnet. RPC simulation restores
+ * them on its own, but the expected failures borrow a footprint instead, and a borrowed footprint that names an
+ * archived entry fails before any contract runs. So restore those entries first, in a transaction of its own.
+ */
+async function restoreArchived(donor: rpc.Api.SimulateTransactionSuccessResponse): Promise<string | undefined> {
+  const fp = donor.transactionData.build().resources.footprint;
+  const found = await srv.getLedgerEntries(...fp.readOnly, ...fp.readWrite);
+  const archived = found.entries
+    .filter((e) => e.key.type === "contractData" || e.key.type === "contractCode")
+    .filter((e) => (e.liveUntilLedgerSeq ?? 0) < found.latestLedger)
+    .map((e) => e.key);
+  if (archived.length === 0) return undefined;
+  console.log(`restoring ${archived.length} archived ledger entries`);
+  const tx = new TransactionBuilder(await srv.getAccount(env.issuer.publicKey()), { fee: "10000000", networkPassphrase: env.chain.passphrase })
+    .setSorobanData(new SorobanDataBuilder().setReadWrite(archived).build())
+    .addOperation(Operation.restoreFootprint({}))
+    .setTimeout(120)
+    .build();
+  const sim = await srv.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) throw new Error(`restore simulation failed: ${sim.error}`);
+  const final = rpc.assembleTransaction(tx, sim).build();
+  final.sign(env.issuer);
+  return (await sendAndWait(srv, final)).hash;
+}
+
+/** Reads `valid_until` of one context rule from the account contract (simulation only, nothing is submitted). */
+async function ruleValidUntil(id: number): Promise<number> {
+  const tx = new TransactionBuilder(new Account(env.issuer.publicKey(), "0"), { fee: "100", networkPassphrase: env.chain.passphrase })
+    .addOperation(new Contract(env.accountId).call("get_context_rule", nativeToScVal(id, { type: "u32" })))
+    .setTimeout(0)
+    .build();
+  const sim = await srv.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim) || !sim.result) throw new Error(`could not read context rule ${id}`);
+  const rule = scValToNative(sim.result.retval) as { valid_until?: number };
+  if (typeof rule.valid_until !== "number") throw new Error(`context rule ${id} has no expiry`);
+  return rule.valid_until;
+}
+
+/**
+ * Sixth case: the same kind of small, valid open that the agent key could make before, sent after the agent's rules
+ * expired. OpenZeppelin checks the rule's `valid_until` first in __check_auth and throws UnvalidatedContext (3002),
+ * before it verifies the signature or calls any policy. 3002 also covers a rule of the wrong type, so the stored case
+ * records the on-chain `valid_until` of each rule next to the ledger that refused the call. The rule ids and the kind
+ * of call are the ones the account accepted before expiry (see the donor open).
+ */
+const UNVALIDATED_CONTEXT = 3002;
+const EXPIRY_CASE = "agent rule expired";
+
+async function expiryCase(): Promise<unknown> {
+  const ids = [env.rules.open, env.rules.token, env.rules.default];
+  const validUntil: number[] = [];
+  for (const id of ids) validUntil.push(await ruleValidUntil(id));
+  const latest = (await srv.getLatestLedger()).sequence;
+  if (validUntil.some((v) => v >= latest)) throw new Error(`the rules are still valid (until ${validUntil.join(", ")}; latest ledger ${latest}), refusing to submit`);
+
+  const amount = 500_000n;
+  const open = openCall(env, amount, env.provider.publicKey());
+  const session = JSON.parse(readFileSync("deployments/session-guardrails.json", "utf8")) as { openTx: string };
+  const donor = await donorFromOnChainOpen(session.openTx);
+  const sim = await simulationText(open);
+  if (sim.accepted) throw new Error("the open was accepted by simulation, refusing to submit");
+  if (Number(sim.firstError?.errorCode) !== UNVALIDATED_CONTEXT) throw new Error(`expected error ${UNVALIDATED_CONTEXT} but simulation says: ${sim.simulateTransactionError}`);
+
+  const restoreTx = await restoreArchived(donor);
+  const failed = await submitExpectedFailure(open, donor);
+  const decoded = await decodeTx(failed.hash);
+  if (Number(decoded.firstError?.errorCode) !== UNVALIDATED_CONTEXT) throw new Error(`${failed.hash} failed, but not with ${UNVALIDATED_CONTEXT}: not storing it as proof of expiry`);
+  return {
+    name: EXPIRY_CASE,
+    attempt: `open(to=provider, ${amount}) after the agent's rules expired`,
+    ...decoded,
+    ...(await horizonView(failed.hash)),
+    expiry: { ruleIds: ids, validUntilOnChain: validUntil, refusedAtLedger: decoded.ledger },
+    restoreTx,
+    simulation: sim,
+    simulationNote: `simulation at submit time, same arguments; footprint and resources copied from the successful open ${session.openTx}`,
+  };
+}
+
 async function main(): Promise<void> {
+  if (process.argv.includes("--expiry")) {
+    const doc = JSON.parse(readFileSync("deployments/rejections.json", "utf8")) as { cases: { name: string }[] };
+    if (doc.cases.length < 5) throw new Error("expected the five earlier cases in deployments/rejections.json");
+    const sixth = (await expiryCase()) as { name: string; txHash: string };
+    writeFileSync("deployments/rejections.json", JSON.stringify({ ...doc, cases: [...doc.cases.slice(0, 5), sixth] }, null, 2) + "\n");
+    console.log(`stored the expiry case in deployments/rejections.json\n${sixth.txHash}`);
+    return;
+  }
   if (process.argv.includes("--daily-limit")) {
     const doc = JSON.parse(readFileSync("deployments/rejections.json", "utf8")) as { cases: unknown[] };
     const kept = doc.cases.slice(0, 4);
     const fifth = await dailyLimitCase();
-    writeFileSync("deployments/rejections.json", JSON.stringify({ ...doc, cases: [...kept, fifth] }, null, 2) + "\n");
+    writeFileSync("deployments/rejections.json", JSON.stringify({ ...doc, cases: [...kept, fifth, ...doc.cases.slice(5)] }, null, 2) + "\n");
     console.log("appended the daily-limit case to deployments/rejections.json");
     return;
   }
@@ -195,9 +285,9 @@ async function main(): Promise<void> {
     out.push({ name: fourth.name, attempt: fourth.attempt, ...(await decodeTx(failed.hash)), simulation: await simulationText(fourth.call) });
   }
 
-  // Keep the stored daily-limit case: it can only be produced while the 24h window is used up.
-  const stored = existsSync("deployments/rejections.json") ? (JSON.parse(readFileSync("deployments/rejections.json", "utf8")) as { cases?: unknown[] }).cases?.[4] : undefined;
-  if (stored) out.push(stored);
+  // Keep the stored daily-limit and expiry cases: they can only be produced while the limit is used up or the rules are expired.
+  const stored = existsSync("deployments/rejections.json") ? (JSON.parse(readFileSync("deployments/rejections.json", "utf8")) as { cases?: unknown[] }).cases?.slice(4) : undefined;
+  if (stored) out.push(...stored);
 
   const doc = {
     note: "Decoded from RPC getTransaction diagnostic events. thrownIn is the contract whose frame raised the first contract error; footprint was copied from a valid open simulation.",

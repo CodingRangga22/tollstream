@@ -30,8 +30,8 @@
   {
    "id": "expiry",
    "label": "Rule expiry",
-   "detail": "Agent rule valid until ledger 6479421.",
-   "proven": false
+   "detail": "Agent rule valid until ledger 6479421. An open at ledger 6538269 was refused (error 3002).",
+   "proven": true
   }
  ],
  "rejections": [
@@ -103,6 +103,20 @@
    "thrownIn": "spending-limit policy",
    "policyContract": "CDEZBHORNLQEZEF3UPQRFEOVI4E2VUZYQDMXQIGWZTTBWLTMTUQIXBDV",
    "eventSummary": "first contract error 3221 in spending-limit policy; 6 error events; calls: fn_call open > fn_call __check_auth > fn_call verify > fn_return ...",
+   "simulation": "HostError: Error(Auth, InvalidAction)"
+  },
+  {
+   "name": "agent rule expired",
+   "attempt": "open(to=provider, 500000) after the agent's rules expired",
+   "txHash": "4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19",
+   "ledger": 6538269,
+   "horizonUrl": "https://horizon-testnet.stellar.org/transactions/4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19",
+   "expertUrl": "https://stellar.expert/explorer/testnet/tx/4ef7c9b8cc7417a363a28799ac088b2bd55ca50376aa74c588f7bdce85d96f19",
+   "errorCode": 3002,
+   "meaning": "the same kind of open the agent could make before is refused, because its rules expired at ledger 6479421",
+   "thrownIn": "smart account",
+   "policyContract": "CA5E3OBAIUUUVG4YEAVRVZ3N2WQJ2T6SLJ7UES6RIT76N2J47SUUQH5C",
+   "eventSummary": "first contract error 3002 in smart account; 4 error events; calls: fn_call open > fn_call __check_auth ...",
    "simulation": "HostError: Error(Auth, InvalidAction)"
   }
  ],
