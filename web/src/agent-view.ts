@@ -156,7 +156,7 @@ export async function renderAgent(main: HTMLElement): Promise<() => void> {
       <p>${mode === "local"
         ? `Your first message opens one payment channel on ${agent?.chain === "fake" ? "a simulated chain (no transactions)" : "Stellar testnet"}. Every streamed chunk is paid for with signed IOUs, in one channel, until you end the chat.`
         : "This page replays recorded testnet sessions. Pick one on the left."}</p>
-      <p class="small">Live chat on-chain is in development: no chat session has been recorded on testnet yet. Testnet only, unaudited.</p>`;
+      <p class="small">Live chat on-chain is in development. One chat was recorded on testnet: pick "Chat (recorded)". Testnet only, unaudited.</p>`;
     thread.append(e);
   }
 
